@@ -1,0 +1,41 @@
+plugins {
+    id("waitless.spring-app")
+    id("waitless.avro")
+}
+
+dependencies {
+    implementation(platform(libs.spring.boot.bom))
+    implementation(platform(libs.spring.modulith.bom))
+    testImplementation(platform(libs.spring.boot.bom))
+
+    implementation(libs.spring.boot.starter.webmvc)
+    implementation(libs.spring.boot.starter.actuator)
+    implementation(libs.spring.boot.starter.validation)
+    implementation(libs.spring.boot.starter.jdbc)
+    implementation(libs.spring.boot.starter.flyway)
+    implementation(libs.flyway.postgresql)
+    implementation(libs.spring.boot.starter.kafka)
+    implementation(libs.spring.modulith.starter.core)
+    implementation(libs.spring.modulith.starter.jdbc)
+    implementation(libs.avro)
+    implementation(libs.kafka.avro.serializer) {
+        // Keep Apache kafka-clients from Spring Boot instead of Confluent's -ccs build.
+        exclude(group = "org.apache.kafka")
+    }
+    implementation(libs.jackson.module.kotlin)
+    implementation(libs.kotlin.reflect)
+    runtimeOnly(libs.postgresql)
+
+    testImplementation(libs.spring.boot.starter.test)
+    testImplementation(libs.spring.boot.starter.webmvc.test)
+    testImplementation(libs.spring.boot.testcontainers)
+    testImplementation(libs.spring.modulith.starter.test)
+    testImplementation(libs.testcontainers.postgresql)
+    testImplementation(libs.testcontainers.kafka)
+    testImplementation(libs.testcontainers.junit)
+    testImplementation(libs.archunit)
+}
+
+springBoot {
+    mainClass = "tech.esdras.waitless.WaitlessApplication"
+}

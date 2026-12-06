@@ -1,0 +1,85 @@
+spring:
+  application:
+    name: waitless-api
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/waitless}
+    username: ${SPRING_DATASOURCE_USERNAME:waitless}
+    password: ${SPRING_DATASOURCE_PASSWORD:waitless}
+    hikari:
+      schema: core
+      maximum-pool-size: 5
+      minimum-idle: 1
+  flyway:
+    schemas: core
+    default-schema: core
+    create-schemas: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: io.confluent.kafka.serializers.KafkaAvroDeserializer
+        specific.avro.reader: true
+    properties:
+      schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
+  modulith:
+    events:
+      republish-outstanding-events-on-restart: true
+      jdbc:
+        schema-initialization:
+          enabled: false
+  mvc:
+    async:
+      request-timeout: -1
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+waitless:
+  web-origins: ${WEB_ORIGINS:http://localhost:3000}
+  token-pepper: ${TOKEN_PEPPER:local-development-pepper-not-for-production-use}
+  demo:
+    enabled: ${DEMO_ENABLED:true}
+    code: DEMO42
+    tick-millis: ${DEMO_TICK_MILLIS:40000}
+  realtime:
+    group-id: realtime-${random.uuid}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  kafka:
+    security:
+      protocol: SASL_SSL
+    ssl:
+      trust-store-type: PEM
+    properties:
+      sasl.mechanism: SCRAM-SHA-256
+      sasl.jaas.config: org.apache.kafka.common.security.scram.ScramLoginModule required username="${KAFKA_USERNAME}" password="${KAFKA_PASSWORD}";
+      ssl.truststore.certificates: ${KAFKA_CA_PEM}
+      basic.auth.credentials.source: USER_INFO
+      basic.auth.user.info: ${SCHEMA_REGISTRY_USER_INFO}
