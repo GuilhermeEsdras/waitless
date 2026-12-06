@@ -1,0 +1,15 @@
+.git
+.github
+.claude
+.idea
+.env
+.env.*
+.secrets
+**/build
+**/.gradle
+**/node_modules
+**/.next
+apps/web
+docs
+design
+load
