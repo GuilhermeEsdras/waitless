@@ -1,0 +1,27 @@
+{
+  "type": "record",
+  "name": "QueueEvent",
+  "namespace": "tech.esdras.waitless.contracts.events.v1",
+  "doc": "Everything that happens to one queue, keyed by queueId on waitless.queue.events.v1. No personal data: tickets travel as numbers.",
+  "fields": [
+    { "name": "eventId", "type": { "type": "string", "logicalType": "uuid" }, "doc": "Consumers deduplicate on it." },
+    { "name": "queueId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "organizationId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "sequence", "type": "long", "doc": "Per-queue version, strictly increasing. A gap tells clients to refetch the snapshot." },
+    { "name": "occurredAt", "type": { "type": "long", "logicalType": "timestamp-millis" } },
+    {
+      "name": "payload",
+      "type": [
+        { "type": "record", "name": "QueueOpened", "fields": [] },
+        { "type": "record", "name": "QueuePaused", "fields": [] },
+        { "type": "record", "name": "QueueClosed", "fields": [] },
+        { "type": "record", "name": "TicketIssued", "fields": [ { "name": "number", "type": "string" } ] },
+        { "type": "record", "name": "TicketCalled", "fields": [ { "name": "number", "type": "string" }, { "name": "desk", "type": ["null", "string"], "default": null } ] },
+        { "type": "record", "name": "TicketRecalled", "fields": [ { "name": "number", "type": "string" }, { "name": "desk", "type": ["null", "string"], "default": null } ] },
+        { "type": "record", "name": "TicketServed", "fields": [ { "name": "number", "type": "string" } ] },
+        { "type": "record", "name": "TicketMarkedNoShow", "fields": [ { "name": "number", "type": "string" } ] },
+        { "type": "record", "name": "TicketCancelled", "fields": [ { "name": "number", "type": "string" } ] }
+      ]
+    }
+  ]
+}
