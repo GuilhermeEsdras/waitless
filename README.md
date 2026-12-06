@@ -1,85 +1,189 @@
 <p align="center">
-  <img src="docs/brand/assets/og.en.png" alt="Waitless: leave the line, keep your place. A free virtual queue for barbershops, clinics and community events." width="100%">
+  <a href="https://waitless-esdras.vercel.app/waitless">
+    <img src="docs/brand/assets/og.en.png" alt="Waitless: leave the line, keep your place. A free virtual queue for barbershops, clinics and community events." width="100%">
+  </a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/assets/lockup-dark.svg">
+    <img src="docs/brand/assets/lockup.svg" alt="Waitless" height="44">
+  </picture>
+</p>
+
+<h3 align="center">Leave the line. Keep your place.</h3>
+
+<p align="center">
+  A free, open-source virtual queue for small places.<br>
+  A QR ticket on the phone, one tap to call the next one, and any TV as the board.
+</p>
+
+<p align="center">
+  <a href="https://waitless-esdras.vercel.app/waitless"><img alt="Open the app" src="https://img.shields.io/badge/Open_the_app-2f4ae0?style=for-the-badge&logoColor=white"></a>
+  <a href="https://waitless-esdras.vercel.app/waitless/join/DEMO42"><img alt="Try the demo line" src="https://img.shields.io/badge/Try_the_demo_line-0e1525?style=for-the-badge"></a>
+  <a href="docs/en/LOCAL-DEV.md"><img alt="Run it locally" src="https://img.shields.io/badge/Run_it_locally-f8f9fb?style=for-the-badge&labelColor=f8f9fb&color=f8f9fb&logoColor=0e1525"></a>
+</p>
+
+<p align="center">
+  <img alt="Java 25" src="https://img.shields.io/badge/Java-25-E76F00?logo=openjdk&logoColor=white">
+  <img alt="Spring Boot 4.2" src="https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?logo=springboot&logoColor=white">
+  <img alt="Kotlin 2.5" src="https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white">
+  <img alt="Apache Kafka" src="https://img.shields.io/badge/Apache_Kafka-4-231F20?logo=apachekafka&logoColor=white">
+  <img alt="PostgreSQL 18" src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white">
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
+  <img alt="Running cost $0" src="https://img.shields.io/badge/running_cost-%240-2f4ae0">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2f4ae0"></a>
 </p>
 
 <p align="center">
   <strong>English</strong> · <a href="README.pt-BR.md">Português (Brasil)</a>
 </p>
 
-# Waitless
+---
 
-**Leave the line. Keep your place.**
+## What it is
 
-A free, open-source virtual queue for small places: barbershops, health clinics, food banks,
-food trucks. People scan a QR code, get a ticket on their phone and go about their day. The
-phone tells them how many are ahead and pings them when it's their turn. Staff call the next
-ticket with one tap, and any TV with a browser becomes the "now serving" board.
+People scan a QR code, get a ticket on their phone and go about their day. The phone shows how
+many are ahead and tells them when it's their turn. Staff call the next ticket with one tap from
+any phone or laptop, and any TV with a browser becomes the "now serving" board. No app to install,
+no account for customers, no hardware to buy.
 
-> [!NOTE]
-> Work in progress, built in phases ([roadmap](docs/ROADMAP.md)). Working today: create a queue,
-> take a ticket from a QR code, call the next one from a phone, a live TV board, and a public demo
-> line served by a bot. Accounts and push notifications come next.
+Made for places that can't pay for a queue system: barbershops, health clinics, food banks, food
+trucks, community events.
 
-## Run it locally
+## Screenshots
 
-Needs a container runtime, JDK 25 and Node 24 with pnpm ([setup](docs/en/SETUP.md)).
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/en/join.png" alt="Join the line from a QR code" width="240"><br><sub><b>Join</b>: scan, type a first name if you want, take a ticket</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/en/ticket-waiting.png" alt="Ticket waiting with people ahead" width="240"><br><sub><b>Wait anywhere</b>: the ticket updates live</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/en/ticket-called.png" alt="Your turn screen" width="240"><br><sub><b>Your turn</b>: the screen turns blue, vibrates and chimes</sub></td>
+  </tr>
+</table>
 
-```bash
-docker compose -f infra/compose.yaml up -d postgres kafka schema-registry
-./gradlew :apps:api:bootRun            # API on http://localhost:8080
-pnpm --dir apps/web install && pnpm --dir apps/web dev   # http://localhost:3000/waitless
-./gradlew :apps:api:test               # unit, architecture and Testcontainers tests
-```
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/screenshots/en/console.png" alt="Staff console"><br><sub><b>Staff console</b>: call next, call again, served, missed</sub></td>
+    <td align="center" width="50%"><img src="docs/screenshots/en/display.png" alt="TV board"><br><sub><b>TV board</b>: now serving, next up and a QR code to join</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/screenshots/en/landing.png" alt="Landing page" width="85%"></p>
+
+## Working today
+
+- [x] Create a queue in seconds, with a QR code, a staff link and a TV link
+- [x] Take a ticket with no account; retries never create a second ticket
+- [x] Call next, call again, served, missed, remove, walk-ins; pause, reopen and close the queue
+- [x] Phones, staff consoles and TVs update in about a second over Server-Sent Events
+- [x] A public demo line (`DEMO42`) served by a bot
+- [x] English and Brazilian Portuguese, light and dark themes
+- [ ] Accounts, places and staff invites ([roadmap](docs/ROADMAP.md), phase 3)
+- [ ] Push notifications and an installable app (phase 4)
 
 ## Why it's interesting to build
 
 The product is simple. Keeping it correct is not:
 
-- **No ticket number issued twice, no gaps**, with hundreds of people scanning at once.
-- **Two desks pressing "call next" together never get the same ticket** (`FOR UPDATE SKIP LOCKED`).
-- **Phones, a TV and staff consoles stay in sync** over flaky mobile networks, after sleeps and
-  reconnects (snapshot + event stream with a per-queue sequence).
-- **Events are never lost and never duplicated in effect** (transactional outbox, idempotent
-  consumers).
+| Problem | How Waitless solves it |
+|---|---|
+| Hundreds of people scan at once | Ticket numbers come from one atomic `INSERT ... ON CONFLICT DO UPDATE ... RETURNING`: no duplicates, no gaps |
+| Two desks press **Call next** together | `SELECT ... FOR UPDATE SKIP LOCKED`: each desk gets a different ticket, nobody waits on a lock |
+| Flaky mobile networks retry requests | Idempotency keys on every command; the same key returns the same ticket |
+| Phones sleep, reconnect, miss events | A snapshot plus an event stream with a per-queue `sequence`; consumers skip what they already applied |
+| An event must never be lost or applied twice | Transactional outbox (Spring Modulith) relayed to Kafka with Avro contracts |
 
 ## How it fits together
 
 ```mermaid
 flowchart LR
   D[Phones · TV · staff] -->|REST| C[core<br/>Java · Spring Modulith]
-  C -->|outbox| K{{Kafka}}
-  K --> R[realtime<br/>Kotlin · SSE] --> D
-  K --> N[notifications<br/>Kotlin · Web Push] --> D
-  K --> I[insights<br/>Kafka Streams]
+  C -->|outbox| K{{Kafka · Avro}}
+  K --> R[realtime<br/>Kotlin · SSE] -->|live updates| D
   C --> P[(PostgreSQL)]
+  K -.-> N[notifications<br/>Kotlin · Web Push<br/><i>phase 4</i>]
+  K -.-> I[insights<br/>Kafka Streams<br/><i>phase 6</i>]
 ```
 
-More in [Architecture](docs/en/ARCHITECTURE.md).
+One Spring Boot deployable (a modular monolith whose module boundaries are verified by Spring
+Modulith and ArchUnit), hexagonal inside each module. More in
+[Architecture](docs/en/ARCHITECTURE.md) and [Decisions](docs/en/DECISIONS.md).
 
 ## Stack
 
 | Layer | Tech |
 |---|---|
-| Write side | Java (LTS), Spring Boot, Spring Modulith, Spring Security, PostgreSQL |
-| Events | Apache Kafka (KRaft), Avro, Schema Registry |
-| Real time | Kotlin, Spring MVC on virtual threads, coroutines, Server-Sent Events |
-| Notifications | Kotlin, Spring Kafka (retry topics, dead-letter topic), Web Push |
-| Stream processing | Kafka Streams |
-| Web | Next.js, TypeScript, Tailwind CSS, next-intl (English and Brazilian Portuguese), PWA |
-| Quality | JUnit 5, Testcontainers, ArchUnit, Vitest, Playwright, k6 |
-| Operations | Docker, OpenTelemetry, Grafana; Render, Aiven and Vercel free plans |
+| Write side | Java 25, Spring Boot 4.2, Spring Modulith, JdbcClient, Flyway, PostgreSQL |
+| Events | Apache Kafka (KRaft), Avro, Schema Registry (Karapace in the cloud) |
+| Real time | Kotlin, Spring MVC on virtual threads, Server-Sent Events |
+| Web | Next.js 16, React 19, TypeScript, Tailwind CSS 4, next-intl |
+| Quality | JUnit 5, Testcontainers (real PostgreSQL and Kafka), ArchUnit, Spring Modulith tests |
+| Operations | Docker, Render, Aiven and Vercel free plans, cron-job.org |
+
+## Run it locally
+
+Needs a container runtime, [mise](https://mise.jdx.dev) (installs JDK 25 and Node 24) and pnpm.
+
+```bash
+git clone https://github.com/GuilhermeEsdras/waitless.git && cd waitless
+scripts/up.sh                         # containers, toolchain, web dependencies
+./gradlew :apps:api:bootRun           # API  → http://localhost:8080
+pnpm --dir apps/web dev               # web  → http://localhost:3000/waitless
+```
+
+| Guide | What's in it |
+|---|---|
+| [Run locally and test on several devices](docs/en/LOCAL-DEV.md) | Step by step, files to create, two or more phones on your Wi-Fi, what to check |
+| [Secrets and DNS records](docs/en/SECRETS.md) | Every variable, where it's created, where it goes, how to rotate it |
+| [Setup](docs/en/SETUP.md) | Accounts, names and the order to create them |
+
+Free disk space when you're not using it: `scripts/sleep.sh` stops everything,
+`scripts/clean.sh` removes what can be rebuilt (it goes to the Trash).
+
+## Hosting for $0
+
+| Piece | Where | Free plan limit that shapes the design |
+|---|---|---|
+| Web | Vercel Hobby | No API or SSE through Vercel functions |
+| API | Render Free (Docker, Oregon) | 512 MB of RAM, sleeps after 15 idle minutes (kept awake by cron-job.org) |
+| Kafka + Schema Registry | Aiven Free | At most 5 topics |
+| PostgreSQL | Aiven Free | One small database |
+
+No credit card on any service. Details in [Costs](docs/en/COSTS.md).
+
+## Project layout
+
+```text
+apps/api          Spring Boot app: organizations, queueing (Java), realtime (Kotlin)
+apps/web          Next.js app: landing, join, ticket, staff console, TV board
+contracts/events  Avro schemas, the single source of truth for events
+design            Design tokens (colors, type, spacing) shared by web and brand
+infra             Docker Compose for local development
+scripts           up, sleep, clean, cloud check, Render env helper
+docs              Product, architecture, decisions, guides, brand, marketing
+```
 
 ## Docs
 
-- [Product](docs/en/PRODUCT.md): who it's for, the MVP, what's left out and why
-- [Architecture](docs/en/ARCHITECTURE.md): services, events, concurrency, real time
-- [Engineering principles](docs/en/ENGINEERING-PRINCIPLES.md): SSOT, DRY, SOLID, KISS, YAGNI, with the files where they apply
-- [Experience](docs/en/EXPERIENCE.md): motion, performance budget, PWA and caching
-- [Costs](docs/en/COSTS.md): running it for $0, with the free-tier limits that shape the design
-- [Setup](docs/en/SETUP.md): tools, accounts and secrets needed to build and run it
-- [Decisions](docs/en/DECISIONS.md) and [Roadmap](docs/ROADMAP.md)
-- [Brand](docs/brand/BRAND.md) and the [brand book](docs/brand/index.html)
+| | English | Português |
+|---|---|---|
+| Run locally, test on devices | [LOCAL-DEV](docs/en/LOCAL-DEV.md) | [LOCAL-DEV](docs/pt-BR/LOCAL-DEV.md) |
+| Secrets and DNS | [SECRETS](docs/en/SECRETS.md) | [SECRETS](docs/pt-BR/SECRETS.md) |
+| Product | [PRODUCT](docs/en/PRODUCT.md) | |
+| Architecture | [ARCHITECTURE](docs/en/ARCHITECTURE.md) | |
+| Engineering principles | [ENGINEERING-PRINCIPLES](docs/en/ENGINEERING-PRINCIPLES.md) | |
+| Experience and motion | [EXPERIENCE](docs/en/EXPERIENCE.md) | |
+| Costs | [COSTS](docs/en/COSTS.md) | |
+| Setup | [SETUP](docs/en/SETUP.md) | |
+| Decisions | [DECISIONS](docs/en/DECISIONS.md) | |
+| Roadmap | [ROADMAP](docs/ROADMAP.md) | |
+| Brand | [BRAND](docs/brand/BRAND.md), [brand book](docs/brand/index.html) | |
 
 ## License
 
 [MIT](LICENSE). Built by [Guilherme Esdras](https://developer.esdras.tech).
+
+<p align="center">
+  <img src="docs/brand/assets/icon.svg" alt="" width="40"><br>
+  <sub>Leave the line. Keep your place.</sub>
+</p>
