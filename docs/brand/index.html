@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waitless brand book</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Geist+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0e1525; --graphite: #4a5468; --fog: #e6e9ef; --snow: #f8f9fb; --white: #fff;
+    --cobalt: #2f4ae0; --cobalt-lift: #7b8fff; --danger: #c8323c;
+    --display: "Big Shoulders Display", sans-serif;
+    --sans: "Instrument Sans", system-ui, sans-serif;
+    --mono: "Geist Mono", ui-monospace, monospace;
+    --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--snow); color: var(--ink); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 40px 0 0; display: flex; justify-content: space-between; align-items: center; }
+  header img { height: 36px; }
+  header span { font: 500 13px/1 var(--mono); color: var(--graphite); }
+  section { padding: 88px 0; border-bottom: 1px solid var(--fog); }
+  .eyebrow { font: 500 13px/1 var(--mono); color: var(--graphite); margin-bottom: 20px; }
+  h1 { font: 600 clamp(2.6rem, 6vw, 4.6rem)/1.02 var(--sans); letter-spacing: -0.04em; max-width: 14ch; }
+  h2 { font: 600 clamp(1.8rem, 3vw, 2.5rem)/1.1 var(--sans); letter-spacing: -0.03em; margin-bottom: 16px; }
+  p.lead { font-size: 1.15rem; color: var(--graphite); max-width: 60ch; margin-top: 20px; }
+  p { max-width: 65ch; }
+
+  /* Hero: split, ticket on the right */
+  .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; padding-top: 72px; }
+  .hero .pt { color: var(--graphite); font-size: 1.05rem; margin-top: 12px; }
+
+  /* The ticket: the signature component */
+  .ticket {
+    --notch: 14px;
+    position: relative; width: min(340px, 100%); background: var(--white); border-radius: 18px;
+    box-shadow: 0 1px 0 rgba(14,21,37,.04), 0 12px 32px -12px rgba(14,21,37,.18);
+    -webkit-mask: radial-gradient(circle var(--notch) at 0 62%, #0000 98%, #000) left / 51% 100% no-repeat,
+                  radial-gradient(circle var(--notch) at 100% 62%, #0000 98%, #000) right / 51% 100% no-repeat;
+            mask: radial-gradient(circle var(--notch) at 0 62%, #0000 98%, #000) left / 51% 100% no-repeat,
+                  radial-gradient(circle var(--notch) at 100% 62%, #0000 98%, #000) right / 51% 100% no-repeat;
+    transition: background .56s var(--ease), color .56s var(--ease), transform .56s var(--ease);
+  }
+  .ticket .top { padding: 22px 26px 10px; }
+  .ticket .place { font: 500 13px/1.3 var(--sans); color: var(--graphite); display: flex; justify-content: space-between; }
+  .ticket .num { font: 800 clamp(7rem, 15vw, 10rem)/0.85 var(--display); letter-spacing: -0.01em; margin-top: 14px; }
+  .ticket .perf { margin: 18px 22px 0; border-top: 2px dashed var(--fog); }
+  .ticket .bottom { padding: 16px 26px 24px; display: flex; justify-content: space-between; align-items: baseline; }
+  .ticket .ahead { font: 600 1.05rem/1.2 var(--sans); }
+  .ticket .eta { font: 500 13px/1 var(--mono); color: var(--graphite); }
+  .ticket.called { background: var(--cobalt); color: var(--white); box-shadow: 0 24px 48px -20px rgba(47,74,224,.45); }
+  .ticket.called .place, .ticket.called .eta { color: rgba(255,255,255,.78); }
+  .ticket.called .perf { border-color: rgba(255,255,255,.35); }
+  .ticket.served { background: var(--fog); color: var(--graphite); transform: translateY(-6px); box-shadow: none; }
+  .ticket.small { width: 250px; }
+  .ticket.small .num { font-size: 6.5rem; }
+  .states { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; margin-top: 40px; }
+  .states figure { display: grid; gap: 12px; }
+  figcaption { font: 500 13px/1.4 var(--mono); color: var(--graphite); }
+
+  /* Logo */
+  .logos { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 20px; margin-top: 36px; }
+  .tile { border-radius: 22px; padding: 40px; display: grid; place-items: center; min-height: 240px; background: var(--white); border: 1px solid var(--fog); }
+  .tile.dark { background: var(--ink); border-color: var(--ink); }
+  .tile img { max-width: 100%; height: auto; }
+  .hero > *, .logos > *, .meaning > *, .type > *, .voice > *, .board > *, .swatches > * { min-width: 0; }
+  .meaning { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 48px; align-items: start; }
+
+  /* Color */
+  .swatches { display: grid; grid-template-columns: 2fr repeat(5, 1fr); gap: 12px; margin-top: 36px; }
+  .sw { border-radius: 14px; min-height: 180px; padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; border: 1px solid var(--fog); }
+  .sw b { font: 600 15px/1.3 var(--sans); } .sw code { font: 400 12px/1.4 var(--mono); opacity: .8; }
+
+  /* Type */
+  .type { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; }
+  .spec { background: var(--white); border: 1px solid var(--fog); border-radius: 22px; padding: 32px; }
+  .spec .big { font: 800 9rem/0.85 var(--display); }
+  .spec .ui { font: 600 2.6rem/1.05 var(--sans); letter-spacing: -0.035em; }
+  .spec .code { font: 500 1.6rem/1.2 var(--mono); margin-top: 18px; }
+
+  /* Board */
+  .board { margin-top: 36px; background: var(--ink); color: var(--snow); border-radius: 22px; padding: 36px 44px; display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; aspect-ratio: 16 / 9; }
+  .board .now { display: flex; flex-direction: column; justify-content: space-between; border-radius: 16px; background: var(--cobalt); padding: 28px 32px; }
+  .board .label { font: 600 1.1rem/1 var(--sans); opacity: .85; }
+  .board .bignum { font: 800 clamp(7rem, 17vw, 15rem)/0.8 var(--display); }
+  .board .desk { font: 600 1.6rem/1 var(--sans); }
+  .board ol { list-style: none; padding: 0; display: grid; gap: 10px; align-content: start; }
+  .board li { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #232c44; padding-bottom: 10px; }
+  .board li span:first-child { font: 700 3.2rem/1 var(--display); }
+  .board li span:last-child { font: 500 14px/1 var(--mono); color: #9aa3b5; }
+  .board .qr { display: flex; gap: 14px; align-items: center; margin-top: 8px; color: #9aa3b5; font-size: 14px; }
+  .board .qr i { width: 64px; height: 64px; border-radius: 8px; background: var(--snow); display: block; }
+
+  /* Voice */
+  .voice { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; }
+  .say, .dont { border-radius: 22px; padding: 28px; }
+  .say { background: var(--white); border: 1px solid var(--fog); }
+  .dont { background: transparent; border: 1px dashed #c9ced8; color: var(--graphite); }
+  .say h3, .dont h3 { font: 600 1rem/1 var(--sans); margin-bottom: 14px; }
+  .say li, .dont li { margin: 8px 0 8px 18px; }
+
+  footer { padding: 48px 0 64px; color: var(--graphite); font-size: 14px; display: flex; justify-content: space-between; }
+  @media (max-width: 860px) {
+    .hero, .meaning, .type, .voice, .board { grid-template-columns: 1fr; }
+    .board { aspect-ratio: auto; }
+    .logos { grid-template-columns: 1fr; }
+    .tile { padding: 24px; min-height: 180px; }
+    .board { padding: 20px; }
+    .spec .big { font-size: 6.5rem; }
+    .swatches { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="assets/lockup.svg" alt="Waitless">
+    <span>Brand book</span>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Waitless</p>
+      <h1>Leave the line. Keep your place.</h1>
+      <p class="lead">A free virtual queue for barbershops, clinics and community events. People scan a QR code, get a ticket on their phone and go about their day. We tell them when it's their turn.</p>
+      <p class="pt">Saia da fila. Sem perder a vez.</p>
+    </div>
+    <div>
+      <div class="ticket" id="demo" aria-live="polite">
+        <div class="top">
+          <div class="place"><span>Seu Zé Barbershop</span><span>Haircut</span></div>
+          <div class="num">A042</div>
+        </div>
+        <div class="perf"></div>
+        <div class="bottom"><span class="ahead" id="ahead">3 ahead of you</span><span class="eta" id="eta">~ 12 min</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">The signature</p>
+    <h2>Everything grows from the ticket</h2>
+    <p>Two notches, a perforation and a giant condensed number. It is white while you wait, floods cobalt when you're called, and fades away, weightless, once you're served.</p>
+    <div class="states">
+      <figure><div class="ticket small"><div class="top"><div class="place"><span>Waiting</span></div><div class="num">A042</div></div><div class="perf"></div><div class="bottom"><span class="ahead">3 ahead</span><span class="eta">~ 12 min</span></div></div><figcaption>waiting</figcaption></figure>
+      <figure><div class="ticket small called"><div class="top"><div class="place"><span>Desk 2</span></div><div class="num">A042</div></div><div class="perf"></div><div class="bottom"><span class="ahead">You're up</span><span class="eta">now</span></div></div><figcaption>called: the one loud moment</figcaption></figure>
+      <figure><div class="ticket small served"><div class="top"><div class="place"><span>Done</span></div><div class="num">A042</div></div><div class="perf"></div><div class="bottom"><span class="ahead">Served</span><span class="eta">10:42</span></div></div><figcaption>served</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Logo</p>
+    <h2>A line of people that becomes a W</h2>
+    <div class="logos">
+      <div class="tile"><img src="assets/lockup.svg" alt="Waitless lockup" width="380"></div>
+      <div class="tile dark"><img src="assets/mark-dark.svg" alt="Waitless mark on ink" width="150"></div>
+      <div class="tile"><img src="assets/icon.svg" alt="Waitless app icon" width="150"></div>
+    </div>
+    <div class="meaning">
+      <p>The stroke walks down and up like a queue folding on itself. Its last stroke stops short: the final person, the cobalt dot, has left the line and floats above it. You leave the line and keep your place.</p>
+      <p>One round-capped stroke on a 96-unit grid, one dot. The dot is the only place the accent lives in the logo. Clear space equals the dot's diameter. Minimum size: 16 px as a tile, 24 px bare.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Color</p>
+    <h2>One accent. Cobalt means "act now".</h2>
+    <div class="swatches">
+      <div class="sw" style="background:#2f4ae0;color:#fff;border-color:#2f4ae0"><b>Cobalt</b><code>#2f4ae0</code></div>
+      <div class="sw" style="background:#0e1525;color:#f8f9fb;border-color:#0e1525"><b>Ink</b><code>#0e1525</code></div>
+      <div class="sw" style="background:#4a5468;color:#fff;border-color:#4a5468"><b>Graphite</b><code>#4a5468</code></div>
+      <div class="sw" style="background:#e6e9ef"><b>Fog</b><code>#e6e9ef</code></div>
+      <div class="sw" style="background:#f8f9fb"><b>Snow</b><code>#f8f9fb</code></div>
+      <div class="sw" style="background:#7b8fff;color:#0e1525;border-color:#7b8fff"><b>Cobalt Lift</b><code>#7b8fff</code></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Type</p>
+    <h2>Signage digits, friendly words</h2>
+    <div class="type">
+      <div class="spec"><div class="big">B117</div><figcaption style="margin-top:16px">Big Shoulders Display 800: ticket numbers</figcaption></div>
+      <div class="spec"><div class="ui">We'll ping you when you're 3 away.</div><div class="code">BRB-7K2</div><figcaption style="margin-top:16px">Instrument Sans 600 / Geist Mono 500</figcaption></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">The TV board</p>
+    <h2>Readable from the back of the room</h2>
+    <div class="board" aria-label="Example of the TV board">
+      <div class="now">
+        <span class="label">Now serving</span>
+        <span class="bignum">A042</span>
+        <span class="desk">Desk 2</span>
+      </div>
+      <div>
+        <ol>
+          <li><span>A043</span><span>next</span></li>
+          <li><span>A044</span><span>~ 6 min</span></li>
+          <li><span>B017</span><span>~ 9 min</span></li>
+          <li><span>A045</span><span>~ 12 min</span></li>
+        </ol>
+        <div class="qr"><i></i><span>Scan to take a ticket</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Voice</p>
+    <h2>Plain, warm, short</h2>
+    <div class="voice">
+      <div class="say"><h3>Say</h3><ul>
+        <li>Take a ticket</li><li>We'll ping you when you're 3 away</li><li>You're up. Desk 2.</li><li>The line is paused. Your place is safe.</li>
+      </ul></div>
+      <div class="dont"><h3>Don't say</h3><ul>
+        <li>Submit</li><li>Real-time notifications powered by Kafka</li><li>Seamless queue experience</li><li>Oops! Something went wrong</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <footer><span>Waitless brand book</span><span>Tokens: design/tokens.json</span></footer>
+</div>
+<script>
+  // Plays the ticket's life once: waiting, the line moves, called. Skipped under reduced motion.
+  (function () {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ticket = document.getElementById('demo'), ahead = document.getElementById('ahead'), eta = document.getElementById('eta');
+    const steps = [[2, '~ 8 min'], [1, '~ 4 min'], [0, null]];
+    let i = 0;
+    const tick = () => {
+      const [n, time] = steps[i++];
+      if (n === 0) { ticket.classList.add('called'); ahead.textContent = "You're up. Desk 2."; eta.textContent = 'now'; return; }
+      ahead.textContent = n + ' ahead of you'; eta.textContent = time;
+      setTimeout(tick, 1800);
+    };
+    setTimeout(tick, 1800);
+  })();
+</script>
+</body>
+</html>
