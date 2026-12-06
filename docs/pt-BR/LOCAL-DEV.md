@@ -72,7 +72,7 @@ A API cria uma fila de demonstração, **DEMO42**, atendida por um robô que cha
 
 ### Opção A: o site no ar (mais fácil, qualquer rede)
 
-Use o app publicado em **<https://waitless-esdras.vercel.app/waitless>**. A API sobe sob
+Use o app publicado em **<https://lab.esdras.tech/waitless>**. A API sobe sob
 demanda, então o primeiro acesso depois de um tempo parado pode levar cerca de um minuto.
 
 | Dispositivo | Papel | Abra |

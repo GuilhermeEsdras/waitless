@@ -72,7 +72,7 @@ Open <http://localhost:3000/waitless/join/DEMO42> to try it right away.
 
 ### Option A: the live site (easiest, any network)
 
-Use the deployed app at **<https://waitless-esdras.vercel.app/waitless>**. The API starts on
+Use the deployed app at **<https://lab.esdras.tech/waitless>**. The API starts on
 demand, so the first request after a quiet period can take about a minute.
 
 | Device | Role | Open |

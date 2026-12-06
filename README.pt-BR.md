@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://waitless-esdras.vercel.app/waitless">
+  <a href="https://lab.esdras.tech/waitless">
     <img src="docs/brand/assets/og.pt-BR.png" alt="Waitless: saia da fila, sem perder a vez. Fila virtual para barbearias, clínicas e ações comunitárias." width="100%">
   </a>
 </p>
@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <a href="https://waitless-esdras.vercel.app/waitless"><img alt="Abrir o app" src="https://img.shields.io/badge/Abrir_o_app-2f4ae0?style=for-the-badge"></a>
-  <a href="https://waitless-esdras.vercel.app/waitless/join/DEMO42"><img alt="Testar a fila de demonstração" src="https://img.shields.io/badge/Fila_de_demonstra%C3%A7%C3%A3o-0e1525?style=for-the-badge"></a>
+  <a href="https://lab.esdras.tech/waitless"><img alt="Abrir o app" src="https://img.shields.io/badge/Abrir_o_app-2f4ae0?style=for-the-badge"></a>
+  <a href="https://lab.esdras.tech/waitless/join/DEMO42"><img alt="Testar a fila de demonstração" src="https://img.shields.io/badge/Fila_de_demonstra%C3%A7%C3%A3o-0e1525?style=for-the-badge"></a>
   <a href="docs/pt-BR/LOCAL-DEV.md"><img alt="Rodar localmente" src="https://img.shields.io/badge/Rodar_localmente-f8f9fb?style=for-the-badge&labelColor=f8f9fb&color=f8f9fb"></a>
 </p>
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://waitless-esdras.vercel.app/waitless">
+  <a href="https://lab.esdras.tech/waitless">
     <img src="docs/brand/assets/og.en.png" alt="Waitless: leave the line, keep your place. A virtual queue for barbershops, clinics and community events." width="100%">
   </a>
 </p>
@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <a href="https://waitless-esdras.vercel.app/waitless"><img alt="Open the app" src="https://img.shields.io/badge/Open_the_app-2f4ae0?style=for-the-badge&logoColor=white"></a>
-  <a href="https://waitless-esdras.vercel.app/waitless/join/DEMO42"><img alt="Try the demo line" src="https://img.shields.io/badge/Try_the_demo_line-0e1525?style=for-the-badge"></a>
+  <a href="https://lab.esdras.tech/waitless"><img alt="Open the app" src="https://img.shields.io/badge/Open_the_app-2f4ae0?style=for-the-badge&logoColor=white"></a>
+  <a href="https://lab.esdras.tech/waitless/join/DEMO42"><img alt="Try the demo line" src="https://img.shields.io/badge/Try_the_demo_line-0e1525?style=for-the-badge"></a>
   <a href="docs/en/LOCAL-DEV.md"><img alt="Run it locally" src="https://img.shields.io/badge/Run_it_locally-f8f9fb?style=for-the-badge&labelColor=f8f9fb&color=f8f9fb&logoColor=0e1525"></a>
 </p>
 

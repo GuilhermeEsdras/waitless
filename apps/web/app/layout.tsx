@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const image = { url: `/waitless/og.${locale}.png`, width: 1200, height: 630, alt: t("description") };
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://waitless-esdras.vercel.app"),
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://lab.esdras.tech"),
     title: t("title"),
     description: t("description"),
     applicationName: "Waitless",
