@@ -1,0 +1,25 @@
+# Dependencies and builds
+node_modules/
+.next/
+out/
+build/
+.gradle/
+*.class
+.kotlin/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Local tooling
+.claude/skills/
+.claude/settings.local.json
+.claude/launch.json
+.idea/
+.vscode/
+.DS_Store
+*.log
+
+# Local secrets (never committed)
+.secrets/
