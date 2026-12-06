@@ -30,7 +30,7 @@ Para rodar localmente: **nenhum**. Toda configuração tem um padrão local.
 | Arquivo | Quando precisa | Como |
 |---|---|---|
 | `apps/web/.env.local` | Só se a API não estiver em `http://localhost:8080` | Copie `apps/web/.env.example` |
-| `.env` (raiz do repositório) | Só para rodar a API contra os serviços na nuvem | Copie `.env.example` e preencha com os valores reais ([SECRETS.md](SECRETS.md)) |
+| `.env` (raiz do repositório) | Só para rodar a API contra os serviços na nuvem | Copie `.env.example` e preencha com os seus valores |
 | `.secrets/aiven-ca.pem` | Mesmo caso acima | Console do Aiven > `waitless-kafka` > Overview > CA certificate > Download |
 
 Os três estão no `.gitignore`. O `apps/web/app/tokens.css` é gerado a partir de
@@ -72,9 +72,8 @@ A API cria uma fila de demonstração, **DEMO42**, atendida por um robô que cha
 
 ### Opção A: o site no ar (mais fácil, qualquer rede)
 
-Use o app publicado em **<https://waitless-esdras.vercel.app/waitless>**. A API roda no plano
-grátis do Render, que dorme depois de 15 minutos sem acesso. Por isso o primeiro acesso depois de
-uma pausa pode levar cerca de um minuto.
+Use o app publicado em **<https://waitless-esdras.vercel.app/waitless>**. A API sobe sob
+demanda, então o primeiro acesso depois de um tempo parado pode levar cerca de um minuto.
 
 | Dispositivo | Papel | Abra |
 |---|---|---|

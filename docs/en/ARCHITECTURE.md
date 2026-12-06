@@ -143,8 +143,8 @@ No personal data goes into events: tickets travel as numbers (`A042`), never wit
 | `waitless.queue.stats.v1` | `queueId` | insights | realtime |
 | `waitless.notifications.retry` / `.dlt` | `ticketId` | notifications (Spring `@RetryableTopic`, single retry topic) | notifications |
 
-**Topic budget: 5 at most** (the three above plus the `insights` changelog topic), so the free
-managed Kafka tier stays an option. See [Costs](COSTS.md).
+**Topic budget: 5 at most** (the three above plus the `insights` changelog topic). Every topic
+has to earn its place, which keeps the broker small and the event flow easy to follow.
 
 **One topic per aggregate, keyed by `queueId`.** All events of a queue land on the same partition
 in order, whatever their type. Splitting `TicketCalled` and `TicketServed` into separate topics
@@ -200,7 +200,8 @@ migration. Row Level Security can be switched on later without changing queries.
 - The web app is served from `lab.esdras.tech/waitless`; the API and streams live at
   `waitless-api.esdras.tech`. Both are on `esdras.tech`, so they are the same site: the session
   cookie (`SameSite=Lax`) works with `fetch(..., { credentials: 'include' })` and a strict CORS
-  allow-list. API and SSE traffic never pass through Vercel functions (see [Costs](COSTS.md)).
+  allow-list. API and SSE traffic go straight to the API, never through serverless functions,
+  so long-lived streams stay open.
 
 ## Observability
 
@@ -223,11 +224,17 @@ waitless/
 ├── design/tokens.json        Design tokens (single source of truth for the UI)
 ├── infra/compose.yaml        Kafka (KRaft), Schema Registry, PostgreSQL, Mailpit, Grafana LGTM
 ├── load/                     k6 scenarios
-└── docs/                     en, pt-BR, brand, marketing
+└── docs/                     en, pt-BR, brand, screenshots
 ```
 
-## Hosting
+## Deployment
 
-Zero monthly cost and no credit card anywhere: static web on Vercel Hobby, the API on Render
-Free, Kafka (with Karapace Schema Registry) and PostgreSQL on Aiven's free plans. DNS stays at
-Hostinger. `infra/compose.yaml` is for local development only. Numbers, limits and guardrails in [Costs](COSTS.md).
+| Piece | Runs on |
+|---|---|
+| Web (Next.js, static and server-rendered pages) | Vercel |
+| API (one Spring Boot Docker image, health check on `/actuator/health`) | Render |
+| Kafka with Karapace Schema Registry (TLS, SASL/SCRAM) | Aiven |
+| PostgreSQL (TLS) | Aiven |
+
+The API is a single container image, so any container host can run it. `infra/compose.yaml`
+mirrors the same services for local development only.

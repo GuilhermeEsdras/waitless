@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://waitless-esdras.vercel.app/waitless">
-    <img src="docs/brand/assets/og.pt-BR.png" alt="Waitless: saia da fila, sem perder a vez. Fila virtual grátis para barbearias, clínicas e ações comunitárias." width="100%">
+    <img src="docs/brand/assets/og.pt-BR.png" alt="Waitless: saia da fila, sem perder a vez. Fila virtual para barbearias, clínicas e ações comunitárias." width="100%">
   </a>
 </p>
 
@@ -14,7 +14,7 @@
 <h3 align="center">Saia da fila. Sem perder a vez.</h3>
 
 <p align="center">
-  Uma fila virtual grátis e de código aberto para lugares pequenos.<br>
+  Uma fila virtual de código aberto para lugares pequenos.<br>
   Senha por QR Code no celular, um toque para chamar a próxima e qualquer TV como painel.
 </p>
 
@@ -31,7 +31,6 @@
   <img alt="Apache Kafka" src="https://img.shields.io/badge/Apache_Kafka-4-231F20?logo=apachekafka&logoColor=white">
   <img alt="PostgreSQL 18" src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
-  <img alt="Custo para rodar: R$ 0" src="https://img.shields.io/badge/custo_para_rodar-R%24_0-2f4ae0">
   <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-2f4ae0"></a>
 </p>
 
@@ -48,8 +47,8 @@ pessoas estão na frente e avisa quando chega a vez dela. Quem atende chama a pr
 toque, de qualquer celular ou notebook, e qualquer TV com navegador vira o painel de "chamando
 agora". Sem app para instalar, sem cadastro para o cliente, sem equipamento para comprar.
 
-Feito para lugares que não podem pagar por um sistema de senhas: barbearias, postos de saúde,
-bancos de alimentos, food trucks, eventos comunitários.
+Feito para lugares pequenos que têm fila todo dia: barbearias, postos de saúde, bancos de
+alimentos, food trucks, eventos comunitários.
 
 ## Telas
 
@@ -118,7 +117,7 @@ Spring Modulith e pelo ArchUnit), hexagonal dentro de cada módulo. Mais em
 | Tempo real | Kotlin, Spring MVC com virtual threads, Server-Sent Events |
 | Web | Next.js 16, React 19, TypeScript, Tailwind CSS 4, next-intl |
 | Qualidade | JUnit 5, Testcontainers (PostgreSQL e Kafka de verdade), ArchUnit, testes do Spring Modulith |
-| Operação | Docker, planos grátis de Render, Aiven e Vercel, cron-job.org |
+| Entrega | Docker, Vercel (web), Render (API), Aiven (Kafka e PostgreSQL gerenciados) |
 
 ## Rodar localmente
 
@@ -134,22 +133,18 @@ pnpm --dir apps/web dev               # web  → http://localhost:3000/waitless
 | Guia | O que tem |
 |---|---|
 | [Rodar localmente e testar em vários dispositivos](docs/pt-BR/LOCAL-DEV.md) | Passo a passo, arquivos para criar, dois ou mais celulares no seu Wi-Fi, o que conferir |
-| [Senhas e registros DNS](docs/pt-BR/SECRETS.md) | Cada variável, onde é criada, para onde vai, como trocar |
-| [Setup](docs/en/SETUP.md) (inglês) | Contas, nomes e a ordem de criar |
 
 Para liberar espaço quando não estiver usando: `scripts/sleep.sh` para tudo e
 `scripts/clean.sh` remove o que pode ser refeito (vai para a Lixeira).
 
-## Hospedagem por R$ 0
+## Deploy
 
-| Peça | Onde | Limite do plano grátis que molda o projeto |
+| Peça | Onde roda | Detalhes |
 |---|---|---|
-| Web | Vercel Hobby | Nada de API ou SSE por funções da Vercel |
-| API | Render Free (Docker, Oregon) | 512 MB de RAM, dorme após 15 minutos parado (mantido acordado pelo cron-job.org) |
-| Kafka + Schema Registry | Aiven Free | No máximo 5 tópicos |
-| PostgreSQL | Aiven Free | Um banco pequeno |
-
-Nenhum serviço pede cartão de crédito. Detalhes em [Custos](docs/en/COSTS.md).
+| Web | Vercel | Páginas Next.js; API e SSE vão direto para a API, nunca por funções serverless |
+| API | Render | Uma imagem Docker, cerca de 512 MB de RAM, health check em `/actuator/health` |
+| Kafka + Schema Registry | Aiven | TLS e SASL/SCRAM, contratos Avro verificados pelo Karapace, no máximo 5 tópicos |
+| PostgreSQL | Aiven | TLS, schema versionado pelo Flyway |
 
 ## Estrutura
 
@@ -159,8 +154,8 @@ apps/web          App Next.js: página inicial, entrar, senha, painel do atenden
 contracts/events  Schemas Avro, a fonte única dos eventos
 design            Tokens de design (cores, tipografia, espaçamento) da web e da marca
 infra             Docker Compose para desenvolvimento local
-scripts           up, sleep, clean, teste contra a nuvem, ajuda para o env do Render
-docs              Produto, arquitetura, decisões, guias, marca, marketing
+scripts           up, sleep, clean, rodar contra os serviços na nuvem, ajuda para o env do deploy
+docs              Produto, arquitetura, decisões, guias, marca, screenshots
 ```
 
 ## Documentação
@@ -168,13 +163,10 @@ docs              Produto, arquitetura, decisões, guias, marca, marketing
 | | Português | English |
 |---|---|---|
 | Rodar localmente, testar em dispositivos | [LOCAL-DEV](docs/pt-BR/LOCAL-DEV.md) | [LOCAL-DEV](docs/en/LOCAL-DEV.md) |
-| Senhas e DNS | [SECRETS](docs/pt-BR/SECRETS.md) | [SECRETS](docs/en/SECRETS.md) |
 | Produto | | [PRODUCT](docs/en/PRODUCT.md) |
 | Arquitetura | | [ARCHITECTURE](docs/en/ARCHITECTURE.md) |
 | Princípios de engenharia | | [ENGINEERING-PRINCIPLES](docs/en/ENGINEERING-PRINCIPLES.md) |
 | Experiência e movimento | | [EXPERIENCE](docs/en/EXPERIENCE.md) |
-| Custos | | [COSTS](docs/en/COSTS.md) |
-| Setup | | [SETUP](docs/en/SETUP.md) |
 | Decisões | | [DECISIONS](docs/en/DECISIONS.md) |
 | Roadmap | | [ROADMAP](docs/ROADMAP.md) |
 | Marca | | [BRAND](docs/brand/BRAND.md), [brand book](docs/brand/index.html) |

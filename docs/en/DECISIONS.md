@@ -65,15 +65,14 @@ first paid feature.
 model and Kafka Streams, where most examples and teams are. Both share the same Gradle
 conventions.
 
-## 10. Hosting at zero cost, no credit card
+## 10. Managed services for the stateful parts
 
-**Decision:** static web on Vercel Hobby, the API on Render Free, Kafka and PostgreSQL on Aiven's
-free plans, DNS at Hostinger. Aiven's 5-topic limit caps the design at 5 topics.
-**Why:** no provider runs JVM services 24/7 for free without a credit card; Oracle Always Free
-was the first plan and was dropped (it needs a card and sign-up failed), and hosting at home was
-ruled out. Vercel Hobby has only 4 h of Active CPU a month shared by every project, and Neon
-Free suspends a database that never sleeps after about 18 days. Details in [Costs](COSTS.md).
-**Revisit when:** Waitless charges money or a real place needs an uptime promise.
+**Decision:** the web on Vercel, the API as one Docker image on Render, Kafka (with Karapace
+Schema Registry) and PostgreSQL as managed services on Aiven. At most 5 Kafka topics.
+**Why:** brokers and databases are the hardest parts to run well; managed services bring TLS,
+backups and upgrades without extra work, so effort goes into the product. The web needs no
+server of its own, and a single container image keeps the API portable to any container host.
+**Revisit when:** a real place needs an uptime promise.
 
 ## 11. Motion: CSS first, Motion in the app, GSAP only on the landing
 
@@ -87,11 +86,11 @@ can afford one rich scroll story. See [Experience](EXPERIENCE.md).
 
 **Decision:** all backend modules (`core`, `realtime`, `notifications`, `insights`) ship as one
 Spring Boot app on Spring MVC with virtual threads (no WebFlux).
-**Why:** Render Free keeps one service up all month (750 instance hours per workspace) with about
+**Why:** one process is simpler to deploy, observe and reason about, and it fits in about
 512 MB of RAM. Spring Modulith keeps the boundaries testable, and modules already talk through
 Kafka, so a split later is a deployment change. Virtual threads make thousands of SSE
 connections cheap without a second web stack.
-**Revisit when:** there is a budget, or one module needs to scale on its own (`realtime` first).
+**Revisit when:** one module needs to scale on its own (`realtime` first).
 
 ## 13. Staff key per queue until accounts exist
 

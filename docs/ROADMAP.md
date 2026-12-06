@@ -3,16 +3,12 @@
 Each phase ends with something that runs and can be shown. A phase is about one to three
 evenings. Nothing moves to the next phase with failing tests.
 
-## Prerequisites (on the Mac)
+## Prerequisites
 
-Step by step in [Setup](en/SETUP.md).
+Step by step in [Run it locally](en/LOCAL-DEV.md).
 
-- [x] A container runtime for Kafka, PostgreSQL and Testcontainers (OrbStack).
+- [x] A container runtime for Kafka, PostgreSQL and Testcontainers.
 - [x] JDK 25 and Node 24 through mise (`.mise.toml`), pnpm through corepack.
-- [x] Aiven (Kafka Free, PostgreSQL Free), Render (Free), Vercel (Hobby) and cron-job.org accounts;
-      no credit card anywhere.
-- [ ] GitHub Actions unblocked on the account (billing lock reported since 2026-12-02), or CI
-      only runs locally until then.
 
 ## Phase 0: foundation
 
@@ -39,7 +35,8 @@ Step by step in [Setup](en/SETUP.md).
 - [x] `realtime` (Kotlin): SSE per queue, snapshot + sequence, reconnects
 - [x] TV board at `/display/{code}`
 - [ ] Playwright test with three devices: staff calls, TV and phone update
-- [ ] First free deploy ([Secrets](en/SECRETS.md)): Aiven ready; Render `waitless-api` and Vercel `waitless-web` created; left: secrets on Render, CNAME at Hostinger, cron-job.org on
+- [x] Web deployed on Vercel
+- [ ] API on Render at `waitless-api.esdras.tech`, with Kafka and PostgreSQL on Aiven
 - [ ] **Demo milestone:** phone, laptop and TV in the same line, live, on the internet
 
 ## Phase 3: accounts and places
@@ -59,25 +56,25 @@ Step by step in [Setup](en/SETUP.md).
 
 ## Phase 5: the public face
 
-- [ ] Landing page in English and Portuguese ([copy](marketing/LANDING-COPY.md))
-- [ ] Public demo queue served by a bot
-- [ ] SEO ([plan](marketing/SEO.md)), use-case pages, social images
-- [ ] `/docs`: engineering docs page, like Ledgerly's
+- [x] Landing page in English and Portuguese
+- [x] Public demo queue served by a bot
+- [x] Social share images and app icons
+- [ ] SEO and use-case pages
+- [ ] `/docs`: engineering docs page
 
 ## Phase 6: measure and ship
 
 - [ ] `insights` (Kafka Streams): wait-time estimates from real service times
 - [ ] OpenTelemetry traces across services and Kafka
 - [ ] k6 load test: results with date, machine and numbers, in the README
-- [ ] Deployed for $0 ([Costs](en/COSTS.md)): web at `lab.esdras.tech/waitless`, API on Render, Kafka and PostgreSQL on Aiven
+- [ ] Web served at `lab.esdras.tech/waitless`
 
 ## Phase 7: real users
 
-- [ ] One real place in Campina Grande uses it
+- [ ] One real place uses it
 - [ ] Fix what they hit; write down what they asked for
-- [ ] LinkedIn launch post ([draft](marketing/LINKEDIN.md))
 
 ## Later, only with a reason
 
 Scala rewrite of `insights` as a learning exercise, Debezium CDC, Kubernetes and Helm, SMS and
-WhatsApp, appointments, paid plans.
+WhatsApp, appointments.

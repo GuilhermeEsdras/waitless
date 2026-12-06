@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://waitless-esdras.vercel.app/waitless">
-    <img src="docs/brand/assets/og.en.png" alt="Waitless: leave the line, keep your place. A free virtual queue for barbershops, clinics and community events." width="100%">
+    <img src="docs/brand/assets/og.en.png" alt="Waitless: leave the line, keep your place. A virtual queue for barbershops, clinics and community events." width="100%">
   </a>
 </p>
 
@@ -14,7 +14,7 @@
 <h3 align="center">Leave the line. Keep your place.</h3>
 
 <p align="center">
-  A free, open-source virtual queue for small places.<br>
+  An open-source virtual queue for small places.<br>
   A QR ticket on the phone, one tap to call the next one, and any TV as the board.
 </p>
 
@@ -31,7 +31,6 @@
   <img alt="Apache Kafka" src="https://img.shields.io/badge/Apache_Kafka-4-231F20?logo=apachekafka&logoColor=white">
   <img alt="PostgreSQL 18" src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white">
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
-  <img alt="Running cost $0" src="https://img.shields.io/badge/running_cost-%240-2f4ae0">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2f4ae0"></a>
 </p>
 
@@ -48,7 +47,7 @@ many are ahead and tells them when it's their turn. Staff call the next ticket w
 any phone or laptop, and any TV with a browser becomes the "now serving" board. No app to install,
 no account for customers, no hardware to buy.
 
-Made for places that can't pay for a queue system: barbershops, health clinics, food banks, food
+Made for small places that run a line every day: barbershops, health clinics, food banks, food
 trucks, community events.
 
 ## Screenshots
@@ -118,7 +117,7 @@ Modulith and ArchUnit), hexagonal inside each module. More in
 | Real time | Kotlin, Spring MVC on virtual threads, Server-Sent Events |
 | Web | Next.js 16, React 19, TypeScript, Tailwind CSS 4, next-intl |
 | Quality | JUnit 5, Testcontainers (real PostgreSQL and Kafka), ArchUnit, Spring Modulith tests |
-| Operations | Docker, Render, Aiven and Vercel free plans, cron-job.org |
+| Delivery | Docker, Vercel (web), Render (API), Aiven (managed Kafka and PostgreSQL) |
 
 ## Run it locally
 
@@ -134,22 +133,18 @@ pnpm --dir apps/web dev               # web  → http://localhost:3000/waitless
 | Guide | What's in it |
 |---|---|
 | [Run locally and test on several devices](docs/en/LOCAL-DEV.md) | Step by step, files to create, two or more phones on your Wi-Fi, what to check |
-| [Secrets and DNS records](docs/en/SECRETS.md) | Every variable, where it's created, where it goes, how to rotate it |
-| [Setup](docs/en/SETUP.md) | Accounts, names and the order to create them |
 
 Free disk space when you're not using it: `scripts/sleep.sh` stops everything,
 `scripts/clean.sh` removes what can be rebuilt (it goes to the Trash).
 
-## Hosting for $0
+## Deployment
 
-| Piece | Where | Free plan limit that shapes the design |
+| Piece | Runs on | Notes |
 |---|---|---|
-| Web | Vercel Hobby | No API or SSE through Vercel functions |
-| API | Render Free (Docker, Oregon) | 512 MB of RAM, sleeps after 15 idle minutes (kept awake by cron-job.org) |
-| Kafka + Schema Registry | Aiven Free | At most 5 topics |
-| PostgreSQL | Aiven Free | One small database |
-
-No credit card on any service. Details in [Costs](docs/en/COSTS.md).
+| Web | Vercel | Next.js pages; API and SSE traffic go straight to the API, never through serverless functions |
+| API | Render | One Docker image, about 512 MB of RAM, health check on `/actuator/health` |
+| Kafka + Schema Registry | Aiven | TLS and SASL/SCRAM, Avro contracts checked by Karapace, at most 5 topics |
+| PostgreSQL | Aiven | TLS, schema managed by Flyway |
 
 ## Project layout
 
@@ -159,8 +154,8 @@ apps/web          Next.js app: landing, join, ticket, staff console, TV board
 contracts/events  Avro schemas, the single source of truth for events
 design            Design tokens (colors, type, spacing) shared by web and brand
 infra             Docker Compose for local development
-scripts           up, sleep, clean, cloud check, Render env helper
-docs              Product, architecture, decisions, guides, brand, marketing
+scripts           up, sleep, clean, run against the cloud services, deploy env helper
+docs              Product, architecture, decisions, guides, brand, screenshots
 ```
 
 ## Docs
@@ -168,13 +163,10 @@ docs              Product, architecture, decisions, guides, brand, marketing
 | | English | Português |
 |---|---|---|
 | Run locally, test on devices | [LOCAL-DEV](docs/en/LOCAL-DEV.md) | [LOCAL-DEV](docs/pt-BR/LOCAL-DEV.md) |
-| Secrets and DNS | [SECRETS](docs/en/SECRETS.md) | [SECRETS](docs/pt-BR/SECRETS.md) |
 | Product | [PRODUCT](docs/en/PRODUCT.md) | |
 | Architecture | [ARCHITECTURE](docs/en/ARCHITECTURE.md) | |
 | Engineering principles | [ENGINEERING-PRINCIPLES](docs/en/ENGINEERING-PRINCIPLES.md) | |
 | Experience and motion | [EXPERIENCE](docs/en/EXPERIENCE.md) | |
-| Costs | [COSTS](docs/en/COSTS.md) | |
-| Setup | [SETUP](docs/en/SETUP.md) | |
 | Decisions | [DECISIONS](docs/en/DECISIONS.md) | |
 | Roadmap | [ROADMAP](docs/ROADMAP.md) | |
 | Brand | [BRAND](docs/brand/BRAND.md), [brand book](docs/brand/index.html) | |

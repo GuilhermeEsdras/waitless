@@ -30,7 +30,7 @@ For a plain local run: **none**. Every setting has a local default.
 | File | When you need it | How |
 |---|---|---|
 | `apps/web/.env.local` | Only if the API is not on `http://localhost:8080` | Copy `apps/web/.env.example` |
-| `.env` (repository root) | Only to run the API against the cloud services | Copy `.env.example`, fill in real values ([SECRETS.md](SECRETS.md)) |
+| `.env` (repository root) | Only to run the API against the cloud services | Copy `.env.example`, fill in your own values |
 | `.secrets/aiven-ca.pem` | Same as above | Aiven console > `waitless-kafka` > Overview > CA certificate > Download |
 
 All three are gitignored. `apps/web/app/tokens.css` is generated from `design/tokens.json`
@@ -72,9 +72,8 @@ Open <http://localhost:3000/waitless/join/DEMO42> to try it right away.
 
 ### Option A: the live site (easiest, any network)
 
-Use the deployed app at **<https://waitless-web.vercel.app/waitless>**. The API runs on Render's
-free plan and sleeps after 15 minutes without traffic, so the first request after a pause can take
-about a minute.
+Use the deployed app at **<https://waitless-esdras.vercel.app/waitless>**. The API starts on
+demand, so the first request after a quiet period can take about a minute.
 
 | Device | Role | Open |
 |---|---|---|

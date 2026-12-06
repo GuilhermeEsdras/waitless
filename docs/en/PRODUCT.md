@@ -16,7 +16,7 @@ dispenser machine, a sales call. The barber has a phone and maybe an old TV.
 
 ## The idea
 
-A **free virtual queue** that runs on what people already have:
+A **virtual queue** that runs on what people already have:
 
 1. The place prints a **QR poster** (Waitless generates it).
 2. A customer scans it and **gets a ticket on their phone**. No app, no account.
@@ -69,8 +69,7 @@ Every flow is designed for **one hand, a weak signal and zero training**.
 
 These are left out on purpose, and each would need a real user asking for it:
 
-- SMS and WhatsApp notifications (they cost money per message)
-- Billing and paid plans
+- SMS and WhatsApp notifications (each message goes through an outside provider)
 - Native mobile apps (the PWA covers it)
 - Multi-language beyond en and pt-BR
 - Kubernetes and multi-region
@@ -82,17 +81,16 @@ These are left out on purpose, and each would need a real user asking for it:
 - Push subscriptions are deleted when the ticket closes.
 - Owners and staff have accounts (email and name), and can delete them.
 
-## How it could make money one day
+## Where it can grow
 
-Free stays free: one location, unlimited tickets, push notifications. If it ever earns money,
-it would come from things that cost money to run or matter to bigger customers: SMS and
-WhatsApp, several locations, history and reports, a custom-branded board, and an API with
-webhooks. The data model is multi-tenant from day one, so this needs no rewrite. None of it is
-built until someone asks.
+The core stays simple: one location, unlimited tickets, push notifications. Bigger places would
+need SMS and WhatsApp, several locations, history and reports, a custom-branded board, and an
+API with webhooks. The data model is multi-tenant from day one, so none of this needs a rewrite.
+None of it is built until someone asks.
 
 ## What success looks like
 
-- One real place in Campina Grande uses it for a month.
+- One real place uses it for a month.
 - A customer takes a ticket in under 10 seconds from the scan.
 - Staff learn the console in under a minute, without help.
 - The system keeps its guarantees under load: no ticket number issued twice and no ticket
