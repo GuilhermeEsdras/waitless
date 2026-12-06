@@ -50,9 +50,15 @@ export default async function Home() {
           </ol>
         </section>
       </main>
-      <footer className="mx-auto w-full max-w-5xl px-5 pb-10 text-sm text-fg-muted">
-        {t("footer")}{" "}
-        <a className="underline underline-offset-4" href="https://github.com/GuilhermeEsdras/waitless">
+      <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-5 px-5 pb-10 text-sm text-fg-muted">
+        <p>{t("footer")}</p>
+        <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/docs">
+          {t("engineering")}
+        </Link>
+        <a
+          className="inline-flex min-h-11 items-center underline underline-offset-4"
+          href="https://github.com/GuilhermeEsdras/waitless"
+        >
           GitHub
         </a>
       </footer>

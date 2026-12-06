@@ -39,7 +39,34 @@
     "step2Body": "Recebem a senha no celular. Sem app, sem cadastro.",
     "step3Title": "Chame o próximo",
     "step3Body": "Um toque no seu celular. A TV e o celular delas atualizam na hora.",
+    "engineering": "Ler a documentação de engenharia",
     "footer": "Feito em Campina Grande. Licença MIT."
+  },
+  "engineering": {
+    "back": "Voltar ao Waitless",
+    "title": "Como o Waitless funciona",
+    "lead": "Acompanhe uma senha do celular até a fila e veja como ela volta atualizada ao celular e à TV. Conheça o que roda hoje e onde encontrar cada parte no código.",
+    "architecture": "Ler a arquitetura completa",
+    "commands": {
+      "title": "Regras da fila em Java e PostgreSQL",
+      "body": "Java modela a senha e suas transições permitidas. Spring Boot expõe os comandos por HTTP. O PostgreSQL gera os números em uma transação e bloqueia as senhas quando o atendente chama a próxima pessoa. Chaves de idempotência permitem repetir um pedido sem gerar outra senha.",
+      "source": "Ver o módulo de filas"
+    },
+    "events": {
+      "title": "Publicação de mudanças com Kafka",
+      "body": "O Spring Modulith registra o evento na mesma transação que altera a fila. Após o commit, um adaptador envia o evento Avro ao Kafka usando o ID da fila como chave. O adaptador conclui a publicação depois da confirmação do Kafka.",
+      "source": "Ver o adaptador do Kafka"
+    },
+    "realtime": {
+      "title": "Atualizações em tempo real com Kotlin",
+      "body": "O consumidor em Kotlin usa a sequência de cada fila para ignorar eventos que já viu. Ele envia as novidades por Server-Sent Events para o celular e a TV atualizarem a tela.",
+      "source": "Ver o módulo de tempo real"
+    },
+    "web": {
+      "title": "Celular, balcão e TV com Next.js",
+      "body": "Next.js, React e TypeScript compõem a tela da senha, o painel do atendente e o painel da TV. O navegador consulta o estado atual na API e repete a consulta quando recebe um evento ou se reconecta.",
+      "source": "Ver o app web"
+    }
   },
   "create": {
     "title": "Criar uma fila",
