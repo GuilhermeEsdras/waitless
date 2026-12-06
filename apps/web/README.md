@@ -10,6 +10,7 @@ apps/web
 ├── app/                       App Router, one folder per screen
 │   ├── layout.tsx             Fonts, theme, metadata, Open Graph and app icons
 │   ├── page.tsx               Landing page
+│   ├── docs/                  Engineering overview and links to the source
 │   ├── new/                   Create a queue: QR code, staff link, TV link
 │   ├── join/[code]/           Take a ticket after scanning the QR code
 │   ├── t/[token]/             The customer's live ticket ("your turn" screen)
@@ -41,6 +42,7 @@ apps/web
 | Route | Who uses it | Live updates |
 |---|---|---|
 | `/waitless` | Anyone | No |
+| `/waitless/docs` | Anyone | No |
 | `/waitless/new` | Owner | No |
 | `/waitless/join/{code}` | Customer, from the QR code | No |
 | `/waitless/t/{token}` | Customer, while waiting | Yes, SSE |

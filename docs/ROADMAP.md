@@ -60,7 +60,7 @@ Step by step in [Run it locally](en/LOCAL-DEV.md).
 - [x] Public demo queue served by a bot
 - [x] Social share images and app icons
 - [ ] SEO and use-case pages
-- [ ] `/docs`: engineering docs page
+- [x] `/docs`: engineering docs page
 
 ## Phase 6: measure and ship
 

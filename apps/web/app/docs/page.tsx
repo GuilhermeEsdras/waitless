@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Header } from "@/components/Header";
+
+const repository = "https://github.com/GuilhermeEsdras/waitless";
+const sections = [
+  { id: "commands", source: "apps/api/src/main/java/tech/esdras/waitless/queueing" },
+  { id: "events", source: "apps/api/src/main/java/tech/esdras/waitless/queueing/adapter/kafka" },
+  { id: "realtime", source: "apps/api/src/main/kotlin/tech/esdras/waitless/realtime" },
+  { id: "web", source: "apps/web" },
+] as const;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("engineering");
+  return { title: t("title"), description: t("lead") };
+}
+
+export default async function EngineeringDocs() {
+  const t = await getTranslations("engineering");
+  return (
+    <>
+      <Header />
+      <main className="mx-auto w-full max-w-5xl px-5 pb-20 pt-10 md:pt-16">
+        <Link href="/" className="text-sm text-fg-muted underline underline-offset-4">
+          {t("back")}
+        </Link>
+        <h1 className="mt-6 text-[clamp(2.5rem,6vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
+          {t("title")}
+        </h1>
+        <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-fg-muted">{t("lead")}</p>
+
+        <div className="mt-10 grid gap-4 md:grid-cols-2">
+          {sections.map(({ id, source }) => (
+            <section
+              key={id}
+              aria-labelledby={id}
+              className="flex flex-col rounded-lg bg-surface p-6 shadow-[inset_0_0_0_1px_var(--hairline)]"
+            >
+              <h2 id={id} className="text-xl font-semibold">{t(`${id}.title`)}</h2>
+              <p className="mb-4 mt-3 leading-relaxed text-fg-muted">{t(`${id}.body`)}</p>
+              <a
+                className="mt-auto inline-flex min-h-11 items-center self-start text-sm text-accent underline underline-offset-4"
+                href={`${repository}/tree/main/${source}`}
+              >
+                {t(`${id}.source`)}
+              </a>
+            </section>
+          ))}
+        </div>
+
+        <a
+          className="btn btn-quiet mt-8"
+          href={`${repository}/blob/main/docs/en/ARCHITECTURE.md`}
+        >
+          {t("architecture")}
+        </a>
+      </main>
+    </>
+  );
+}
