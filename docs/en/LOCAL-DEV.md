@@ -1,0 +1,162 @@
+# Waitless: run it locally and test it on several devices
+
+[Português (Brasil)](../pt-BR/LOCAL-DEV.md)
+
+Everything runs on your machine with containers. No cloud account and no secret is needed for
+local development.
+
+## 1. Install the tools (once)
+
+| Tool | macOS | Why |
+|---|---|---|
+| Container runtime | `brew install --cask orbstack` (or Docker Desktop, Colima) | PostgreSQL, Kafka and Schema Registry, Testcontainers |
+| [mise](https://mise.jdx.dev) | `brew install mise` | Installs the exact JDK and Node versions from `.mise.toml` |
+| JDK 25 and Node 24 | `mise install` inside the repository | API and web |
+| pnpm | `corepack enable` | Web package manager (version pinned in `apps/web/package.json`) |
+
+Gradle comes with the repository (`./gradlew`), so you don't install it.
+
+```bash
+git clone https://github.com/GuilhermeEsdras/waitless.git
+cd waitless
+mise install
+corepack enable
+```
+
+## 2. Files you create by hand
+
+For a plain local run: **none**. Every setting has a local default.
+
+| File | When you need it | How |
+|---|---|---|
+| `apps/web/.env.local` | Only if the API is not on `http://localhost:8080` | Copy `apps/web/.env.example` |
+| `.env` (repository root) | Only to run the API against the cloud services | Copy `.env.example`, fill in real values ([SECRETS.md](SECRETS.md)) |
+| `.secrets/aiven-ca.pem` | Same as above | Aiven console > `waitless-kafka` > Overview > CA certificate > Download |
+
+All three are gitignored. `apps/web/app/tokens.css` is generated from `design/tokens.json`
+on every `dev` and `build`; don't edit it.
+
+## 3. Start it
+
+Three terminals, from the repository root:
+
+```bash
+# 1. PostgreSQL, Kafka, Schema Registry (add mailpit and lgtm for email and Grafana)
+docker compose -f infra/compose.yaml up -d postgres kafka schema-registry
+
+# 2. API on http://localhost:8080 (first run downloads dependencies, about 2 minutes)
+./gradlew :apps:api:bootRun
+
+# 3. Web on http://localhost:3000/waitless
+pnpm --dir apps/web install
+pnpm --dir apps/web dev
+```
+
+Check the API: `curl http://localhost:8080/actuator/health` returns `{"status":"UP"}`.
+
+The API creates a demo queue, **DEMO42**, served by a bot that calls a ticket every 40 seconds.
+Open <http://localhost:3000/waitless/join/DEMO42> to try it right away.
+
+## 4. Walk through it on one computer
+
+1. Open <http://localhost:3000/waitless/new>, type a name and create a queue.
+2. The page shows three things. Keep them:
+   - the **QR code** and join link, for customers;
+   - the **staff link** (`/console/CODE#key=...`). The key after `#` is the only staff password,
+     and it never reaches the server logs. Anyone with this link can run the queue.
+   - the **TV link** (`/display/CODE`).
+3. Open the staff link in one window, the TV link in another and the join link in a private window.
+4. Take a ticket, press **Call next** in the console and watch the ticket and the TV change.
+
+## 5. Test with two or more devices
+
+### Option A: the live site (easiest, any network)
+
+Use the deployed app at **<https://waitless-web.vercel.app/waitless>**. The API runs on Render's
+free plan and sleeps after 15 minutes without traffic, so the first request after a pause can take
+about a minute.
+
+| Device | Role | Open |
+|---|---|---|
+| Laptop | Staff desk 1 | Create a queue at `/new`, open the staff link |
+| Second laptop, tablet or phone | Staff desk 2 | The same staff link (send it to yourself) |
+| TV, monitor or a third browser | Board | The TV link, full screen (F11) |
+| Two or more phones | Customers | Scan the QR code on the laptop screen |
+
+### Option B: your local network
+
+Every device must be on the same Wi-Fi as your computer. Phones can't reach `localhost`, so
+the web and the API use your computer's network address:
+
+```bash
+IP=$(ipconfig getifaddr en0)    # macOS; on Linux: hostname -I | cut -d' ' -f1
+echo "$IP"
+
+# Terminal 2: API that accepts the web origin on your network
+WEB_ORIGINS="http://$IP:3000,http://localhost:3000" ./gradlew :apps:api:bootRun
+
+# Terminal 3: web listening on every interface, calling the API by IP
+NEXT_PUBLIC_API_URL="http://$IP:8080" WAITLESS_DEV_HOSTS="$IP" pnpm --dir apps/web dev -H 0.0.0.0
+```
+
+Then, **on the computer too**, open `http://<IP>:3000/waitless/new` and create the queue from
+there: the QR code uses the address in the browser, so a queue created on `localhost` gives
+phones a link they can't open. If macOS asks whether Java and Node may accept incoming
+connections, allow them.
+
+Plain `http` on a local address is not a secure context, so phones may block vibration and
+keeping the screen on. Use option A to test those.
+
+### What to check
+
+| Scenario | Expected |
+|---|---|
+| Two phones take a ticket at the same moment | Different numbers, no gap |
+| A phone retries (refresh, double tap, flaky network) | Same ticket, not a new one |
+| **Call next** in the console | The phone shows "your turn", vibrates and chimes; the TV changes within about a second |
+| Two staff devices press **Call next** together | Each calls a different ticket |
+| Lock a phone for a minute, unlock it | The ticket page catches up on its own |
+| Airplane mode on, then off | The page reconnects and shows the current state |
+| A customer taps **Leave the line** | The console and the TV drop the ticket |
+| Recall, served, no-show, pause, close in the console | Every screen reflects it |
+| Switch the language (top right) | Every text changes between English and Portuguese |
+
+## 6. Tests and checks
+
+```bash
+./gradlew :apps:api:test                  # unit, ArchUnit, Modulith and Testcontainers tests
+pnpm --dir apps/web check:messages        # every message key exists in en and pt-BR
+pnpm --dir apps/web typecheck
+pnpm --dir apps/web build
+```
+
+The API tests start their own PostgreSQL and Kafka containers, so the container runtime must be
+running.
+
+## 7. Stop and clean up
+
+```bash
+docker compose -f infra/compose.yaml down      # stop, keep the data
+docker compose -f infra/compose.yaml down -v   # stop and wipe the local database
+```
+
+## 8. Free disk space
+
+| Script | What it does | To come back |
+|---|---|---|
+| `scripts/sleep.sh` | Stops the local containers and the Gradle daemon. Deletes nothing. | Section 3 |
+| `scripts/clean.sh` | Also deletes everything that can be rebuilt: build outputs, `node_modules`, `.next`, this project's Gradle and Next caches, the compose Docker volumes and images. Asks first. | `mise install`, then section 3 (the first run downloads everything again) |
+| `scripts/clean.sh --deep` | On top of that, the global Gradle and pnpm caches and the Testcontainers Docker images. Affects other projects that use the same tools. | Same, slower |
+
+Code, `.env` and `.secrets/` are never deleted.
+
+## 9. When something fails
+
+| Symptom | Fix |
+|---|---|
+| `Cannot find a Java installation ... languageVersion=25` | Run `mise install` in the repository, open a new terminal |
+| `Port 5432/9092/8080 is already in use` | Another PostgreSQL, Kafka or app is running: stop it, or `docker ps` to find it |
+| Browser console shows a CORS error | Add the web address to `WEB_ORIGINS` when starting the API |
+| Web page loads but every action fails | The API is down or `NEXT_PUBLIC_API_URL` points to the wrong place |
+| Phone can't open the page on option B | Same Wi-Fi? Firewall allowed? Used the IP, not `localhost`? |
+| API logs `Connection to node -1 could not be established` | Kafka is not running: `docker compose -f infra/compose.yaml up -d kafka` |

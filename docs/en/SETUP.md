@@ -13,8 +13,8 @@ holds only `.env.example` with fake values.
 |---|---|
 | GitHub repository | `GuilhermeEsdras/waitless` (public) |
 | Aiven project / services | `waitless` / `waitless-kafka`, `waitless-pg-db` (both DigitalOcean `sfo`, California) |
-| Render web service | `waitless-api` (region Oregon, US West: closest to the Aiven services) |
-| Vercel project | `waitless-web` |
+| Render web service | `waitless-api` (region Oregon, US West: closest to the Aiven services), `https://waitless-api-m6t2.onrender.com` |
+| Vercel project | `waitless-web` (root `apps/web`), `https://waitless-esdras.vercel.app/waitless` |
 | Resend domain / API key | `mail.esdras.tech` / `waitless-render` |
 | Google Cloud project / OAuth client | `waitless-esdras` / `waitless-login` |
 | cron-job.org job | `waitless-keepalive` |
@@ -63,9 +63,14 @@ Generated locally: `TOKEN_PEPPER` (`openssl rand -hex 32`).
 | `RESEND_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Phase 3 (already set, unused until sign-in ships) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Phase 4 |
 
-Vercel: `NEXT_PUBLIC_API_URL=https://waitless-api.esdras.tech`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`.
+Vercel: `NEXT_PUBLIC_API_URL` (`https://waitless-api-m6t2.onrender.com` until the custom domain works, then
+`https://waitless-api.esdras.tech`), `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (Phase 4).
+
+How to create, rotate and place every secret and DNS record: [SECRETS.md](SECRETS.md).
 
 ## 4. Local run
+
+Full guide, including tests on several devices: [LOCAL-DEV.md](LOCAL-DEV.md).
 
 ```bash
 docker compose -f infra/compose.yaml up -d   # Kafka (KRaft), Schema Registry, PostgreSQL, Mailpit, Grafana LGTM

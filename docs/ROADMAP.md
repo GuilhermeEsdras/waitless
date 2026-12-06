@@ -7,11 +7,10 @@ evenings. Nothing moves to the next phase with failing tests.
 
 Step by step in [Setup](en/SETUP.md).
 
-- [ ] A container runtime for Kafka, PostgreSQL and Testcontainers (Docker Desktop, OrbStack or
-      Colima). Docker is not installed today.
-- [ ] JDK (latest LTS) via a version manager, Node LTS, pnpm.
-- [ ] Aiven (Kafka Free, PostgreSQL Free), Render (Free) and cron-job.org accounts before the
-      first online demo; no credit card anywhere.
+- [x] A container runtime for Kafka, PostgreSQL and Testcontainers (OrbStack).
+- [x] JDK 25 and Node 24 through mise (`.mise.toml`), pnpm through corepack.
+- [x] Aiven (Kafka Free, PostgreSQL Free), Render (Free), Vercel (Hobby) and cron-job.org accounts;
+      no credit card anywhere.
 - [ ] GitHub Actions unblocked on the account (billing lock reported since 2026-12-02), or CI
       only runs locally until then.
 
@@ -40,7 +39,7 @@ Step by step in [Setup](en/SETUP.md).
 - [x] `realtime` (Kotlin): SSE per queue, snapshot + sequence, reconnects
 - [x] TV board at `/display/{code}`
 - [ ] Playwright test with three devices: staff calls, TV and phone update
-- [ ] First free deploy: Aiven (Kafka, PostgreSQL), Render (`waitless-api`), CNAME at Hostinger, cron-job.org ([Setup](en/SETUP.md))
+- [ ] First free deploy ([Secrets](en/SECRETS.md)): Aiven ready; Render `waitless-api` and Vercel `waitless-web` created; left: secrets on Render, CNAME at Hostinger, cron-job.org on
 - [ ] **Demo milestone:** phone, laptop and TV in the same line, live, on the internet
 
 ## Phase 3: accounts and places
