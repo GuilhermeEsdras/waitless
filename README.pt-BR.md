@@ -149,14 +149,37 @@ Para liberar espaço quando não estiver usando: `scripts/sleep.sh` para tudo e
 ## Estrutura
 
 ```text
-apps/api          App Spring Boot: organizations, queueing (Java), realtime (Kotlin)
-apps/web          App Next.js: página inicial, entrar, senha, painel do atendente, TV
-contracts/events  Schemas Avro, a fonte única dos eventos
-design            Tokens de design (cores, tipografia, espaçamento) da web e da marca
-infra             Docker Compose para desenvolvimento local
-scripts           up, sleep, clean, rodar contra os serviços na nuvem, ajuda para o env do deploy
-docs              Produto, arquitetura, decisões, guias, marca, screenshots
+waitless
+├── apps
+│   ├── api                      Monólito modular Spring Boot 4 (Java 25 + Kotlin)
+│   │   └── src/main
+│   │       ├── java/…/queueing     Filas e senhas: domínio, casos de uso, adaptadores (hexagonal)
+│   │       ├── java/…/organizations Dono de cada fila
+│   │       ├── kotlin/…/realtime   Consumidor Kafka e distribuição por Server-Sent Events
+│   │       └── resources/db        Migrações Flyway
+│   └── web                      Next.js 16: página inicial, entrar, senha, atendente, TV
+│       ├── app                     Uma pasta por tela (App Router)
+│       ├── lib                     Cliente da API, hook de SSE, armazenamento local
+│       └── messages                Textos em en e pt-BR
+├── contracts/events             Schemas Avro: a fonte única dos eventos
+├── design/tokens.json           Cores, tipografia, espaçamento e movimento da web e da marca
+├── build-logic                  Plugins de convenção do Gradle (app Spring, geração Avro)
+├── gradle/libs.versions.toml    Todas as versões de dependências, num lugar só
+├── infra/compose.yaml           PostgreSQL, Kafka, Schema Registry e outros para rodar localmente
+├── scripts                      up, sleep, clean e ajudas de deploy
+└── docs                         Produto, arquitetura, decisões, guias, marca, screenshots
 ```
+
+| Pasta | Leia (em inglês) |
+|---|---|
+| `apps/api` | [apps/api/README.md](apps/api/README.md): módulos, fluxo de um comando, API HTTP, testes |
+| `apps/web` | [apps/web/README.md](apps/web/README.md): telas, tempo real, idiomas, scripts |
+| `contracts` | [contracts/README.md](contracts/README.md): o evento, seus campos, regras para mudar |
+| `design` | [design/README.md](design/README.md): tokens de design e como viram CSS |
+| `build-logic` | [build-logic/README.md](build-logic/README.md): convenções do Gradle |
+| `infra` | [infra/README.md](infra/README.md): serviços locais e portas |
+| `scripts` | [scripts/README.md](scripts/README.md): cada ajuda e suas opções |
+| `docs` | [docs/README.md](docs/README.md): o que cada documento cobre |
 
 ## Documentação
 

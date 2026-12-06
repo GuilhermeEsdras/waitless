@@ -149,14 +149,37 @@ Free disk space when you're not using it: `scripts/sleep.sh` stops everything,
 ## Project layout
 
 ```text
-apps/api          Spring Boot app: organizations, queueing (Java), realtime (Kotlin)
-apps/web          Next.js app: landing, join, ticket, staff console, TV board
-contracts/events  Avro schemas, the single source of truth for events
-design            Design tokens (colors, type, spacing) shared by web and brand
-infra             Docker Compose for local development
-scripts           up, sleep, clean, run against the cloud services, deploy env helper
-docs              Product, architecture, decisions, guides, brand, screenshots
+waitless
+├── apps
+│   ├── api                      Spring Boot 4 modular monolith (Java 25 + Kotlin)
+│   │   └── src/main
+│   │       ├── java/…/queueing     Queues and tickets: domain, use cases, adapters (hexagonal)
+│   │       ├── java/…/organizations Who owns a queue
+│   │       ├── kotlin/…/realtime   Kafka consumer and Server-Sent Events fan-out
+│   │       └── resources/db        Flyway migrations
+│   └── web                      Next.js 16: landing, join, ticket, staff console, TV board
+│       ├── app                     One folder per screen (App Router)
+│       ├── lib                     API client, SSE hook, local storage
+│       └── messages                en and pt-BR copy
+├── contracts/events             Avro schemas: the single source of truth for events
+├── design/tokens.json           Colors, type, spacing and motion for the web and the brand
+├── build-logic                  Gradle convention plugins (Spring app, Avro generation)
+├── gradle/libs.versions.toml    Every dependency version, in one place
+├── infra/compose.yaml           PostgreSQL, Kafka, Schema Registry and friends for local runs
+├── scripts                      up, sleep, clean and deploy helpers
+└── docs                         Product, architecture, decisions, guides, brand, screenshots
 ```
+
+| Folder | Read this |
+|---|---|
+| `apps/api` | [apps/api/README.md](apps/api/README.md): modules, request flow, HTTP API, tests |
+| `apps/web` | [apps/web/README.md](apps/web/README.md): screens, live updates, i18n, scripts |
+| `contracts` | [contracts/README.md](contracts/README.md): the event, its fields, rules for changing it |
+| `design` | [design/README.md](design/README.md): design tokens and how they reach the CSS |
+| `build-logic` | [build-logic/README.md](build-logic/README.md): Gradle conventions |
+| `infra` | [infra/README.md](infra/README.md): local services and ports |
+| `scripts` | [scripts/README.md](scripts/README.md): every helper and its options |
+| `docs` | [docs/README.md](docs/README.md): what each document covers |
 
 ## Docs
 
