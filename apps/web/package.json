@@ -1,0 +1,32 @@
+{
+  "name": "waitless-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.22.0",
+  "scripts": {
+    "tokens": "node scripts/tokens.mjs",
+    "predev": "node scripts/tokens.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/tokens.mjs",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "node scripts/tokens.mjs && tsc --noEmit",
+    "check:messages": "node scripts/check-messages.mjs"
+  },
+  "dependencies": {
+    "@number-flow/react": "0.6.2",
+    "next": "16.5.0",
+    "next-intl": "4.16.3",
+    "qrcode.react": "4.2.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.10.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}

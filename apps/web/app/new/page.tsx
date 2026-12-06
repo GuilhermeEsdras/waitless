@@ -1,0 +1,128 @@
+"use client";
+
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { QRCodeSVG } from "qrcode.react";
+import { useState } from "react";
+import { ErrorNote } from "@/components/ErrorNote";
+import { Header } from "@/components/Header";
+import { api, type CreatedQueue } from "@/lib/api";
+import { appUrl, staffKeys } from "@/lib/storage";
+
+export default function NewQueuePage() {
+  const t = useTranslations("create");
+  const [name, setName] = useState("");
+  const [prefix, setPrefix] = useState("A");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>();
+  const [created, setCreated] = useState<CreatedQueue>();
+  const [copied, setCopied] = useState(false);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError(undefined);
+    try {
+      const queue = await api.createQueue(name, prefix);
+      staffKeys.set(queue.code, queue.staffKey);
+      setCreated(queue);
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (created) {
+    const joinUrl = appUrl(`/join/${created.code}`);
+    const consolePath = `/console/${created.code}#key=${created.staffKey}`;
+    return (
+      <>
+        <Header />
+        <main className="mx-auto w-full max-w-3xl px-5 pb-20">
+          <h1 className="no-print mt-6 text-4xl font-semibold tracking-[-0.03em]">{t("doneTitle")}</h1>
+
+          <section className="mt-8 rounded-lg bg-surface p-8 text-center shadow-[inset_0_0_0_1px_var(--hairline)] print:shadow-none">
+            <h2 className="text-3xl font-semibold tracking-[-0.025em]">{created.name}</h2>
+            <div className="mx-auto mt-6 w-fit rounded-md bg-white p-4">
+              <QRCodeSVG value={joinUrl} size={240} marginSize={0} />
+            </div>
+            <p className="mt-6 font-mono text-2xl tracking-widest">{created.code}</p>
+            <p className="mt-2 text-sm text-fg-muted">{joinUrl.replace(/^https?:\/\//, "")}</p>
+          </section>
+          <p className="no-print mt-3 text-sm text-fg-muted">{t("posterBody")}</p>
+          <button type="button" className="no-print btn btn-quiet mt-3" onClick={() => window.print()}>
+            {t("print")}
+          </button>
+
+          <section className="no-print mt-10">
+            <h2 className="text-xl font-semibold">{t("staffTitle")}</h2>
+            <p className="mt-2 text-fg-muted">{t("staffBody")}</p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link href={consolePath} className="btn btn-primary">
+                {t("openConsole")}
+              </Link>
+              <button
+                type="button"
+                className="btn btn-quiet"
+                onClick={async () => {
+                  await navigator.clipboard.writeText(appUrl(consolePath));
+                  setCopied(true);
+                }}
+              >
+                {copied ? t("copied") : t("copy")}
+              </button>
+            </div>
+          </section>
+
+          <section className="no-print mt-10">
+            <h2 className="text-xl font-semibold">{t("displayTitle")}</h2>
+            <p className="mt-2 text-fg-muted">{t("displayBody")}</p>
+            <Link href={`/display/${created.code}`} className="btn btn-quiet mt-4">
+              {t("openDisplay")}
+            </Link>
+          </section>
+        </main>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Header />
+      <main className="mx-auto w-full max-w-md px-5 pb-20">
+        <h1 className="mt-6 text-4xl font-semibold tracking-[-0.03em]">{t("title")}</h1>
+        <p className="mt-3 text-fg-muted">{t("lead")}</p>
+        <form onSubmit={submit} className="mt-8 grid gap-5">
+          <label className="grid gap-2">
+            <span className="font-medium">{t("name")}</span>
+            <input
+              className="field"
+              required
+              maxLength={60}
+              value={name}
+              placeholder={t("namePlaceholder")}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+          <label className="grid gap-2">
+            <span className="font-medium">{t("prefix")}</span>
+            <input
+              className="field w-24 text-center font-display text-2xl uppercase"
+              required
+              maxLength={1}
+              pattern="[A-Za-z]"
+              value={prefix}
+              onChange={(e) => setPrefix(e.target.value.toUpperCase())}
+            />
+            <span className="text-sm text-fg-muted">{t("prefixHint", { example: `${prefix || "A"}001` })}</span>
+          </label>
+          <ErrorNote error={error} />
+          <button className="btn btn-primary" disabled={busy}>
+            {busy ? t("submitting") : t("submit")}
+          </button>
+        </form>
+      </main>
+    </>
+  );
+}

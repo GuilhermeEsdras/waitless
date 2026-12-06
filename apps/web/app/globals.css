@@ -1,0 +1,162 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-cobalt);
+    color: var(--color-white);
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0 1.25rem;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    transition: transform 120ms var(--ease-out), background-color 160ms var(--ease-out), opacity 160ms;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--color-cobalt);
+    color: var(--color-white);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--color-cobalt) 88%, black);
+  }
+  .btn-quiet {
+    background: var(--surface);
+    color: var(--fg);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1px var(--fg-muted);
+  }
+  .field {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 1rem;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    font-size: 1.0625rem;
+  }
+  .field:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  /* The ticket: a white card with two half-circle notches and a perforated line. */
+  .ticket {
+    --notch: 14px;
+    position: relative;
+    background: var(--surface);
+    color: var(--fg);
+    border-radius: var(--radius-ticket);
+    box-shadow: var(--shadow-ticket);
+    mask:
+      radial-gradient(circle var(--notch) at 0 var(--perf, 62%), #0000 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% var(--perf, 62%), #0000 98%, #000) right / 51% 100% no-repeat;
+    transition: background-color 280ms var(--ease-out), color 280ms var(--ease-out);
+  }
+  .ticket-perf {
+    border-top: 2px dashed var(--hairline);
+    margin: 0 calc(var(--notch) + 6px);
+  }
+  .ticket[data-state="called"] {
+    background: var(--color-cobalt);
+    color: var(--color-white);
+    box-shadow: var(--shadow-lift);
+  }
+  .ticket[data-state="called"] .ticket-perf {
+    border-color: color-mix(in oklab, white 35%, transparent);
+  }
+  .ticket[data-state="served"],
+  .ticket[data-state="cancelled"],
+  .ticket[data-state="noShow"] {
+    background: var(--hairline);
+    color: var(--fg-muted);
+    box-shadow: none;
+  }
+  .ticket[data-state="noShow"] .ticket-number {
+    color: var(--color-danger);
+  }
+  .ticket-number {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 0.85;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* "You're up": cobalt floods out from the number. The one loud moment. */
+  .flood {
+    position: fixed;
+    inset: 0;
+    background: var(--color-cobalt);
+    pointer-events: none;
+    z-index: -1;
+    clip-path: circle(0% at 50% 40%);
+    animation: flood 500ms var(--ease-out) forwards;
+  }
+  @keyframes flood {
+    to {
+      clip-path: circle(150% at 50% 40%);
+    }
+  }
+  .roll-in {
+    animation: roll-in 400ms var(--ease-out);
+  }
+  @keyframes roll-in {
+    from {
+      transform: translateY(40%);
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: white !important;
+    color: black !important;
+  }
+}

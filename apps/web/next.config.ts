@@ -1,0 +1,16 @@
+import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
+
+// Served under lab.esdras.tech/waitless through a rewrite from the Lab project.
+const config: NextConfig = {
+  basePath: "/waitless",
+  poweredByHeader: false,
+  reactStrictMode: true,
+  // No generated AGENTS.md: the repository's CLAUDE.md is the one working agreement.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+};
+
+export default withNextIntl(config);
