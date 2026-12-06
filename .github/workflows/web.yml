@@ -1,0 +1,29 @@
+name: web
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/web/**", "design/tokens.json", ".github/workflows/web.yml"]
+  pull_request:
+    paths: ["apps/web/**", "design/tokens.json", ".github/workflows/web.yml"]
+
+defaults:
+  run:
+    working-directory: apps/web
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:messages
+      - run: pnpm typecheck
+      - run: pnpm build
