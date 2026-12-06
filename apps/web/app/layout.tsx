@@ -12,12 +12,30 @@ const mono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
   const locale = await getLocale();
+  const image = { url: `/waitless/og.${locale}.png`, width: 1200, height: 630, alt: t("description") };
   return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://waitless-esdras.vercel.app"),
     title: t("title"),
     description: t("description"),
-    icons: { icon: "/waitless/favicon.svg", apple: "/waitless/icon.svg" },
+    applicationName: "Waitless",
+    icons: {
+      icon: [
+        { url: "/waitless/favicon.svg", type: "image/svg+xml" },
+        { url: "/waitless/icon-192.png", sizes: "192x192", type: "image/png" },
+      ],
+      apple: { url: "/waitless/apple-touch-icon.png", sizes: "180x180" },
+    },
     manifest: "/waitless/manifest.webmanifest",
-    openGraph: { title: t("title"), description: t("description"), images: [`/waitless/og.${locale}.png`] },
+    appleWebApp: { capable: true, title: "Waitless", statusBarStyle: "default" },
+    openGraph: {
+      type: "website",
+      siteName: "Waitless",
+      title: t("title"),
+      description: t("description"),
+      locale: locale === "pt-BR" ? "pt_BR" : "en_US",
+      images: [image],
+    },
+    twitter: { card: "summary_large_image", title: t("title"), description: t("description"), images: [image] },
   };
 }
 
