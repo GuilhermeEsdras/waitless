@@ -11,7 +11,7 @@ file drifts.
 | Fact | Source of truth | Generated from it |
 |---|---|---|
 | Event shapes | `contracts/events/*.avsc` | Java and Kotlin classes, Schema Registry subjects |
-| REST API | `core` controllers + DTOs | `contracts/openapi/core.json` → TypeScript types and error codes for `web` |
+| REST API | `core` controllers + DTOs | `contracts/openapi/waitless-api.yaml` → TypeScript types and error codes for `web` |
 | Error codes | `ErrorCode` enum in `core` | OpenAPI enum → typed error messages in `web` |
 | Dependency versions | `gradle/libs.versions.toml`, `package.json` (exact versions) | Every Gradle module, the lockfile |
 | Design tokens | `design/tokens.json` | CSS variables, Tailwind `@theme`, PWA manifest colors |
