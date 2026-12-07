@@ -1,0 +1,566 @@
+openapi: 3.1.0
+info:
+  description: "Virtual queues: take a ticket, call the next one, follow the line\
+    \ live."
+  license:
+    name: MIT
+    url: https://github.com/GuilhermeEsdras/waitless/blob/main/LICENSE
+  title: Waitless API
+  version: "1"
+servers:
+- url: https://waitless-api.esdras.tech
+paths:
+  /api/queues:
+    post:
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQueueRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateQueueResponse"
+          description: Created
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-controller
+  /api/queues/{code}/board:
+    get:
+      operationId: board
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Board"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-controller
+  /api/queues/{code}/call-next:
+    post:
+      operationId: callNext
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: X-Staff-Key
+        required: false
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CallNextRequest"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CallNextResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-controller
+  /api/queues/{code}/console:
+    get:
+      operationId: console
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: X-Staff-Key
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Console"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-controller
+  /api/queues/{code}/tickets:
+    post:
+      operationId: take
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TakeTicketRequest"
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketResponse"
+          description: Created
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-controller
+  /api/queues/{code}/tickets/{number}/{action}:
+    post:
+      operationId: change
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: number
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: action
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: X-Staff-Key
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-controller
+  /api/queues/{code}/walk-ins:
+    post:
+      operationId: walkIn
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: X-Staff-Key
+        required: false
+        schema:
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TakeTicketRequest"
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketResponse"
+          description: Created
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-controller
+  /api/queues/{code}/{status}:
+    post:
+      operationId: status
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: status
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: X-Staff-Key
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-controller
+  /api/streams/queues/{queueId}:
+    get:
+      operationId: queue
+      parameters:
+      - in: path
+        name: queueId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            text/event-stream:
+              schema:
+                $ref: "#/components/schemas/SseEmitter"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - stream-controller
+  /api/tickets/{token}:
+    delete:
+      operationId: leave
+      parameters:
+      - in: path
+        name: token
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-controller
+    get:
+      operationId: ticket
+      parameters:
+      - in: path
+        name: token
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketView"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-controller
+components:
+  schemas:
+    Board:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        nowServing:
+          type: array
+          items:
+            $ref: "#/components/schemas/Called"
+        queueId:
+          type: string
+        sequence:
+          type: integer
+          format: int64
+        servedToday:
+          type: integer
+          format: int32
+        status:
+          type: string
+          enum:
+          - OPEN
+          - PAUSED
+          - CLOSED
+        waiting:
+          type: array
+          items:
+            type: string
+      required:
+      - code
+      - name
+      - nowServing
+      - queueId
+      - sequence
+      - servedToday
+      - status
+      - waiting
+    CallNextRequest:
+      type: object
+      properties:
+        desk:
+          type:
+          - string
+          - "null"
+          maxLength: 20
+          minLength: 0
+    CallNextResponse:
+      type: object
+      properties:
+        number:
+          type: string
+      required:
+      - number
+    Called:
+      type: object
+      properties:
+        calledAt:
+          type: string
+          format: date-time
+        desk:
+          type:
+          - string
+          - "null"
+        number:
+          type: string
+      required:
+      - calledAt
+      - number
+    Console:
+      type: object
+      properties:
+        board:
+          $ref: "#/components/schemas/Board"
+        waiting:
+          type: array
+          items:
+            $ref: "#/components/schemas/Waiting"
+      required:
+      - board
+      - waiting
+    CreateQueueRequest:
+      type: object
+      properties:
+        name:
+          type:
+          - string
+          - "null"
+          maxLength: 60
+          minLength: 0
+        prefix:
+          type:
+          - string
+          - "null"
+          maxLength: 1
+          minLength: 0
+    CreateQueueResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        queueId:
+          type: string
+        staffKey:
+          type: string
+      required:
+      - code
+      - name
+      - queueId
+      - staffKey
+    ErrorCode:
+      type: string
+      description: Stable error code; the web maps each one to a translated message.
+      enum:
+      - QUEUE_NOT_FOUND
+      - TICKET_NOT_FOUND
+      - QUEUE_NOT_OPEN
+      - QUEUE_FULL
+      - ILLEGAL_TRANSITION
+      - INVALID_INPUT
+      - STAFF_KEY_INVALID
+    Problem:
+      type: object
+      properties:
+        code:
+          $ref: "#/components/schemas/ErrorCode"
+        detail:
+          type: string
+        status:
+          type: integer
+          format: int32
+        title:
+          type: string
+      required:
+      - code
+      - status
+    SseEmitter:
+      type: object
+      properties:
+        timeout:
+          type: integer
+          format: int64
+    TakeTicketRequest:
+      type: object
+      properties:
+        firstName:
+          type:
+          - string
+          - "null"
+          maxLength: 30
+          minLength: 0
+    TicketResponse:
+      type: object
+      properties:
+        number:
+          type: string
+        queueCode:
+          type: string
+        token:
+          type: string
+      required:
+      - number
+      - queueCode
+      - token
+    TicketView:
+      type: object
+      properties:
+        ahead:
+          type: integer
+          format: int32
+        calledAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        desk:
+          type:
+          - string
+          - "null"
+        issuedAt:
+          type: string
+          format: date-time
+        number:
+          type: string
+        queueCode:
+          type: string
+        queueId:
+          type: string
+        queueName:
+          type: string
+        queueStatus:
+          type: string
+          enum:
+          - OPEN
+          - PAUSED
+          - CLOSED
+        status:
+          type: string
+          enum:
+          - WAITING
+          - CALLED
+          - SERVED
+          - NO_SHOW
+          - CANCELLED
+      required:
+      - ahead
+      - issuedAt
+      - number
+      - queueCode
+      - queueId
+      - queueName
+      - queueStatus
+      - status
+    Waiting:
+      type: object
+      properties:
+        firstName:
+          type:
+          - string
+          - "null"
+        issuedAt:
+          type: string
+          format: date-time
+        number:
+          type: string
+      required:
+      - issuedAt
+      - number

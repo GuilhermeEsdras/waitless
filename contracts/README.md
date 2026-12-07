@@ -5,9 +5,24 @@ files; nobody hand-writes the classes.
 
 ```text
 contracts
-└── events
-    └── QueueEvent.avsc        Every change to a queue, one Avro record with a union payload
+├── events
+│   └── QueueEvent.avsc        Every change to a queue, one Avro record with a union payload
+└── openapi
+    └── waitless-api.yaml      The HTTP API, written from the code; the web generates its types from it
 ```
+
+## waitless-api.yaml
+
+The OpenAPI 3.1 document of the REST API, the one the API serves at `/v3/api-docs`.
+
+- **Written from the code, checked in CI.** `OpenApiContractIT` boots the API on real PostgreSQL and
+  Kafka and fails when the served document differs from this file. After changing the HTTP API:
+  `./gradlew :apps:api:test --tests '*OpenApiContractIT' -Popenapi.update`, then commit the diff,
+  which doubles as a review of the API change.
+- **Exact types.** Every record component is required, and one marked with JSpecify's `@Nullable`
+  is `string | null`, so the TypeScript types say exactly what the JSON holds. Statuses are enums.
+- **Typed web client.** `pnpm --dir apps/web generate` turns it into `apps/web/lib/api-schema.ts`
+  with openapi-typescript (before `dev`, `build` and `typecheck`; not committed).
 
 ## QueueEvent
 
