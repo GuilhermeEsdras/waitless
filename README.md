@@ -76,6 +76,7 @@ trucks, community events.
 - [x] Call next, call again, served, missed, remove, walk-ins; pause, reopen and close the queue
 - [x] Phones, staff consoles and TVs update in about a second over Server-Sent Events
 - [x] A public demo line (`DEMO42`) served by a bot
+- [x] An end-to-end test drives a staff laptop, a TV and two phones at once, with no page reloads
 - [x] English and Brazilian Portuguese, light and dark themes
 - [ ] Accounts, places and staff invites ([roadmap](docs/ROADMAP.md), phase 3)
 - [ ] Push notifications and an installable app (phase 4)
@@ -116,7 +117,7 @@ Modulith and ArchUnit), hexagonal inside each module. More in
 | Events | Apache Kafka (KRaft), Avro, Schema Registry (Karapace in the cloud) |
 | Real time | Kotlin, Spring MVC on virtual threads, Server-Sent Events |
 | Web | Next.js 16, React 19, TypeScript, Tailwind CSS 4, next-intl |
-| Quality | JUnit 5, Testcontainers (real PostgreSQL and Kafka), ArchUnit, Spring Modulith tests |
+| Quality | JUnit 5, Testcontainers (real PostgreSQL and Kafka), ArchUnit, Spring Modulith tests, Playwright |
 | Delivery | Docker, Vercel (web), Render (API), Aiven (managed Kafka and PostgreSQL) |
 
 ## Run it locally

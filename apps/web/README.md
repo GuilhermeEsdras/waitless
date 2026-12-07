@@ -24,6 +24,7 @@ apps/web
 │   ├── useQueueStream.ts      SSE hook: snapshot first, then events applied by sequence
 │   ├── useLatest.ts           Loads a snapshot and reloads it on demand
 │   └── storage.ts             Staff keys and the customer's tickets in local storage
+├── e2e/live-queue.spec.ts     Playwright: staff laptop, TV and two phones in one line, live
 ├── i18n/request.ts            Picks en or pt-BR from the saved choice or the browser
 ├── messages/                  en.json (source) and pt-BR.json, the only place for UI copy
 ├── public/                    Icons, maskable icons, Open Graph images
@@ -31,6 +32,7 @@ apps/web
 │   ├── tokens.mjs             design/tokens.json → app/tokens.css (runs before dev and build)
 │   └── check-messages.mjs     Fails when en and pt-BR do not have the same keys
 ├── next.config.ts             basePath /waitless, dev origins for testing on other devices
+├── playwright.config.ts       Starts the API and a production build, reuses them if running
 └── .env.example               NEXT_PUBLIC_API_URL, WAITLESS_DEV_HOSTS
 ```
 
@@ -53,6 +55,7 @@ pnpm dev                 # http://localhost:3000/waitless, API on http://localho
 pnpm typecheck
 pnpm check:messages
 pnpm build && pnpm start # production build, as deployed
+pnpm test:e2e            # Playwright, four devices at once (needs scripts/up.sh)
 ```
 
 Testing with phones on the same Wi-Fi: [LOCAL-DEV](../../docs/en/LOCAL-DEV.md#5-test-with-two-or-more-devices).

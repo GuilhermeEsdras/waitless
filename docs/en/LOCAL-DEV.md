@@ -127,10 +127,13 @@ keeping the screen on. Use option A to test those.
 pnpm --dir apps/web check:messages        # every message key exists in en and pt-BR
 pnpm --dir apps/web typecheck
 pnpm --dir apps/web build
+pnpm --dir apps/web test:e2e              # Playwright: staff, TV and two phones on the real stack
 ```
 
 The API tests start their own PostgreSQL and Kafka containers, so the container runtime must be
-running.
+running. The end-to-end test needs `scripts/up.sh` first; it reuses an API or web already running
+on ports 8080 and 3000 and starts them itself otherwise. The first time, install the browser with
+`pnpm --dir apps/web exec playwright install chromium`.
 
 ## 7. Stop and clean up
 

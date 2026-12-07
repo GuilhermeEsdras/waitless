@@ -126,10 +126,13 @@ a tela sempre acesa. Para testar essas duas, use a opção A.
 pnpm --dir apps/web check:messages        # toda chave de mensagem existe em en e pt-BR
 pnpm --dir apps/web typecheck
 pnpm --dir apps/web build
+pnpm --dir apps/web test:e2e              # Playwright: equipe, TV e dois celulares na stack real
 ```
 
 Os testes da API sobem os próprios containers de PostgreSQL e Kafka, então o container runtime
-precisa estar ligado.
+precisa estar ligado. O teste de ponta a ponta precisa do `scripts/up.sh` antes; ele reaproveita
+uma API ou web que já estejam rodando nas portas 8080 e 3000 e, se não estiverem, sobe as duas.
+Na primeira vez, instale o navegador com `pnpm --dir apps/web exec playwright install chromium`.
 
 ## 7. Parar e limpar
 
