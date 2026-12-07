@@ -21,7 +21,8 @@ apps/web
 │   └── tokens.css             Generated from design/tokens.json (not committed)
 ├── components/                Header, LanguageSwitch, Ticket, Mark, ErrorNote
 ├── lib/
-│   ├── api.ts                 Typed API client; every command sends an Idempotency-Key
+│   ├── api.ts                 API client; every command sends an Idempotency-Key
+│   ├── api-schema.ts          Generated from contracts/openapi (not committed)
 │   ├── useQueueStream.ts      SSE hook: snapshot first, then events applied by sequence
 │   ├── useLatest.ts           Loads a snapshot and reloads it on demand
 │   └── storage.ts             Staff keys and the customer's tickets in local storage
@@ -54,6 +55,7 @@ apps/web
 ```bash
 pnpm install
 pnpm dev                 # http://localhost:3000/waitless, API on http://localhost:8080
+pnpm generate            # app/tokens.css and lib/api-schema.ts (runs before dev, build, typecheck)
 pnpm typecheck
 pnpm check:messages
 pnpm build && pnpm start # production build, as deployed

@@ -1,4 +1,5 @@
 app/tokens.css
+lib/api-schema.ts
 next-env.d.ts
 *.tsbuildinfo
 .vercel
