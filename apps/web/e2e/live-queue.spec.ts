@@ -1,0 +1,74 @@
+import { type Browser, devices, expect, type Page, test } from "@playwright/test";
+
+// One line, four devices at once: the staff console on a laptop, the board on a TV and two
+// customers on phones. Nobody reloads a page: every change has to arrive over Server-Sent Events.
+
+const apiUrl = process.env.E2E_API_URL ?? "http://localhost:8080";
+
+type DeviceOptions = Parameters<Browser["newContext"]>[0] & { defaultBrowserType?: string };
+
+async function device(browser: Browser, { defaultBrowserType: _, ...options }: DeviceOptions): Promise<Page> {
+  const context = await browser.newContext({ ...options, locale: "en-US" });
+  return context.newPage();
+}
+
+test("staff, TV and phones stay in sync while the line moves", async ({ browser, request, baseURL }) => {
+  const created = await request.post(`${apiUrl}/api/queues`, { data: { name: "E2E barbershop", prefix: "A" } });
+  expect(created.ok()).toBeTruthy();
+  const { code, staffKey } = (await created.json()) as { code: string; staffKey: string };
+
+  const staff = await device(browser, { baseURL, viewport: { width: 1280, height: 800 } });
+  const tv = await device(browser, { baseURL, viewport: { width: 1920, height: 1080 } });
+  const ana = await device(browser, { baseURL, ...devices["Pixel 7"] });
+  const bruno = await device(browser, { baseURL, ...devices["iPhone 15"] });
+
+  await staff.goto(`console/${code}#key=${staffKey}`);
+  await expect(staff.getByText("The line is empty.")).toBeVisible();
+  await tv.goto(`display/${code}`);
+  await expect(tv.getByText("Nobody waiting")).toBeVisible();
+
+  // Two customers scan the QR code and take tickets.
+  for (const phone of [ana, bruno]) {
+    await phone.goto(`join/${code}`);
+    await phone.getByRole("button", { name: "Take a ticket" }).click();
+    await expect(phone).toHaveURL(/\/waitless\/t\//);
+  }
+  await expect(ana.getByText("A001")).toBeVisible();
+  await expect(bruno.getByText("A002")).toBeVisible();
+
+  // The console and the TV see both, live.
+  await expect(staff.getByRole("button", { name: "Call next · A001" })).toBeVisible();
+  await expect(tv.getByText("A002")).toBeVisible();
+
+  // Staff call the next ticket from desk "Chair 2".
+  await staff.getByLabel("Desk").fill("Chair 2");
+  await staff.getByRole("button", { name: "Call next · A001" }).click();
+
+  await expect(ana.getByText("You're up")).toBeVisible();
+  await expect(ana.getByText("Head to Chair 2.")).toBeVisible();
+  await expect(bruno.getByText("You're next")).toBeVisible();
+  await expect(tv.locator(".ticket-number")).toHaveText("A001");
+  await expect(staff.getByRole("button", { name: "Call next · A002" })).toBeVisible();
+
+  // Served, then the second customer gives up their place.
+  await staff.getByRole("button", { name: "Served", exact: true }).click();
+  await expect(ana.getByText("Served. Thanks for waiting less.")).toBeVisible();
+
+  bruno.once("dialog", (dialog) => dialog.accept());
+  await bruno.getByRole("button", { name: "Leave the line" }).click();
+  await expect(bruno.getByText("You left the line.")).toBeVisible();
+  await expect(staff.getByText("The line is empty.")).toBeVisible();
+  await expect(tv.getByText("Nobody waiting")).toBeVisible();
+});
+
+test("a retried ticket request never creates a second ticket", async ({ request }) => {
+  const created = await request.post(`${apiUrl}/api/queues`, { data: { name: "E2E retries", prefix: "R" } });
+  const { code } = (await created.json()) as { code: string };
+  const headers = { "Idempotency-Key": `e2e-retry-${Date.now()}` };
+
+  const first = await request.post(`${apiUrl}/api/queues/${code}/tickets`, { headers, data: {} });
+  const again = await request.post(`${apiUrl}/api/queues/${code}/tickets`, { headers, data: {} });
+
+  expect((await first.json()).number).toBe("R001");
+  expect((await again.json()).number).toBe("R001");
+});
