@@ -4,13 +4,13 @@
   "type": "module",
   "packageManager": "pnpm@10.22.0",
   "scripts": {
-    "tokens": "node scripts/tokens.mjs",
-    "predev": "node scripts/tokens.mjs",
+    "generate": "node scripts/tokens.mjs && openapi-typescript ../../contracts/openapi/waitless-api.yaml -o lib/api-schema.ts --root-types --root-types-no-schema-prefix -q",
+    "predev": "pnpm generate",
     "dev": "next dev",
-    "prebuild": "node scripts/tokens.mjs",
+    "prebuild": "pnpm generate",
     "build": "next build",
     "start": "next start",
-    "typecheck": "node scripts/tokens.mjs && tsc --noEmit",
+    "typecheck": "pnpm generate && tsc --noEmit",
     "check:messages": "node scripts/check-messages.mjs",
     "test:e2e": "playwright test"
   },
@@ -28,6 +28,7 @@
     "@types/node": "24.10.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "openapi-typescript": "7.13.0",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
   }

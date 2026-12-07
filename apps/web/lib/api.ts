@@ -1,46 +1,22 @@
 // Thin client for the Waitless API. Commands carry an Idempotency-Key, so a retry never duplicates.
+import type { components } from "./api-schema";
+
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
-export type QueueStatus = "OPEN" | "PAUSED" | "CLOSED";
-export type TicketStatus = "WAITING" | "CALLED" | "SERVED" | "NO_SHOW" | "CANCELLED";
+// Response types come from contracts/openapi/waitless-api.yaml (pnpm generate), which the API's
+// OpenApiContractIT keeps in step with the code. Nothing here is written by hand.
+type Schemas = components["schemas"];
+export type Board = Schemas["Board"];
+export type Called = Schemas["Called"];
+export type Console = Schemas["Console"];
+export type TicketView = Schemas["TicketView"];
+export type CreatedQueue = Schemas["CreateQueueResponse"];
+export type IssuedTicket = Schemas["TicketResponse"];
+export type QueueStatus = Board["status"];
+export type TicketStatus = TicketView["status"];
 
-export type Called = { number: string; desk: string | null; calledAt: string };
-export type Board = {
-  queueId: string;
-  code: string;
-  name: string;
-  status: QueueStatus;
-  sequence: number;
-  nowServing: Called[];
-  waiting: string[];
-  servedToday: number;
-};
-export type Console = { board: Board; waiting: { number: string; firstName: string | null; issuedAt: string }[] };
-export type TicketView = {
-  number: string;
-  status: TicketStatus;
-  queueId: string;
-  queueCode: string;
-  queueName: string;
-  queueStatus: QueueStatus;
-  ahead: number;
-  desk: string | null;
-  issuedAt: string;
-  calledAt: string | null;
-};
-export type CreatedQueue = { queueId: string; code: string; name: string; staffKey: string };
-export type IssuedTicket = { token: string; number: string; queueCode: string };
-
-export type ErrorCode =
-  | "QUEUE_NOT_FOUND"
-  | "TICKET_NOT_FOUND"
-  | "QUEUE_NOT_OPEN"
-  | "QUEUE_FULL"
-  | "ILLEGAL_TRANSITION"
-  | "INVALID_INPUT"
-  | "STAFF_KEY_INVALID"
-  | "NETWORK"
-  | "UNKNOWN";
+// Problem responses carry one of the API's error codes. NETWORK and UNKNOWN are client-side only.
+export type ErrorCode = Schemas["ErrorCode"] | "NETWORK" | "UNKNOWN";
 
 export class ApiError extends Error {
   constructor(public readonly code: ErrorCode) {
@@ -79,7 +55,7 @@ export const api = {
   leave: (token: string) => call<void>(`/tickets/${token}`, { method: "DELETE" }),
   console: (code: string, staffKey: string) => call<Console>(`/queues/${code}/console`, { staffKey }),
   callNext: (code: string, staffKey: string, idempotencyKey: string, desk?: string) =>
-    call<{ number: string } | undefined>(`/queues/${code}/call-next`, {
+    call<Schemas["CallNextResponse"] | undefined>(`/queues/${code}/call-next`, {
       method: "POST",
       staffKey,
       idempotencyKey,

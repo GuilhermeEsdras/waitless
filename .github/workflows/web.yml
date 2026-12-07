@@ -3,9 +3,9 @@ name: web
 on:
   push:
     branches: [main]
-    paths: ["apps/web/**", "design/tokens.json", ".github/workflows/web.yml"]
+    paths: ["apps/web/**", "design/tokens.json", "contracts/openapi/**", ".github/workflows/web.yml"]
   pull_request:
-    paths: ["apps/web/**", "design/tokens.json", ".github/workflows/web.yml"]
+    paths: ["apps/web/**", "design/tokens.json", "contracts/openapi/**", ".github/workflows/web.yml"]
 
 defaults:
   run:
