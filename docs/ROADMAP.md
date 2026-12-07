@@ -26,7 +26,7 @@ Step by step in [Run it locally](en/LOCAL-DEV.md).
 - [x] Take a ticket (atomic numbering), call next (`SKIP LOCKED`), recall, served, no-show, cancel
 - [x] Idempotency keys on commands
 - [x] Concurrency tests against real PostgreSQL
-- [ ] REST API + OpenAPI → TypeScript types (REST done; types are hand-written in `apps/web/lib/api.ts` until the OpenAPI export lands)
+- [x] REST API + OpenAPI → TypeScript types (`contracts/openapi`, checked against the code in CI)
 - [x] Web: `/join/{code}`, `/t/{token}`, staff console behind a per-queue staff key
 
 ## Phase 2: real time and events
