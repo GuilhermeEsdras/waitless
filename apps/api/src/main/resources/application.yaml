@@ -47,6 +47,13 @@ server:
   shutdown: graceful
   forward-headers-strategy: framework
 
+springdoc:
+  api-docs:
+    version: openapi_3_1
+  default-produces-media-type: application/json
+  paths-to-match: /api/**
+  writer-with-order-by-keys: true
+
 management:
   endpoints:
     web:

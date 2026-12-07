@@ -11,6 +11,7 @@ dependencies {
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.spring.boot.starter.validation)
+    implementation(libs.springdoc.openapi)
     implementation(libs.spring.boot.starter.jdbc)
     implementation(libs.spring.boot.starter.flyway)
     implementation(libs.flyway.postgresql)
@@ -38,4 +39,9 @@ dependencies {
 
 springBoot {
     mainClass = "tech.esdras.waitless.WaitlessApplication"
+}
+
+tasks.test {
+    // -Popenapi.update rewrites contracts/openapi from the code instead of checking it.
+    systemProperty("openapi.update", providers.gradleProperty("openapi.update").isPresent)
 }

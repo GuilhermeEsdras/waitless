@@ -15,6 +15,8 @@ apps/api
     │   │   ├── WaitlessProperties.java      Typed config: CORS origins, token pepper, demo bot
     │   │   ├── WebConfiguration.java        Strict CORS allow-list
     │   │   ├── KafkaConfiguration.java      SASL_SSL, PEM trust store, Avro serializers
+│   │   ├── OpenApiConfiguration.java    OpenAPI 3.1 document served at /v3/api-docs
+│   │   ├── RecordSchemas.java           Record components required; JSpecify @Nullable ones nullable
     │   │   ├── contracts/                   Classes generated from contracts/events (open module)
     │   │   ├── organizations/               Module: who owns a queue
     │   │   │   └── internal/                JDBC adapter, hidden from other modules
@@ -34,6 +36,7 @@ apps/api
     └── test/java/tech/esdras/waitless
         ├── ArchitectureTest.java            ArchUnit: the domain stays framework-free
         ├── ModularityTest.java              Spring Modulith: no forbidden module access
+        ├── OpenApiContractIT.java           contracts/openapi matches the served document
         ├── TestcontainersConfiguration.java Real PostgreSQL and Kafka for tests
         └── queueing/
             ├── QueueConcurrencyIT.java      200 tickets at once, 12 desks calling at once
@@ -73,6 +76,7 @@ sequenceDiagram
 | `POST` | `/api/queues/{code}/tickets/{number}/{action}` | Recall, served, missed, remove |
 | `POST` | `/api/queues/{code}/{open\|pause\|close}` | Change the queue status |
 | `GET` | `/api/streams/queues/{queueId}` | Server-Sent Events for one queue |
+| `GET` | `/v3/api-docs` | OpenAPI 3.1 document, also in [contracts/openapi](../../contracts/openapi/waitless-api.yaml) |
 | `GET` | `/actuator/health` | Liveness and readiness |
 
 ## Run and test
