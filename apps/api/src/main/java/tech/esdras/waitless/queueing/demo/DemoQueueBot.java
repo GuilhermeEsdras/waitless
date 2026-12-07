@@ -13,6 +13,7 @@ import tech.esdras.waitless.queueing.application.QueueCommands;
 import tech.esdras.waitless.queueing.application.QueueReads;
 import tech.esdras.waitless.queueing.domain.DomainException;
 import tech.esdras.waitless.queueing.domain.QueueCode;
+import tech.esdras.waitless.queueing.domain.QueueStatus;
 import tech.esdras.waitless.queueing.domain.TicketNumber;
 
 /**
@@ -55,7 +56,7 @@ class DemoQueueBot {
         try {
             var code = QueueCode.parse(demo.code());
             var board = reads.board(code).orElseThrow();
-            if (!"OPEN".equals(board.status())) {
+            if (board.status() != QueueStatus.OPEN) {
                 return;
             }
             board.nowServing().stream().findFirst()

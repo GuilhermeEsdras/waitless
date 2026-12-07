@@ -13,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import tech.esdras.waitless.queueing.application.QueueReads;
 import tech.esdras.waitless.queueing.application.Tokens;
 import tech.esdras.waitless.queueing.domain.QueueCode;
+import tech.esdras.waitless.queueing.domain.QueueStatus;
+import tech.esdras.waitless.queueing.domain.TicketStatus;
 
 @Component
 @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -62,11 +64,11 @@ class JdbcQueueReads implements QueueReads {
                 .param("hash", Tokens.hash(token))
                 .query((rs, i) -> new TicketView(
                         rs.getString("label"),
-                        rs.getString("status"),
+                        TicketStatus.valueOf(rs.getString("status")),
                         rs.getString("queue_id"),
                         rs.getString("public_code"),
                         rs.getString("name"),
-                        rs.getString("queue_status"),
+                        QueueStatus.valueOf(rs.getString("queue_status")),
                         rs.getInt("ahead"),
                         rs.getString("desk"),
                         rs.getTimestamp("issued_at").toInstant(),
@@ -97,7 +99,7 @@ class JdbcQueueReads implements QueueReads {
                 .param("d", day)
                 .query(Integer.class)
                 .single();
-        return new Board(queue.id().toString(), queue.code(), queue.name(), queue.status(), queue.sequence(), nowServing, waiting, served);
+        return new Board(queue.id().toString(), queue.code(), queue.name(), QueueStatus.valueOf(queue.status()), queue.sequence(), nowServing, waiting, served);
     }
 
     private Optional<QueueRow> queueRow(QueueCode code) {

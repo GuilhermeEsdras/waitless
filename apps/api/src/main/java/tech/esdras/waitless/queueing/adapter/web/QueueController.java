@@ -1,6 +1,7 @@
 package tech.esdras.waitless.queueing.adapter.web;
 
 import jakarta.validation.constraints.Size;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -33,15 +34,15 @@ class QueueController {
         this.reads = reads;
     }
 
-    record CreateQueueRequest(@Size(max = 60) String name, @Size(max = 1) String prefix) {}
+    record CreateQueueRequest(@Nullable @Size(max = 60) String name, @Nullable @Size(max = 1) String prefix) {}
 
     record CreateQueueResponse(String queueId, String code, String name, String staffKey) {}
 
-    record TakeTicketRequest(@Size(max = 30) String firstName) {}
+    record TakeTicketRequest(@Nullable @Size(max = 30) String firstName) {}
 
     record TicketResponse(String token, String number, String queueCode) {}
 
-    record CallNextRequest(@Size(max = 20) String desk) {}
+    record CallNextRequest(@Nullable @Size(max = 20) String desk) {}
 
     record CallNextResponse(String number) {}
 
