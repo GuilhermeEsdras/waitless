@@ -34,9 +34,9 @@ Step by step in [Run it locally](en/LOCAL-DEV.md).
 - [x] Avro contracts, Schema Registry, outbox (Modulith registry) relayed to Kafka
 - [x] `realtime` (Kotlin): SSE per queue, snapshot + sequence, reconnects
 - [x] TV board at `/display/{code}`
-- [ ] Playwright test with three devices: staff calls, TV and phone update
+- [x] Playwright test with four devices: staff calls, TV and two phones update
 - [x] Web deployed on Vercel
-- [ ] API on Render at `waitless-api.esdras.tech`, with Kafka and PostgreSQL on Aiven
+- [x] API on Render at `waitless-api.esdras.tech`, with Kafka and PostgreSQL on Aiven
 - [ ] **Demo milestone:** phone, laptop and TV in the same line, live, on the internet
 
 ## Phase 3: accounts and places

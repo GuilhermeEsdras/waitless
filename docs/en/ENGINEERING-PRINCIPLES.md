@@ -83,8 +83,8 @@ Debezium CDC, a Redis cache, GraphQL, native apps. The design leaves room for ea
 - **Architecture:** Spring Modulith's `ApplicationModules.verify()` and ArchUnit rules (the domain
   imports no Spring, no adapter imports another adapter).
 - **Contracts:** Schema Registry compatibility check, OpenAPI drift check.
-- **End to end:** Playwright with **three browser contexts at once** (staff, TV, customer), which
-  is the multi-device demo as an automated test.
+- **End to end:** Playwright with **four browser contexts at once** (staff laptop, TV, two
+  phones) against the real stack, which is the multi-device demo as an automated test.
 - **Load:** k6 scenarios in `load/`, run by hand, results written down with the date and machine.
 
 ## Conventions
