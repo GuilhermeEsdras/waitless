@@ -16,7 +16,7 @@ ticket, a QR poster and a TV board.
 |---|---|---|
 | Primary | **Leave the line. Keep your place.** | **Saia da fila. Sem perder a vez.** |
 | Short | Wait less. | Espere menos. |
-| For businesses | A free virtual queue, set up in two minutes. | Fila virtual grátis, pronta em dois minutos. |
+| For businesses | A virtual queue, set up in two minutes. | Fila virtual pronta em dois minutos. |
 | "Your turn" moment | You're up. | Sua vez. |
 
 ## Who it is for

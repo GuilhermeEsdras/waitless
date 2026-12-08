@@ -37,8 +37,8 @@ one write model, several read models, and no shared database.
 
 ## Modules, one deployable
 
-All backend modules ship as **one Spring Boot app** (`apps/api`), because the free Render plan
-keeps one service running all month (decision 12). They are separated by package, checked by
+All backend modules ship as **one Spring Boot app** (`apps/api`), because one
+service is simpler to run and fits in about 512 MB of RAM (decision 12). They are separated by package, checked by
 Spring Modulith, and talk to each other through Kafka exactly as separate services would, so
 splitting one out later changes the deployment, not the code.
 
