@@ -35,6 +35,7 @@ apps/api
     │       └── db/migration/                Flyway: V1 core schema, V2 outbox table
     └── test/java/tech/esdras/waitless
         ├── ArchitectureTest.java            ArchUnit: the domain stays framework-free
+        ├── IntegrationTest.java             One shared context, so the containers start once
         ├── ModularityTest.java              Spring Modulith: no forbidden module access
         ├── OpenApiContractIT.java           contracts/openapi matches the served document
         ├── TestcontainersConfiguration.java Real PostgreSQL and Kafka for tests
