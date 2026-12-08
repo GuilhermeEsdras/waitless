@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Waitless: a free virtual queue",
-    "description": "Leave the line. Keep your place. A free virtual queue that runs on the phones and TVs you already have."
+    "title": "Waitless: a virtual queue",
+    "description": "Leave the line. Keep your place. A virtual queue that runs on the phones and TVs you already have."
   },
   "common": {
     "brand": "waitless",
@@ -26,11 +26,11 @@
     "UNKNOWN": "Something went wrong. Try again."
   },
   "home": {
-    "eyebrow": "Free and open source",
+    "eyebrow": "Open source",
     "title": "Leave the line. Keep your place.",
-    "lead": "A free virtual queue for barbershops, clinics, food banks and food trucks. People scan a QR code, get a ticket on their phone and go live their life. We ping them when it's their turn.",
+    "lead": "A virtual queue for barbershops, clinics, food banks and food trucks. People scan a QR code, get a ticket on their phone and go live their life. We ping them when it's their turn.",
     "tryDemo": "Try the demo line",
-    "create": "Create a free queue",
+    "create": "Create a queue",
     "demoNote": "The demo line is served by a bot. Take a ticket and watch it move.",
     "howTitle": "How it works",
     "step1Title": "Print the poster",
@@ -40,7 +40,7 @@
     "step3Title": "Call the next one",
     "step3Body": "One tap on your phone. The TV and their phone update at once.",
     "engineering": "Read the engineering docs",
-    "footer": "Made in Campina Grande. MIT licensed."
+    "footer": "Open source, MIT licensed."
   },
   "engineering": {
     "back": "Back to Waitless",
@@ -70,7 +70,7 @@
   },
   "create": {
     "title": "Create a queue",
-    "lead": "Free, no sign-up for now. Keep the staff link safe: it's how you run the queue.",
+    "lead": "No sign-up for now. Keep the staff link safe: it's how you run the queue.",
     "name": "Queue name",
     "namePlaceholder": "Haircut",
     "prefix": "Ticket letter",
