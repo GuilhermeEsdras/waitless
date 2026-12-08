@@ -18,12 +18,10 @@ import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.testcontainers.kafka.KafkaContainer;
 import io.confluent.kafka.serializers.KafkaAvroDeserializer;
-import tech.esdras.waitless.TestcontainersConfiguration;
+import tech.esdras.waitless.IntegrationTest;
 import tech.esdras.waitless.contracts.events.v1.QueueEvent;
 import tech.esdras.waitless.contracts.events.v1.TicketIssued;
 import tech.esdras.waitless.queueing.application.QueueCommands;
@@ -31,11 +29,7 @@ import tech.esdras.waitless.queueing.domain.QueueCode;
 import tech.esdras.waitless.queueing.domain.TicketNumber;
 
 /** The two concurrency guarantees, against a real PostgreSQL, plus the outbox reaching Kafka. */
-@SpringBootTest(properties = {
-        "spring.kafka.properties.schema.registry.url=mock://waitless-test",
-        "waitless.demo.enabled=false"
-})
-@Import(TestcontainersConfiguration.class)
+@IntegrationTest
 class QueueConcurrencyIT {
 
     @Autowired

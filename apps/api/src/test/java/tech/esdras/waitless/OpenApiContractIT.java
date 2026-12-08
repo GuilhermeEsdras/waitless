@@ -10,18 +10,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 
 /**
  * The OpenAPI document in contracts/openapi is what the web generates its types from, so it must match the code.
  * After changing the HTTP API, rewrite it with {@code ./gradlew :apps:api:test --tests '*OpenApiContractIT' -Popenapi.update}.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-        "spring.kafka.properties.schema.registry.url=mock://waitless-test",
-        "waitless.demo.enabled=false"
-})
-@Import(TestcontainersConfiguration.class)
+@IntegrationTest
 class OpenApiContractIT {
 
     static final Path CONTRACT = Path.of("../../contracts/openapi/waitless-api.yaml");
