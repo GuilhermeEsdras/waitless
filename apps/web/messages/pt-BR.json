@@ -46,11 +46,11 @@
     "DISPLAY_LIMIT_REACHED": "Esta fila já tem 20 TVs. Desfaça o pareamento de uma antes."
   },
   "home": {
-    "eyebrow": "Grátis e de código aberto",
+    "eyebrow": "Código aberto",
     "title": "Saia da fila. Sem perder a vez.",
     "lead": "Uma fila virtual para barbearias, clínicas, bancos de alimentos e food trucks. A pessoa escaneia o QR code, recebe a senha no celular e vai cuidar da vida. Quando chega a vez, o celular vibra e avisa.",
     "tryDemo": "Testar a fila de demonstração",
-    "create": "Criar uma fila grátis",
+    "create": "Criar uma fila",
     "demoNote": "A fila de demonstração é atendida por um robô. Pegue uma senha e veja a fila andar.",
     "howTitle": "Como funciona",
     "step1Title": "Imprima o cartaz",
@@ -136,16 +136,16 @@
         "title": "Nada para o cliente instalar",
         "body": "Escaneou, pegou a senha. Sem app e sem cadastro. Quem chega sem celular entra pelo console."
       },
-      "free": {
-        "title": "Grátis e de código aberto",
-        "body": "Sem plano por atendente e sem anúncio. O código está no GitHub, com licença MIT."
+      "openSource": {
+        "title": "Código aberto",
+        "body": "O código está no GitHub, com licença MIT. Dá para ler, testar ou rodar por conta própria."
       }
     },
     "faqTitle": "Perguntas de quem vai usar",
     "faq": {
-      "cost": {
-        "q": "Quanto custa?",
-        "a": "Nada. Não tem plano pago nem limite de senhas por dia."
+      "pause": {
+        "q": "Dá para pausar a fila?",
+        "a": "Dá. Pausada, a fila guarda o lugar de todo mundo, e você reabre pelo console. No fim do dia, é só encerrar."
       },
       "install": {
         "q": "O cliente precisa baixar algum app?",

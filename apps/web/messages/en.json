@@ -46,11 +46,11 @@
     "DISPLAY_LIMIT_REACHED": "This queue already has 20 TVs. Unpair one first."
   },
   "home": {
-    "eyebrow": "Free and open source",
+    "eyebrow": "Open source",
     "title": "Leave the line. Keep your place.",
     "lead": "A virtual queue for barbershops, clinics, food banks and food trucks. People scan the QR code, get a ticket on their phone and get on with their day. When it's their turn, the phone buzzes and tells them.",
     "tryDemo": "Try the demo line",
-    "create": "Create a free queue",
+    "create": "Create a queue",
     "demoNote": "The demo line is served by a bot. Take a ticket and watch it move.",
     "howTitle": "How it works",
     "step1Title": "Print the poster",
@@ -136,16 +136,16 @@
         "title": "Nothing for customers to install",
         "body": "Scan, get a ticket. No app, no sign-up. People without a phone are added from the console."
       },
-      "free": {
-        "title": "Free and open source",
-        "body": "No per-seat plans, no ads. The code is on GitHub under the MIT license."
+      "openSource": {
+        "title": "Open source",
+        "body": "The code is on GitHub under the MIT license. Read it, test it, or run it yourself."
       }
     },
     "faqTitle": "Questions owners ask",
     "faq": {
-      "cost": {
-        "q": "What does it cost?",
-        "a": "Nothing. There is no paid plan and no cap on tickets per day."
+      "pause": {
+        "q": "Can I pause the line?",
+        "a": "Yes. A paused line keeps everyone's place, and you reopen it from the console. At the end of the day, close it."
       },
       "install": {
         "q": "Do customers need to download an app?",
