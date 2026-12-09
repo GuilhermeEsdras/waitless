@@ -40,7 +40,34 @@
     "step3Title": "Chame o próximo",
     "step3Body": "Um toque no seu celular. A TV e o celular delas atualizam na hora.",
     "engineering": "Ler a documentação de engenharia",
-    "footer": "Código aberto, licença MIT."
+    "footer": "Código aberto, licença MIT.",
+    "places": [
+      "Barbearias",
+      "Clínicas",
+      "Bancos de alimentos",
+      "Food trucks",
+      "Farmácias",
+      "Ações comunitárias",
+      "Assistências técnicas",
+      "Padarias"
+    ],
+    "demoDesk": "Cadeira 2",
+    "storyEyebrow": "A ideia",
+    "storyTitle": "Uma fila em que ninguém fica em pé.",
+    "storyBody": "Cada pessoa guarda o lugar no celular. A fila anda na mesma ordem, só que deixa de ser uma aglomeração na porta.",
+    "story1": "Seis pessoas, uma fila.",
+    "story2": "A ordem nunca muda.",
+    "story3": "E ninguém precisa ficar em pé nela.",
+    "howEyebrow": "Três telas, uma fila",
+    "liveEyebrow": "Ao vivo agora",
+    "liveTitle": "A fila de demonstração está aberta. Veja ela andar.",
+    "liveBody": "Um robô atende essa fila o dia todo. Cada número abaixo vem da API de verdade, enviado por Server-Sent Events.",
+    "liveServing": "Atendendo",
+    "liveWaiting": "esperando",
+    "liveServed": "atendidas hoje",
+    "liveConnecting": "Conectando",
+    "closingTitle": "Sua próxima fila pode ser um QR code.",
+    "closingBody": "Crie uma fila em segundos. A equipe chama pelo celular e qualquer TV vira o painel."
   },
   "engineering": {
     "back": "Voltar ao Waitless",
@@ -118,7 +145,9 @@
     "newTicket": "Pegar nova senha",
     "paused": "A fila está pausada. Seu lugar continua guardado.",
     "aheadLabel": "na sua frente",
-    "next": "Você é o próximo"
+    "next": "Você é o próximo",
+    "stamp": "Atendido",
+    "lineLabel": "Seu lugar na fila"
   },
   "console": {
     "title": "Console da equipe",

@@ -1,5 +1,6 @@
 "use client";
 
+import NumberFlow from "@number-flow/react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -70,7 +71,16 @@ export default function ConsolePage() {
 
   return (
     <>
-      <Header right={board && <span className="text-sm text-fg-muted">{connected ? "●" : "○"} {t(`status${board.status}`)}</span>} />
+      <Header
+        right={
+          board && (
+            <span className="flex items-center gap-2 text-sm text-fg-muted">
+              <span className={connected ? "live-dot text-accent" : "live-dot opacity-40"} aria-hidden />
+              {t(`status${board.status}`)}
+            </span>
+          )
+        }
+      />
       <main className="mx-auto grid w-full max-w-3xl gap-6 px-5 pb-20">
         <ErrorNote error={error} onRetry={refresh} />
         {board && (
@@ -85,7 +95,11 @@ export default function ConsolePage() {
                 <h2 className="font-medium text-fg-muted">{t("nowServing")}</h2>
                 <p className="text-sm text-fg-muted">{t("servedToday", { count: board.servedToday })}</p>
               </div>
-              <p className="ticket-number text-[clamp(4rem,18vw,7rem)]">{current?.number ?? "···"}</p>
+              <div className="overflow-hidden">
+                <p key={current ? `${current.number}-${current.calledAt}` : "none"} className="ticket-number roll-in text-[clamp(4rem,18vw,7rem)]">
+                  {current?.number ?? "···"}
+                </p>
+              </div>
               {current && (
                 <div className="flex flex-wrap gap-2">
                   <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.ticketAction(code, staffKey!, current.number, "serve"))}>
@@ -124,14 +138,14 @@ export default function ConsolePage() {
 
             <section>
               <h2 className="text-lg font-semibold">
-                {t("waitingList")} · {data.waiting.length}
+                {t("waitingList")} · <NumberFlow value={data.waiting.length} />
               </h2>
               {data.waiting.length === 0 ? (
                 <p className="mt-3 text-fg-muted">{t("empty")}</p>
               ) : (
                 <ul className="mt-3 divide-y divide-hairline rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)]">
                   {data.waiting.map((w) => (
-                    <li key={w.number} className="flex items-center justify-between gap-3 px-5 py-3">
+                    <li key={w.number} className="row-in flex items-center justify-between gap-3 px-5 py-3">
                       <span className="font-display text-3xl font-bold">{w.number}</span>
                       <span className="flex-1 truncate text-fg-muted">{w.firstName}</span>
                       <button
@@ -166,7 +180,7 @@ export default function ConsolePage() {
                 {t("walkInAdd")}
               </button>
               {notice && (
-                <p role="status" className="w-full text-sm text-fg-muted">
+                <p key={notice} role="status" className="row-in w-full text-sm text-fg-muted">
                   {notice}
                 </p>
               )}

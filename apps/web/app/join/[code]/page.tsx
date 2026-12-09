@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
+import { LineDots } from "@/components/LineDots";
 import { api, newIdempotencyKey } from "@/lib/api";
 import { myTickets } from "@/lib/storage";
 import { useLatest } from "@/lib/useLatest";
@@ -47,13 +48,24 @@ export default function JoinPage() {
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-md px-5 pb-20">
+      <main className="relative isolate mx-auto w-full max-w-md px-5 pb-20">
+        <div className="aurora opacity-60" aria-hidden />
         <ErrorNote error={error} onRetry={refresh} />
         {board && (
-          <>
-            <p className="mt-6 font-mono text-sm text-fg-muted">{board.code}</p>
-            <h1 className="mt-2 text-4xl font-semibold tracking-[-0.03em]">{board.name}</h1>
-            <p className="mt-3 text-lg text-fg-muted">{t("status", { count: board.waiting.length })}</p>
+          <div className="stagger">
+            <p className="mt-6 inline-flex items-center gap-2 font-mono text-sm text-fg-muted" style={{ "--i": 0 } as React.CSSProperties}>
+              <span className="live-dot text-accent" aria-hidden />
+              {board.code}
+            </p>
+            <h1 className="mt-2 text-[clamp(2.25rem,9vw,3rem)] font-semibold leading-[1.05] tracking-[-0.035em]" style={{ "--i": 1 } as React.CSSProperties}>
+              {board.name}
+            </h1>
+            <div style={{ "--i": 2 } as React.CSSProperties}>
+              <p className="mt-3 text-lg text-fg-muted">{t("status", { count: board.waiting.length })}</p>
+              <div className="mt-4">
+                <LineDots ahead={board.waiting.length} label={t("status", { count: board.waiting.length })} />
+              </div>
+            </div>
 
             {existing && (
               <div className="mt-6 rounded-md bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]">
@@ -65,7 +77,7 @@ export default function JoinPage() {
             )}
 
             {board.status === "OPEN" ? (
-              <form onSubmit={take} className="mt-8 grid gap-5">
+              <form onSubmit={take} className="mt-8 grid gap-5" style={{ "--i": 3 } as React.CSSProperties}>
                 <label className="grid gap-2">
                   <span className="font-medium">{t("firstName")}</span>
                   <input
@@ -78,14 +90,16 @@ export default function JoinPage() {
                   <span className="text-sm text-fg-muted">{t("firstNameHint")}</span>
                 </label>
                 <ErrorNote error={takeError} />
-                <button className="btn btn-primary min-h-14 text-lg" disabled={busy}>
-                  {busy ? t("taking") : t("take")}
+                <button className="btn btn-primary min-h-14 text-lg" disabled={busy} aria-busy={busy}>
+                  {busy ? t("taking") : t("take")} {!busy && <span className="arrow" aria-hidden>→</span>}
                 </button>
               </form>
             ) : (
-              <p className="mt-8 rounded-md bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]">{t("closed")}</p>
+              <p className="mt-8 rounded-md bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]" style={{ "--i": 3 } as React.CSSProperties}>
+                {t("closed")}
+              </p>
             )}
-          </>
+          </div>
         )}
       </main>
     </>

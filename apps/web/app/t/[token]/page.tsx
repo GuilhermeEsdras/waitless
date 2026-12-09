@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
+import { LineDots } from "@/components/LineDots";
 import { Ticket, type TicketState } from "@/components/Ticket";
 import { api, type TicketStatus } from "@/lib/api";
 import { myTickets } from "@/lib/storage";
@@ -90,7 +91,16 @@ export default function TicketPage() {
   return (
     <div className={called ? "text-white" : undefined}>
       {called && <div className="flood" aria-hidden />}
-      <Header right={ticket && <span className="text-sm opacity-80">{connected ? tc("live") : tc("offline")}</span>} />
+      <Header
+        right={
+          ticket && (
+            <span className="flex items-center gap-2 text-sm opacity-80">
+              <span className={connected ? "live-dot text-accent" : "live-dot opacity-40"} aria-hidden />
+              {connected ? tc("live") : tc("offline")}
+            </span>
+          )
+        }
+      />
       <main className="mx-auto w-full max-w-md px-5 pb-20">
         <ErrorNote error={error} onRetry={refresh} />
         {ticket && (
@@ -98,10 +108,11 @@ export default function TicketPage() {
             <p className="mt-4 text-sm opacity-80">
               {t("queue")}: <span className="font-semibold">{ticket.queueName}</span>
             </p>
-            <div className="mt-4" aria-live="assertive">
+            <div className="print-in mt-4" aria-live="assertive">
               <Ticket
                 number={ticket.number}
                 state={STATE[ticket.status]}
+                className={ticket.status === "WAITING" && ticket.ahead === 0 ? "breathe" : undefined}
                 top={called ? t("calledTitle") : t("yourTicket")}
                 ahead={ticket.status === "WAITING" && ticket.ahead > 0 ? ticket.ahead : undefined}
                 bottom={
@@ -112,7 +123,9 @@ export default function TicketPage() {
                       {ticket.desk ? t("calledBody", { desk: ticket.desk }) : t("calledBodyNoDesk")}
                     </span>
                   ) : (
-                    <span>{ticket.status === "SERVED" ? t("served") : ticket.status === "NO_SHOW" ? t("noShow") : t("cancelled")}</span>
+                    <span className={ticket.status === "SERVED" ? "stamp stamp-in text-sm" : undefined}>
+                      {ticket.status === "SERVED" ? t("stamp") : ticket.status === "NO_SHOW" ? t("noShow") : t("cancelled")}
+                    </span>
                   )
                 }
               />
@@ -120,6 +133,9 @@ export default function TicketPage() {
 
             {ticket.status === "WAITING" && (
               <>
+                <div className="mt-6">
+                  <LineDots ahead={ticket.ahead} label={t("lineLabel")} />
+                </div>
                 {ticket.queueStatus === "PAUSED" && <p className="mt-4 font-medium">{t("paused")}</p>}
                 <p className="mt-6 text-fg-muted">{t("waiting")}</p>
                 <p className="mt-2 text-sm text-fg-muted">{t("saveLink")}</p>
@@ -129,6 +145,7 @@ export default function TicketPage() {
                 </button>
               </>
             )}
+            {ticket.status === "SERVED" && <p className="stagger mt-6 text-lg">{t("served")}</p>}
             {["SERVED", "NO_SHOW", "CANCELLED"].includes(ticket.status) && (
               <Link href={`/join/${ticket.queueCode}`} className="btn btn-quiet mt-8 w-full">
                 {t("newTicket")}

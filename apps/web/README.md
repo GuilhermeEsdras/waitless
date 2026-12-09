@@ -18,9 +18,12 @@ apps/web
 │   ├── display/[code]/        Full-screen TV board
 │   ├── manifest.ts            Web app manifest (installable, maskable icons)
 │   ├── globals.css            Tailwind layers and base styles
+│   ├── motion.css             Every CSS animation, all behind prefers-reduced-motion
 │   └── tokens.css             Generated from design/tokens.json (not committed)
-├── components/                Header, LanguageSwitch, Ticket, Mark, ErrorNote
+├── components/                Header, LanguageSwitch, Ticket, Mark, LineDots, ErrorNote
+│   └── landing/               HeroTicket, LineStory, HowItWorks, LiveDemo, Spotlight
 ├── lib/
+│   ├── gsap.ts                Loads GSAP and ScrollTrigger on demand (landing only)
 │   ├── api.ts                 API client; every command sends an Idempotency-Key
 │   ├── api-schema.ts          Generated from contracts/openapi (not committed)
 │   ├── useQueueStream.ts      SSE hook: snapshot first, then events applied by sequence
