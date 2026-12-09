@@ -40,7 +40,34 @@
     "step3Title": "Call the next one",
     "step3Body": "One tap on your phone. The TV and their phone update at once.",
     "engineering": "Read the engineering docs",
-    "footer": "Open source, MIT licensed."
+    "footer": "Open source, MIT licensed.",
+    "places": [
+      "Barbershops",
+      "Clinics",
+      "Food banks",
+      "Food trucks",
+      "Pharmacies",
+      "Community events",
+      "Repair shops",
+      "Bakeries"
+    ],
+    "demoDesk": "Chair 2",
+    "storyEyebrow": "The idea",
+    "storyTitle": "A line nobody has to stand in.",
+    "storyBody": "Everyone keeps their place on their phone. The line moves in the same order. It just stops being a crowd at the door.",
+    "story1": "Six people, one line.",
+    "story2": "The order never changes.",
+    "story3": "And nobody has to stand in it.",
+    "howEyebrow": "Three screens, one line",
+    "liveEyebrow": "Live right now",
+    "liveTitle": "The demo line is open. Watch it move.",
+    "liveBody": "A bot runs this line around the clock. Every number below comes from the real API, pushed over Server-Sent Events.",
+    "liveServing": "Now serving",
+    "liveWaiting": "waiting",
+    "liveServed": "served today",
+    "liveConnecting": "Connecting",
+    "closingTitle": "Your next line can be a QR code.",
+    "closingBody": "Create a queue in seconds. Staff call from their phone and any TV becomes the board."
   },
   "engineering": {
     "back": "Back to Waitless",
@@ -118,7 +145,9 @@
     "newTicket": "Take a new ticket",
     "paused": "The queue is paused. Your place is kept.",
     "aheadLabel": "ahead of you",
-    "next": "You're next"
+    "next": "You're next",
+    "stamp": "Served",
+    "lineLabel": "Your place in line"
   },
   "console": {
     "title": "Staff console",

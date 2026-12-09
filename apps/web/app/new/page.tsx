@@ -42,9 +42,9 @@ export default function NewQueuePage() {
         <main className="mx-auto w-full max-w-3xl px-5 pb-20">
           <h1 className="no-print mt-6 text-4xl font-semibold tracking-[-0.03em]">{t("doneTitle")}</h1>
 
-          <section className="mt-8 rounded-lg bg-surface p-8 text-center shadow-[inset_0_0_0_1px_var(--hairline)] print:shadow-none">
+          <section className="print-in mt-8 rounded-lg bg-surface p-8 text-center shadow-[inset_0_0_0_1px_var(--hairline)] print:shadow-none">
             <h2 className="text-3xl font-semibold tracking-[-0.025em]">{created.name}</h2>
-            <div className="mx-auto mt-6 w-fit rounded-md bg-white p-4">
+            <div className="pop-in mx-auto mt-6 w-fit rounded-md bg-white p-4" style={{ animationDelay: "380ms" }}>
               <QRCodeSVG value={joinUrl} size={240} marginSize={0} />
             </div>
             <p className="mt-6 font-mono text-2xl tracking-widest">{created.code}</p>
@@ -55,7 +55,7 @@ export default function NewQueuePage() {
             {t("print")}
           </button>
 
-          <section className="no-print mt-10">
+          <section className="no-print stagger mt-10" style={{ "--delay": "500ms" } as React.CSSProperties}>
             <h2 className="text-xl font-semibold">{t("staffTitle")}</h2>
             <p className="mt-2 text-fg-muted">{t("staffBody")}</p>
             <div className="mt-4 flex flex-wrap gap-3">
@@ -90,10 +90,15 @@ export default function NewQueuePage() {
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-md px-5 pb-20">
-        <h1 className="mt-6 text-4xl font-semibold tracking-[-0.03em]">{t("title")}</h1>
-        <p className="mt-3 text-fg-muted">{t("lead")}</p>
-        <form onSubmit={submit} className="mt-8 grid gap-5">
+      <main className="stagger relative isolate mx-auto w-full max-w-md px-5 pb-20">
+        <div className="aurora opacity-60" aria-hidden />
+        <h1 className="mt-6 text-4xl font-semibold tracking-[-0.03em]" style={{ "--i": 0 } as React.CSSProperties}>
+          {t("title")}
+        </h1>
+        <p className="mt-3 text-fg-muted" style={{ "--i": 1 } as React.CSSProperties}>
+          {t("lead")}
+        </p>
+        <form onSubmit={submit} className="mt-8 grid gap-5" style={{ "--i": 2 } as React.CSSProperties}>
           <label className="grid gap-2">
             <span className="font-medium">{t("name")}</span>
             <input

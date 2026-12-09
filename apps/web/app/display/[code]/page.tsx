@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { QRCodeSVG } from "qrcode.react";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
@@ -10,6 +10,26 @@ import { api } from "@/lib/api";
 import { appUrl } from "@/lib/storage";
 import { useLatest } from "@/lib/useLatest";
 import { useQueueStream } from "@/lib/useQueueStream";
+
+/** A wall clock for the board. Updates once a minute, on the minute. */
+function Clock() {
+  const locale = useLocale();
+  const [now, setNow] = useState<Date>();
+  useEffect(() => {
+    let timer: number;
+    const tick = () => {
+      setNow(new Date());
+      timer = window.setTimeout(tick, 60_000 - (Date.now() % 60_000));
+    };
+    tick();
+    return () => window.clearTimeout(timer);
+  }, []);
+  return (
+    <time className="font-mono text-[2.6vh] tabular-nums text-snow/60" suppressHydrationWarning>
+      {now?.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
+    </time>
+  );
+}
 
 /** The TV board: readable from six meters, no login, no interaction. */
 export default function DisplayPage() {
@@ -23,19 +43,31 @@ export default function DisplayPage() {
     refresh();
     setJoinUrl(appUrl(`/join/${code.toUpperCase()}`));
   }, [code, refresh]);
-  useQueueStream(board?.queueId, () => refresh());
+  const connected = useQueueStream(board?.queueId, () => refresh());
 
   const current = board?.nowServing[0];
+  const callKey = current ? `${current.number}-${current.calledAt}` : "none";
   return (
     <main className="grid min-h-dvh grid-cols-[1.6fr_1fr] bg-ink text-snow">
-      <section className="relative flex flex-col justify-between overflow-hidden p-[4vh_4vw]">
-        <Wordmark className="text-snow" />
+      <section className="relative isolate flex flex-col justify-between overflow-hidden p-[4vh_4vw]">
+        <div className="aurora" aria-hidden />
+        <div className="flex items-center justify-between">
+          <Wordmark className="text-snow" />
+          <span className="flex items-center gap-3">
+            <span className={connected ? "live-dot text-cobalt-lift" : "live-dot text-snow/40"} aria-hidden />
+            <Clock />
+          </span>
+        </div>
         <div>
           <p className="text-[3vh] font-medium uppercase tracking-[0.12em] text-cobalt-lift">{t("nowServing")}</p>
           {current ? (
-            <div key={`${current.number}-${current.calledAt}`} className="roll-in">
-              <div className="ticket-number text-[clamp(8rem,30vh,24rem)]">{current.number}</div>
-              {current.desk && <p className="mt-[2vh] text-[4vh] font-semibold">{current.desk}</p>}
+            <div key={callKey} className="relative">
+              {/* A cobalt pulse behind every new call, so it is noticed from across the room. */}
+              <span className="pulse-ring -left-[10vh] -top-[10vh] h-[50vh] w-[50vh]" aria-hidden />
+              <div className="overflow-hidden">
+                <div className="ticket-number roll-in text-[clamp(8rem,30vh,24rem)]">{current.number}</div>
+              </div>
+              {current.desk && <p className="stagger mt-[2vh] text-[4vh] font-semibold">{current.desk}</p>}
             </div>
           ) : (
             <div className="ticket-number text-[clamp(8rem,30vh,24rem)] opacity-30">···</div>
@@ -43,7 +75,7 @@ export default function DisplayPage() {
         </div>
         <ul className="flex gap-[3vw] text-[4vh] font-semibold text-snow/60">
           {board?.nowServing.slice(1, 5).map((c) => (
-            <li key={c.number} className="font-display">
+            <li key={`${c.number}-${c.calledAt}`} className="row-in font-display">
               {c.number}
             </li>
           ))}
@@ -54,8 +86,8 @@ export default function DisplayPage() {
         <div>
           <p className="text-[2.6vh] font-medium uppercase tracking-[0.12em] text-snow/60">{t("next")}</p>
           <ul className="mt-[2vh] grid gap-[1.2vh]">
-            {board?.waiting.slice(0, 6).map((n) => (
-              <li key={n} className="font-display text-[6vh] font-bold leading-none">
+            {board?.waiting.slice(0, 6).map((n, i) => (
+              <li key={n} className="row-in font-display text-[6vh] font-bold leading-none" style={{ opacity: 1 - i * 0.12 }}>
                 {n}
               </li>
             ))}

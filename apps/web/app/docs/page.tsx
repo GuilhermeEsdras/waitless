@@ -30,12 +30,13 @@ export default async function EngineeringDocs() {
         </h1>
         <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-fg-muted">{t("lead")}</p>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-2">
-          {sections.map(({ id, source }) => (
+        <div className="stagger mt-10 grid gap-4 md:grid-cols-2" style={{ "--delay": "200ms" } as React.CSSProperties}>
+          {sections.map(({ id, source }, i) => (
             <section
               key={id}
               aria-labelledby={id}
-              className="flex flex-col rounded-lg bg-surface p-6 shadow-[inset_0_0_0_1px_var(--hairline)]"
+              className="card-lift flex flex-col rounded-lg bg-surface p-6 shadow-[inset_0_0_0_1px_var(--hairline)]"
+              style={{ "--i": i } as React.CSSProperties}
             >
               <h2 id={id} className="text-xl font-semibold">{t(`${id}.title`)}</h2>
               <p className="mb-4 mt-3 leading-relaxed text-fg-muted">{t(`${id}.body`)}</p>
