@@ -52,7 +52,7 @@ Step by step in [Run it locally](en/LOCAL-DEV.md).
 - [ ] `notifications` (Kotlin): "3 away" and "you're up" over Web Push
 - [ ] Retry topics and dead-letter topic, idempotent consumer
 - [ ] PWA with Serwist: precache, runtime caching, Background Sync, offline page ([Experience](en/EXPERIENCE.md)); sound, vibration and wake lock
-- [ ] Data retention job (first names and push subscriptions)
+- [ ] Data retention job (first names scrubbed 24 h after close done; push subscriptions remain for Web Push)
 
 ## Phase 5: the public face
 
