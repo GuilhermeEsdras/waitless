@@ -1,4 +1,4 @@
-package tech.esdras.waitless.queueing.domain;
+package tech.esdras.waitless.errors;
 
 public class DomainException extends RuntimeException {
 

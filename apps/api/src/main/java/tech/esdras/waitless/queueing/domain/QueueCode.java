@@ -1,5 +1,7 @@
 package tech.esdras.waitless.queueing.domain;
 
+import tech.esdras.waitless.errors.DomainException;
+import tech.esdras.waitless.errors.ErrorCode;
 import java.security.SecureRandom;
 import java.util.Locale;
 import java.util.regex.Pattern;

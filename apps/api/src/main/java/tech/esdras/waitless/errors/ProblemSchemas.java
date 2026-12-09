@@ -1,4 +1,4 @@
-package tech.esdras.waitless.queueing.adapter.web;
+package tech.esdras.waitless.errors;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Content;
@@ -11,7 +11,6 @@ import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.util.List;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.stereotype.Component;
-import tech.esdras.waitless.queueing.domain.ErrorCode;
 
 /** Documents the RFC 9457 problem responses from {@link ProblemHandler}, with every {@link ErrorCode} as an enum. */
 @Component
