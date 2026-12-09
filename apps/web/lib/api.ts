@@ -80,8 +80,19 @@ export const api = {
 // never reads it; every POST here carries the CSRF token that session() hands out.
 const withSession = { credentials: "include" } as const;
 
+// Callers on one page (the header and the page itself) share a request that is still in flight:
+// with no cookie yet, two parallel calls would start two sessions, and the CSRF token one caller
+// holds would not match the cookie the other one left behind.
+let pendingSession: Promise<Session> | undefined;
+function session() {
+  pendingSession ??= call<Session>("/auth/session", withSession).finally(() => {
+    pendingSession = undefined;
+  });
+  return pendingSession;
+}
+
 export const auth = {
-  session: () => call<Session>("/auth/session", withSession),
+  session,
   requestLink: (csrfToken: string, email: string, locale: string) =>
     call<void>("/auth/magic-link", { ...withSession, method: "POST", csrfToken, body: JSON.stringify({ email, locale }) }),
   verifyLink: (csrfToken: string, token: string) =>
