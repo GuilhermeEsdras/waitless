@@ -2,6 +2,7 @@ package tech.esdras.waitless.queueing.domain;
 
 import tech.esdras.waitless.errors.DomainException;
 import tech.esdras.waitless.errors.ErrorCode;
+import java.util.Collection;
 import java.util.regex.Pattern;
 
 /** Queue rules and limits, written once. API validation and the web forms follow these values. */
@@ -29,6 +30,16 @@ public final class QueuePolicy {
             throw new DomainException(ErrorCode.INVALID_INPUT, "Prefix must be one letter from A to Z");
         }
         return prefix.charAt(0);
+    }
+
+    /** The first letter from A to Z that no other queue at the location uses, so two lines never share numbers. */
+    public static char nextPrefix(Collection<Character> taken) {
+        for (char letter = 'A'; letter <= 'Z'; letter++) {
+            if (!taken.contains(letter)) {
+                return letter;
+            }
+        }
+        return 'A';
     }
 
     /** Optional first name: blank becomes null, anything longer than the limit is refused. */

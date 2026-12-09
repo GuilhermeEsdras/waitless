@@ -4,12 +4,14 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+import tech.esdras.waitless.organizations.Organizations;
 import tech.esdras.waitless.queueing.application.QueueReads;
 import tech.esdras.waitless.queueing.application.Tokens;
 import tech.esdras.waitless.queueing.domain.QueueCode;
@@ -22,13 +24,15 @@ class JdbcQueueReads implements QueueReads {
 
     private final JdbcClient jdbc;
     private final Clock clock;
+    private final Organizations organizations;
 
-    JdbcQueueReads(JdbcClient jdbc, Clock clock) {
+    JdbcQueueReads(JdbcClient jdbc, Clock clock, Organizations organizations) {
         this.jdbc = jdbc;
         this.clock = clock;
+        this.organizations = organizations;
     }
 
-    private record QueueRow(UUID id, String code, String name, String status, long sequence, String timeZone) {}
+    private record QueueRow(UUID id, String code, String name, String status, long sequence, String timeZone, UUID organizationId) {}
 
     @Override
     public Optional<Board> board(QueueCode code) {
@@ -46,7 +50,7 @@ class JdbcQueueReads implements QueueReads {
                     .param("d", today(queue))
                     .query((rs, i) -> new Waiting(rs.getString(1), rs.getString(2), rs.getTimestamp(3).toInstant()))
                     .list();
-            return new Console(board(queue), waiting);
+            return new Console(board(queue), waiting, organizations.isGuest(queue.organizationId()));
         });
     }
 
@@ -76,6 +80,27 @@ class JdbcQueueReads implements QueueReads {
                 .optional();
     }
 
+    @Override
+    public List<QueueSummary> inOrganization(UUID organizationId) {
+        // Each queue's day starts at midnight in its own time zone.
+        return jdbc.sql("""
+                select q.public_code, q.name, q.prefix, q.status, q.location_id, q.staff_key_hash is not null as staff_link,
+                       count(t.id) filter (where t.status = 'WAITING') as waiting,
+                       count(t.id) filter (where t.status = 'SERVED') as served
+                from queue q
+                left join ticket t on t.queue_id = q.id and t.service_date = (cast(:now as timestamptz) at time zone q.time_zone)::date
+                where q.organization_id = :org and q.archived_at is null
+                group by q.id
+                order by q.created_at, q.name
+                """)
+                .param("org", organizationId)
+                .param("now", java.time.OffsetDateTime.now(clock))
+                .query((rs, i) -> new QueueSummary(rs.getString("public_code"), rs.getString("name"), rs.getString("prefix"),
+                        QueueStatus.valueOf(rs.getString("status")), rs.getString("location_id"), rs.getInt("waiting"),
+                        rs.getInt("served"), rs.getBoolean("staff_link")))
+                .list();
+    }
+
     private Board board(QueueRow queue) {
         var day = today(queue);
         var nowServing = jdbc.sql("""
@@ -103,10 +128,13 @@ class JdbcQueueReads implements QueueReads {
     }
 
     private Optional<QueueRow> queueRow(QueueCode code) {
-        return jdbc.sql("select id, public_code, name, status, sequence, time_zone from queue where public_code = :code")
+        return jdbc.sql("""
+                select id, public_code, name, status, sequence, time_zone, organization_id from queue
+                where public_code = :code and archived_at is null
+                """)
                 .param("code", code.value())
                 .query((rs, i) -> new QueueRow(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), rs.getString(4),
-                        rs.getLong(5), rs.getString(6)))
+                        rs.getLong(5), rs.getString(6), rs.getObject(7, UUID.class)))
                 .optional();
     }
 

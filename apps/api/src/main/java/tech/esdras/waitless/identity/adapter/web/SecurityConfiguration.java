@@ -39,6 +39,7 @@ class SecurityConfiguration {
     private static final PathPatternRequestMatcher.Builder PATHS = PathPatternRequestMatcher.withDefaults();
     /** Routes that read or change the signed-in session, and so need CSRF protection. */
     private static final RequestMatcher SESSION_ROUTES = new OrRequestMatcher(PATHS.matcher("/api/auth/**"), PATHS.matcher("/api/me/**"));
+    private static final String SESSION_COOKIE = "WAITLESS_SESSION";
 
     @Bean
     SecurityFilterChain api(HttpSecurity http, WaitlessProperties properties, Sessions sessions, SignIn signIn, JsonMapper json) throws Exception {
@@ -50,7 +51,8 @@ class SecurityConfiguration {
         http.cors(withDefaults())
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(csrfTokens)
-                        .requireCsrfProtectionMatcher(request -> !SAFE_METHODS.contains(request.getMethod()) && SESSION_ROUTES.matches(request)))
+                        .requireCsrfProtectionMatcher(request -> !SAFE_METHODS.contains(request.getMethod())
+                                && (SESSION_ROUTES.matches(request) || sendsSessionCookie(request))))
                 .authorizeHttpRequests(routes -> routes
                         .requestMatchers(PATHS.matcher("/api/me/**")).authenticated()
                         .anyRequest().permitAll())
@@ -78,7 +80,7 @@ class SecurityConfiguration {
                         try {
                             var account = signIn.withGoogle(user.getEmail(), Boolean.TRUE.equals(user.getEmailVerified()), user.getFullName());
                             sessions.signIn(account, request, response);
-                            response.sendRedirect(web + "/account");
+                            response.sendRedirect(web + "/app");
                         } catch (DomainException e) {
                             sessions.signOut(request, response, authentication);
                             response.sendRedirect(web + "/signin?error=google");
@@ -93,6 +95,24 @@ class SecurityConfiguration {
     @Bean
     UserDetailsService noPasswordUsers() {
         return new InMemoryUserDetailsManager();
+    }
+
+    /**
+     * Staff commands also work with a session instead of a staff key. Any request that sends the
+     * session cookie must then prove it comes from the web app, wherever it goes. Customers and
+     * staff-key calls send no cookie, so they need no token.
+     */
+    private static boolean sendsSessionCookie(jakarta.servlet.http.HttpServletRequest request) {
+        var cookies = request.getCookies();
+        if (cookies == null) {
+            return false;
+        }
+        for (var cookie : cookies) {
+            if (SESSION_COOKIE.equals(cookie.getName())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void problem(HttpServletResponse response, JsonMapper json, ErrorCode code, String detail) throws IOException {

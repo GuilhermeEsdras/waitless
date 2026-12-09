@@ -20,7 +20,7 @@ class WebConfiguration {
     CorsConfigurationSource corsConfigurationSource(WaitlessProperties properties) {
         var cors = new CorsConfiguration();
         cors.setAllowedOrigins(properties.webOrigins());
-        cors.setAllowedMethods(List.of("GET", "POST", "DELETE"));
+        cors.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE"));
         cors.setAllowedHeaders(List.of("Content-Type", "Idempotency-Key", "X-Staff-Key", "Last-Event-ID", "X-XSRF-TOKEN"));
         cors.setAllowCredentials(true);
         cors.setMaxAge(Duration.ofHours(1));

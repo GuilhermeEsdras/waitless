@@ -1,0 +1,96 @@
+package tech.esdras.waitless.queueing.adapter.web;
+
+import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.validation.constraints.Size;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import tech.esdras.waitless.errors.DomainException;
+import tech.esdras.waitless.errors.ErrorCode;
+import tech.esdras.waitless.identity.AccountPrincipal;
+import tech.esdras.waitless.queueing.application.QueueAdmin;
+import tech.esdras.waitless.queueing.application.QueueReads;
+import tech.esdras.waitless.queueing.domain.QueueCode;
+
+/** Queues on the owner's dashboard. Every route needs a session and a member of the organization. */
+@RestController
+@RequestMapping("/api/me")
+class QueueAdminController {
+
+    private final QueueAdmin admin;
+
+    QueueAdminController(QueueAdmin admin) {
+        this.admin = admin;
+    }
+
+    record NewQueueRequest(@Size(max = 60) String name, @Nullable @Size(max = 1) String prefix) {}
+
+    record RenameQueueRequest(@Size(max = 60) String name) {}
+
+    record ClaimRequest(@Size(max = 6) String code, @Size(max = 64) String staffKey, String locationId) {}
+
+    record DeviceQueue(@Size(max = 6) String code, @Size(max = 64) String staffKey) {}
+
+    record ClaimableRequest(@Size(max = 20) List<DeviceQueue> queues) {}
+
+    @GetMapping("/organizations/{id}/queues")
+    List<QueueReads.QueueSummary> queues(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+        return admin.queues(me.accountId(), id);
+    }
+
+    @PostMapping("/locations/{id}/queues")
+    @ResponseStatus(HttpStatus.CREATED)
+    QueueReads.QueueSummary create(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
+                                   @RequestBody NewQueueRequest request) {
+        return admin.create(me.accountId(), id, request.name(), request.prefix());
+    }
+
+    @PatchMapping("/queues/{code}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void rename(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable String code,
+                @RequestBody RenameQueueRequest request) {
+        admin.rename(me.accountId(), QueueCode.parse(code), request.name());
+    }
+
+    @DeleteMapping("/queues/{code}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void archive(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable String code) {
+        admin.archive(me.accountId(), QueueCode.parse(code));
+    }
+
+    /** Moves a queue made at /new into one of the caller's locations. The staff key proves it is theirs. */
+    @PostMapping("/queues/claim")
+    QueueReads.QueueSummary claim(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @RequestBody ClaimRequest request) {
+        return admin.claim(me.accountId(), QueueCode.parse(request.code()), request.staffKey(), parseId(request.locationId()));
+    }
+
+    /** Of the staff keys this device holds, the queues that no business has claimed yet. */
+    @PostMapping("/queues/claimable")
+    List<QueueAdmin.Claimable> claimable(@RequestBody ClaimableRequest request) {
+        var keys = new LinkedHashMap<String, String>();
+        if (request.queues() != null) {
+            request.queues().forEach(queue -> keys.put(queue.code(), queue.staffKey()));
+        }
+        return admin.claimable(keys);
+    }
+
+    private static UUID parseId(String raw) {
+        try {
+            return UUID.fromString(raw);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new DomainException(ErrorCode.LOCATION_NOT_FOUND, "Location not found");
+        }
+    }
+}
