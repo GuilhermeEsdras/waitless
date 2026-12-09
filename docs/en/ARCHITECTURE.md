@@ -181,7 +181,7 @@ instance (consistent hashing at the load balancer) so instances don't all read e
 PostgreSQL, one schema per module that owns data (`core`, `notifications`); no module reads
 another module's tables.
 
-`core` tables (simplified): `account`, `organization`, `membership(role)`, `invite(token_hash)`,
+`core` tables (simplified): `account`, `organization`, `membership(role)`, `invite(token_hash)`, `display(token_hash, pairing_code)`,
 `location(time_zone, language)`, `queue(location_id, status, prefix, public_code, staff_key_hash)`,
 `service_day_counter`, `ticket`, `idempotency_key`, and Spring Modulith's `event_publication`.
 
@@ -211,8 +211,11 @@ migration. Row Level Security can be switched on later without changing queries.
   to Mailpit locally) in the invitee's language.
 - **Customers**: no account. The ticket link holds a 128-bit random token. Only its SHA-256 hash
   is stored.
-- **TV boards**: paired with a short code typed by staff, then hold a long-lived display token
-  limited to reading one location.
+- **TV boards**: `/display` asks for a pairing and shows a 6-character code for 10 minutes.
+  Staff type it in the queue's console (with their session or staff key), which binds the TV's
+  token to that queue. The token is a 128-bit secret kept in the TV's local storage and stored
+  only as a SHA-256 hash; it can only read which queue to show, so the TV holds no staff power,
+  and it survives reloads. Unpairing, or archiving the queue, sends the TV back to a new code.
 - The web app is served from `lab.esdras.tech/waitless`; the API and streams live at
   `waitless-api.esdras.tech`. Both are on `esdras.tech`, so they are the same site: the session
   cookie (`SameSite=Lax`) works with `fetch(..., { credentials: 'include' })` and a strict CORS

@@ -86,7 +86,7 @@ demand, so the first request after a quiet period can take about a minute.
 |---|---|---|
 | Laptop | Staff desk 1 | Create a queue at `/new`, open the staff link |
 | Second laptop, tablet or phone | Staff desk 2 | The same staff link (send it to yourself) |
-| TV, monitor or a third browser | Board | The TV link, full screen (F11) |
+| TV, monitor or a third browser | Board | `/display`, full screen (F11); type its code under **TV screens** in the console |
 | Two or more phones | Customers | Scan the QR code on the laptop screen |
 
 ### Option B: your local network

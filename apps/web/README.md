@@ -11,12 +11,15 @@ apps/web
 │   ├── layout.tsx             Fonts, theme, metadata, Open Graph and app icons
 │   ├── page.tsx               Landing page
 │   ├── docs/                  Engineering overview and links to the source
-│   ├── app/                   The owner's places: onboarding, queues per location, claiming
+│   ├── app/                   The owner's places: onboarding, queues per location, claiming;
+│   │                          team/ lists members, roles and invites
+│   ├── invite/                Join a team from an email invite
 │   ├── new/                   Create a queue without an account: QR code, staff link, TV link
 │   ├── join/[code]/           Take a ticket after scanning the QR code
 │   ├── t/[token]/             The customer's live ticket ("your turn" screen)
-│   ├── console/[code]/        Staff console: call next, recall, served, missed, walk-ins
-│   ├── display/[code]/        Full-screen TV board
+│   ├── console/[code]/        Staff console: call next, recall, served, missed, walk-ins, TVs
+│   ├── display/               TV pairing: shows a code, then the paired queue's board
+│   ├── display/[code]/        Full-screen TV board by the queue's link
 │   ├── signin/                Sign in with an email link or Google; verify/ opens the link
 │   ├── account/               Who is signed in, sign out
 │   ├── manifest.ts            Web app manifest (installable, maskable icons)
@@ -25,6 +28,9 @@ apps/web
 │   └── tokens.css             Generated from design/tokens.json (not committed)
 ├── components/                Header, SiteMenu (full-screen dialog), SectionNav, ThemeToggle,
 │   │                          AccountLink, LanguageSwitch, Ticket, Mark, LineDots, ErrorNote
+│   ├── places/                Onboarding, QueueItem, AddForm (the /app dashboard)
+│   ├── console/               Screens (pair and unpair TVs)
+│   ├── display/               Board (the TV board, shared by both display routes)
 │   └── landing/               HeroTicket, LineStory, HowItWorks, Screens, LiveDemo, Spotlight,
 │                              Magnetic, LandingScene and scene.ts (Three.js hero line)
 ├── lib/
@@ -67,7 +73,8 @@ apps/web
 | `/waitless/join/{code}` | Customer, from the QR code | No |
 | `/waitless/t/{token}` | Customer, while waiting | Yes, SSE |
 | `/waitless/console/{code}` | Staff, signed in; or with a staff link `#key=…` (the key sits in the URL fragment, which browsers never send to a server) | Yes, SSE |
-| `/waitless/display/{code}` | Any TV with a browser | Yes, SSE |
+| `/waitless/display` | A TV paired with the code it shows; staff type it in the console | Yes, SSE |
+| `/waitless/display/{code}` | Any TV with a browser, by the queue's link | Yes, SSE |
 
 ## Run
 
