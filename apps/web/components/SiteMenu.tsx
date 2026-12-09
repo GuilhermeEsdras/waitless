@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { setThemePref, useTheme, type ThemePref } from "@/lib/theme";
-import { emitMenu } from "@/lib/ui-events";
 import { Wordmark } from "./Mark";
 import { scrollToSection, type Section } from "./SectionNav";
 
@@ -39,7 +38,6 @@ export function SiteMenu({ sections }: { sections?: Section[] }) {
 
   const open = () => {
     dialog.current?.showModal();
-    emitMenu(true);
   };
   const close = () => dialog.current?.close();
   const goTo = (id: string) => {
@@ -66,7 +64,7 @@ export function SiteMenu({ sections }: { sections?: Section[] }) {
         </span>
       </button>
 
-      <dialog ref={dialog} className="site-menu" aria-label={t("label")} onClose={() => emitMenu(false)}>
+      <dialog ref={dialog} className="site-menu" aria-label={t("label")}>
         <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col px-3 pb-8 pt-3">
           <div className="flex items-center justify-between py-2 pl-4 pr-3">
             <Link href="/" onClick={close} className="rounded-md" aria-label="Waitless">

@@ -616,13 +616,14 @@
   }
 }
 
-/* ---------- The landing's 3D background (components/landing/scene.ts) ---------- */
+/* ---------- The hero's 3D line (components/landing/scene.ts) ---------- */
 @layer components {
+  /* Inside the hero and scrolling with it: nothing stays fixed on screen. */
   .landing-scene {
-    position: fixed;
+    position: absolute;
     inset: 0;
     width: 100%;
-    height: 100lvh;
+    height: 100%;
     z-index: -1;
     pointer-events: none;
     opacity: 0;

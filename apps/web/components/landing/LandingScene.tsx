@@ -3,15 +3,16 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Mounts the 3D background (scene.ts) once the page is idle. Skipped with reduced motion, with
- * Save-Data and without WebGL 2; the CSS aurora stays as the background in those cases.
+ * Mounts the hero's 3D line (scene.ts) once the page is idle. Skipped with reduced motion, with
+ * Save-Data and without WebGL 2; the CSS dot grid stays as the backdrop in those cases.
  */
 export function LandingScene() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const hero = canvas?.parentElement;
+    if (!canvas || !hero || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (connection?.saveData) return;
     const probe = document.createElement("canvas").getContext("webgl2");
@@ -30,9 +31,8 @@ export function LandingScene() {
         handle = startScene({
           canvas,
           count: small ? 1100 : lowPower ? 1600 : 2600,
-          hero: document.getElementById("top"),
-          quiet: document.querySelector<HTMLElement>("[data-scene-quiet]"),
-          finale: document.getElementById("start"),
+          hero,
+          quiet: hero.querySelector<HTMLElement>("[data-scene-quiet]"),
           lowPower,
         });
         root.dataset.scene = "on";

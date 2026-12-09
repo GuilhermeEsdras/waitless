@@ -39,12 +39,12 @@ export default async function Home() {
   return (
     <>
       <Header sections={sections} />
-      <LandingScene />
       <main className="overflow-x-clip">
         <section id="top" className="relative isolate">
           <div className="aurora" aria-hidden />
           <div className="dot-grid absolute inset-0 -z-10 opacity-70" aria-hidden />
           <Spotlight />
+          <LandingScene />
           <div className="mx-auto grid w-full max-w-5xl items-center gap-14 px-5 pb-20 pt-12 md:min-h-[calc(100dvh-5rem)] md:grid-cols-[1.1fr_0.9fr] md:pt-6">
             <div data-scene-quiet>
               <p className="stagger font-mono text-sm text-fg-muted">
