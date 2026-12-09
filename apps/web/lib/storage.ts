@@ -37,12 +37,37 @@ export const displayToken = {
   clear: () => safe(() => localStorage.removeItem("waitless:display"), undefined),
 };
 
+const notifyTicketsChanged = () =>
+  safe(() => window.dispatchEvent(new Event("waitless:tickets-changed")), undefined);
+
 export const myTickets = {
   get: (code: string) =>
-    safe(() => JSON.parse(localStorage.getItem(`waitless:ticket:${code}`) ?? "null") as { token: string; number: string } | null, null),
+    safe(
+      () => JSON.parse(localStorage.getItem(`waitless:ticket:${code.toUpperCase()}`) ?? "null") as { token: string; number: string } | null,
+      null,
+    ),
   set: (code: string, ticket: { token: string; number: string }) =>
-    safe(() => localStorage.setItem(`waitless:ticket:${code}`, JSON.stringify(ticket)), undefined),
-  clear: (code: string) => safe(() => localStorage.removeItem(`waitless:ticket:${code}`), undefined),
+    safe(() => {
+      localStorage.setItem(`waitless:ticket:${code.toUpperCase()}`, JSON.stringify(ticket));
+      notifyTicketsChanged();
+    }, undefined),
+  clear: (code: string) =>
+    safe(() => {
+      localStorage.removeItem(`waitless:ticket:${code.toUpperCase()}`);
+      notifyTicketsChanged();
+    }, undefined),
+  all: () =>
+    safe(() => {
+      const items: { code: string; token: string; number: string }[] = [];
+      for (const key of Object.keys(localStorage)) {
+        if (!key.startsWith("waitless:ticket:")) continue;
+        const parsed = JSON.parse(localStorage.getItem(key) ?? "null") as { token?: string; number?: string } | null;
+        if (parsed?.token && parsed?.number) {
+          items.push({ code: key.slice("waitless:ticket:".length), token: parsed.token, number: parsed.number });
+        }
+      }
+      return items;
+    }, [] as { code: string; token: string; number: string }[]),
 };
 
 export const selectedDesk = {
@@ -65,6 +90,12 @@ export const ticketCache = {
     }, undefined),
   latest: <T,>() =>
     safe(() => JSON.parse(localStorage.getItem("waitless:ticket-latest") ?? "null") as { token: string; view: T } | null, null),
+  clear: (token: string) =>
+    safe(() => {
+      localStorage.removeItem(`waitless:ticket-cache:${token}`);
+      const latest = JSON.parse(localStorage.getItem("waitless:ticket-latest") ?? "null") as { token?: string } | null;
+      if (latest?.token === token) localStorage.removeItem("waitless:ticket-latest");
+    }, undefined),
 };
 
 /** Absolute link inside this app, including the /waitless base path. */

@@ -248,7 +248,11 @@
     "stamp": "Atendido",
     "lineLabel": "Seu lugar na fila",
     "offlineCached": "Mostrando sua última senha salva. Confira o sinal e tente de novo.",
-    "estimatedWait": "Espera estimada: cerca de {minutes} min"
+    "estimatedWait": "Espera estimada: cerca de {minutes} min",
+    "copyLink": "Copiar link da senha",
+    "linkCopied": "Link da senha copiado",
+    "shareLink": "Compartilhar",
+    "shareText": "Minha senha {number} no Waitless para {queue}"
   },
   "console": {
     "title": "Console da equipe",
@@ -553,5 +557,17 @@
     "emptyBody": "Confira o sinal e tente de novo quando a conexão voltar.",
     "retry": "Tentar de novo",
     "backHome": "Voltar para o Waitless"
+  },
+  "activeTicket": {
+    "region": "Sua senha ativa",
+    "waitingLabel": "Senha ativa",
+    "calledLabel": "Sua vez agora",
+    "open": "Voltar para a fila",
+    "openCalled": "Abrir senha",
+    "dismiss": "Ocultar aviso da senha ativa",
+    "more": "{count, plural, one {+# outra senha} other {+# outras senhas}}",
+    "hideMore": "Mostrar menos",
+    "offline": "Salva neste aparelho",
+    "pillLabel": "Voltar para a senha {number} em {queue}"
   }
 }

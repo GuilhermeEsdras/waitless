@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { AccountLink } from "./AccountLink";
+import { ActiveTicketPill } from "./ActiveTicketDock";
 import { HeaderShell } from "./HeaderShell";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { Wordmark } from "./Mark";
@@ -30,6 +31,7 @@ export function Header({ right, account = true, menu = true, sections }: Props) 
         {sections && <SectionNav sections={sections} label={t("sections")} />}
         <div className="flex items-center gap-1 sm:gap-2">
           {right}
+          {menu && <ActiveTicketPill />}
           {account && (
             <span className="hidden sm:contents">
               <AccountLink />
