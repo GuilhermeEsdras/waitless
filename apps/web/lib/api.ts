@@ -27,6 +27,8 @@ export type Team = Schemas["TeamView"];
 export type Member = Schemas["MemberView"];
 export type Invite = Schemas["InviteView"];
 export type InvitePreview = Schemas["InvitePreview"];
+export type DisplayState = Schemas["DisplayStateResponse"];
+export type PairedDisplay = Schemas["DisplayView"];
 
 // Problem responses carry one of the API's error codes. NETWORK and UNKNOWN are client-side only.
 export type ErrorCode = Schemas["ErrorCode"] | "NETWORK" | "UNKNOWN";
@@ -95,6 +97,18 @@ export const api = {
     call<void>(`/queues/${code}/tickets/${number}/${action}`, { ...staffInit(auth), method: "POST" }),
   queueStatus: (code: string, auth: StaffAuth, action: "open" | "pause" | "close") =>
     call<void>(`/queues/${code}/${action}`, { ...staffInit(auth), method: "POST" }),
+};
+
+// TV boards. The TV holds a token that only says which queue to show; staff bind it from the
+// console with the short code the TV displays.
+export const displays = {
+  start: () => call<Schemas["PairingResponse"]>("/displays", { method: "POST" }),
+  current: (token: string) => call<DisplayState>("/displays/current", { headers: { "X-Display-Token": token } }),
+  list: (code: string, auth: StaffAuth) => call<PairedDisplay[]>(`/queues/${code}/displays`, staffInit(auth)),
+  pair: (code: string, auth: StaffAuth, pairingCode: string) =>
+    call<PairedDisplay>(`/queues/${code}/displays`, { ...staffInit(auth), method: "POST", body: JSON.stringify({ pairingCode }) }),
+  unpair: (code: string, auth: StaffAuth, id: string) =>
+    call<void>(`/queues/${code}/displays/${id}`, { ...staffInit(auth), method: "DELETE" }),
 };
 
 // Accounts for owners and staff. The session lives in an HttpOnly cookie on the API, so the web

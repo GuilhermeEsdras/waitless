@@ -29,6 +29,14 @@ export const currentOrganization = {
   set: (id: string) => safe(() => localStorage.setItem("waitless:organization", id), undefined),
 };
 
+// The paired TV's token. It can only read which queue to show, so local storage is fine, and it
+// is what lets the board survive a reload or a power cut.
+export const displayToken = {
+  get: () => safe(() => localStorage.getItem("waitless:display"), null),
+  set: (token: string) => safe(() => localStorage.setItem("waitless:display", token), undefined),
+  clear: () => safe(() => localStorage.removeItem("waitless:display"), undefined),
+};
+
 export const myTickets = {
   get: (code: string) =>
     safe(() => JSON.parse(localStorage.getItem(`waitless:ticket:${code}`) ?? "null") as { token: string; number: string } | null, null),

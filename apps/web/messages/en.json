@@ -40,7 +40,10 @@
     "LAST_OWNER": "A business needs at least one owner. Make someone else an owner first.",
     "MEMBER_NOT_FOUND": "That person isn't on the team anymore.",
     "NETWORK": "No connection. Check your signal and try again.",
-    "UNKNOWN": "Something went wrong. Try again."
+    "UNKNOWN": "Something went wrong. Try again.",
+    "DISPLAY_NOT_FOUND": "This TV isn't paired anymore.",
+    "PAIRING_CODE_INVALID": "No TV is showing that code. Check the screen and type it again.",
+    "DISPLAY_LIMIT_REACHED": "This queue already has 20 TVs. Unpair one first."
   },
   "home": {
     "eyebrow": "Open source",
@@ -203,13 +206,31 @@
     "guestBody": "Add it to your account, so your team signs in to run it instead of sharing this link.",
     "guestAction": "Add to my business",
     "places": "Your places",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "tvTitle": "TV screens",
+    "tvCount": "{count, plural, =0 {none yet} one {# paired} other {# paired}}",
+    "tvHow": "On the TV, open {url}. Then type the code it shows.",
+    "tvCode": "Code on the TV",
+    "tvPair": "Pair TV",
+    "tvPaired": "TV paired. It shows this queue now.",
+    "tvName": "TV {n}",
+    "tvSince": "Paired {date}",
+    "tvSeen": "Last seen {time}",
+    "tvUnpair": "Unpair",
+    "tvUnpairConfirm": "Unpair this TV? It goes back to showing a code."
   },
   "display": {
     "nowServing": "Now serving",
     "next": "Next",
     "join": "Scan to join the line",
-    "empty": "Nobody waiting"
+    "empty": "Nobody waiting",
+    "pairTitle": "Pair this screen",
+    "pairStep1": "On your phone, open the queue's console.",
+    "pairStep2": "Under TV screens, type this code:",
+    "pairNote": "No login on this TV. Once paired, it remembers its queue, even after a restart.",
+    "pairStarting": "Getting a code",
+    "pairRenew": "This code changes every 10 minutes.",
+    "offline": "No connection. Trying again in a few seconds."
   },
   "auth": {
     "headerSignIn": "Sign in",
