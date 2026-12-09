@@ -12,7 +12,7 @@ class ArchitectureTest {
 
     @ArchTest
     static final ArchRule domainAndUseCasesStayFrameworkFree = noClasses()
-            .that().resideInAnyPackage("..queueing.domain..", "..queueing.application..")
+            .that().resideInAnyPackage("..queueing.domain..", "..queueing.application..", "..identity.domain..", "..identity.application..")
             .should().dependOnClassesThat().resideInAnyPackage("org.springframework..", "org.apache.kafka..", "jakarta.persistence..");
 
     @ArchTest

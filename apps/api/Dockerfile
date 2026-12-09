@@ -6,6 +6,8 @@ COPY gradle gradle
 COPY build-logic build-logic
 COPY contracts contracts
 COPY apps/api apps/api
+# The sign-in email reads its words from the web app's message files.
+COPY apps/web/messages apps/web/messages
 RUN ./gradlew :apps:api:bootJar --no-daemon --no-configuration-cache -x test \
  && java -Djarmode=tools -jar apps/api/build/libs/api.jar extract --layers --launcher --destination /layers
 

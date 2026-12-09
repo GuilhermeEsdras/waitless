@@ -7,6 +7,7 @@ import io.swagger.v3.oas.models.media.Schema;
 import java.lang.reflect.RecordComponent;
 import java.lang.reflect.Type;
 import java.util.Iterator;
+import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JavaType;
@@ -35,7 +36,15 @@ class RecordSchemas implements ModelConverter {
                 continue;
             }
             if (component.getAnnotatedType().isAnnotationPresent(Nullable.class)) {
-                property.addType("null");
+                if (property.get$ref() != null) {
+                    // A reference cannot carry a type of its own: "this object or null" is an anyOf.
+                    var nullType = new Schema<>();
+                    nullType.addType("null");
+                    model.getProperties().put(component.getName(),
+                            new Schema<>().anyOf(List.of(new Schema<>().$ref(property.get$ref()), nullType)));
+                } else {
+                    property.addType("null");
+                }
             } else if (model.getRequired() == null || !model.getRequired().contains(component.getName())) {
                 model.addRequiredItem(component.getName());
             }
