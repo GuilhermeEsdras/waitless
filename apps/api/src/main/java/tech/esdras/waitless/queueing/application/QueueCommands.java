@@ -59,7 +59,7 @@ public final class QueueCommands {
         var staffKey = tokens.randomSecret();
         return unitOfWork.inTransaction(() -> {
             var organizationId = organizations.createGuest(name);
-            var queue = new Queue(UUID.randomUUID(), organizationId, name, prefix, code, QueueStatus.OPEN, 0, DEFAULT_ZONE);
+            var queue = new Queue(UUID.randomUUID(), organizationId, null, name, prefix, code, QueueStatus.OPEN, 0, DEFAULT_ZONE);
             queues.insert(queue, Tokens.hash(staffKey));
             publish(queue, QueueChange.Kind.QUEUE_OPENED, null, null);
             return new CreatedQueue(queue.id(), code, name, staffKey);
@@ -160,10 +160,26 @@ public final class QueueCommands {
         });
     }
 
-    public void requireStaff(QueueCode code, String staffKey) {
-        if (staffKey == null || staffKey.isBlank() || !queues.staffKeyMatches(code, Tokens.hash(staffKey.strip()))) {
-            throw new DomainException(ErrorCode.STAFF_KEY_INVALID, "Staff key is missing or wrong");
+    /**
+     * Lets a staff command through when the caller holds the queue's staff link, or is signed in as
+     * a member of the queue's organization whose role runs queues. A queue that is not found and a
+     * wrong key answer differently, but neither tells a stranger anything about the organization.
+     */
+    public void requireStaff(QueueCode code, Staff staff) {
+        if (staff.hasKey() && queues.staffKeyMatches(code, Tokens.hash(staff.staffKey().strip()))) {
+            return;
         }
+        if (staff.accountId() != null) {
+            var queue = queue(code);
+            var role = organizations.roleOf(queue.organizationId(), staff.accountId());
+            if (role.isPresent() && role.get().canRunQueues()) {
+                return;
+            }
+            if (!staff.hasKey()) {
+                throw new DomainException(ErrorCode.NO_QUEUE_ACCESS, "This account is not on this queue's team");
+            }
+        }
+        throw new DomainException(ErrorCode.STAFF_KEY_INVALID, "Staff key is missing or wrong");
     }
 
     private void changeByNumber(QueueCode code, TicketNumber number, Function<Ticket, QueueChange.Kind> change) {

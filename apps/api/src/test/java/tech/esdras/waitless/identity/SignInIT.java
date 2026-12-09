@@ -2,21 +2,13 @@ package tech.esdras.waitless.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.IOException;
-import java.net.CookieManager;
-import java.net.CookiePolicy;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.util.UUID;
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import tech.esdras.waitless.IntegrationTest;
-import tools.jackson.databind.JsonNode;
+import tech.esdras.waitless.TestBrowser;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Sign-in by email link over real HTTP, with cookies, CSRF and sessions stored in PostgreSQL. */
@@ -37,7 +29,7 @@ class SignInIT {
 
     @Test
     void aVisitorWithoutASessionGetsACsrfTokenAndNoAccount() throws Exception {
-        var browser = new Browser();
+        var browser = newBrowser();
         var session = browser.get("/api/auth/session");
 
         assertThat(session.status()).isEqualTo(200);
@@ -50,7 +42,7 @@ class SignInIT {
     @Test
     void theEmailLinkSignsInOnceAndSignOutEndsTheSession() throws Exception {
         var email = unique("ana");
-        var browser = new Browser();
+        var browser = newBrowser();
         browser.refreshCsrf();
 
         var requested = browser.post("/api/auth/magic-link", "{\"email\":\"" + email.toUpperCase() + "\",\"locale\":\"pt-BR\"}");
@@ -65,7 +57,7 @@ class SignInIT {
         assertThat(verified.body().at("/account/email").asString()).isEqualTo(email);
         assertThat(browser.get("/api/auth/session").body().at("/account/email").asString()).isEqualTo(email);
 
-        var again = new Browser();
+        var again = newBrowser();
         again.refreshCsrf();
         var reused = again.post("/api/auth/magic-link/verify", "{\"token\":\"" + sent.getFirst().token() + "\"}");
         assertThat(reused.status()).isEqualTo(400);
@@ -77,7 +69,7 @@ class SignInIT {
 
     @Test
     void sessionCallsWithoutTheCsrfTokenAreRefused() throws Exception {
-        var browser = new Browser();
+        var browser = newBrowser();
         var refused = browser.post("/api/auth/magic-link", "{\"email\":\"" + unique("bruno") + "\"}");
 
         assertThat(refused.status()).isEqualTo(403);
@@ -87,7 +79,7 @@ class SignInIT {
     @Test
     void anEmailGetsAtMostThreeLiveLinksAndUnknownAddressesLookTheSame() throws Exception {
         var email = unique("carla");
-        var browser = new Browser();
+        var browser = newBrowser();
         browser.refreshCsrf();
         for (int i = 0; i < 5; i++) {
             assertThat(browser.post("/api/auth/magic-link", "{\"email\":\"" + email + "\"}").status()).isEqualTo(202);
@@ -101,7 +93,7 @@ class SignInIT {
     void oneAddressIsOneAccountWhateverItsCasing() throws Exception {
         var email = unique("davi");
         for (var typed : new String[] {email, "  " + email.toUpperCase() + " "}) {
-            var browser = new Browser();
+            var browser = newBrowser();
             browser.refreshCsrf();
             browser.post("/api/auth/magic-link", json.writeValueAsString(java.util.Map.of("email", typed)));
             var token = mail.to(email).getLast().token();
@@ -113,7 +105,7 @@ class SignInIT {
 
     @Test
     void queuesStillWorkWithoutASessionOrCsrfToken() throws Exception {
-        var created = new Browser().post("/api/queues", "{\"name\":\"Barbershop\",\"prefix\":\"B\"}");
+        var created = newBrowser().post("/api/queues", "{\"name\":\"Barbershop\",\"prefix\":\"B\"}");
 
         assertThat(created.status()).isEqualTo(201);
         assertThat(created.body().get("staffKey").asString()).isNotBlank();
@@ -123,45 +115,7 @@ class SignInIT {
         return name + "-" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
     }
 
-    record Response(int status, JsonNode body) {}
-
-    /** A browser of one: keeps its cookies and sends the CSRF token it was given, like the web app. */
-    class Browser {
-
-        private final CookieManager cookies = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
-        private final HttpClient http = HttpClient.newBuilder().cookieHandler(cookies).build();
-        private @Nullable String csrf;
-
-        java.util.List<String> cookieNames() {
-            return cookies.getCookieStore().getCookies().stream().map(java.net.HttpCookie::getName).toList();
-        }
-
-        void refreshCsrf() throws IOException, InterruptedException {
-            csrf = get("/api/auth/session").body().get("csrfToken").asString();
-        }
-
-        Response get(String path) throws IOException, InterruptedException {
-            return send(HttpRequest.newBuilder(uri(path)).GET());
-        }
-
-        Response post(String path, String body) throws IOException, InterruptedException {
-            var request = HttpRequest.newBuilder(uri(path))
-                    .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(body));
-            if (csrf != null) {
-                request.header("X-XSRF-TOKEN", csrf);
-            }
-            return send(request);
-        }
-
-        private Response send(HttpRequest.Builder request) throws IOException, InterruptedException {
-            var response = http.send(request.build(), HttpResponse.BodyHandlers.ofString());
-            var body = response.body().isBlank() ? json.nullNode() : json.readTree(response.body());
-            return new Response(response.statusCode(), body);
-        }
-
-        private URI uri(String path) {
-            return URI.create("http://localhost:" + port + path);
-        }
+    private TestBrowser newBrowser() {
+        return new TestBrowser(port, json);
     }
 }

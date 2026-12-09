@@ -1,9 +1,11 @@
 package tech.esdras.waitless.queueing.adapter.web;
 
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.constraints.Size;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,8 +15,11 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tech.esdras.waitless.identity.AccountPrincipal;
+import tech.esdras.waitless.queueing.application.QueueAdmin;
 import tech.esdras.waitless.queueing.application.QueueCommands;
 import tech.esdras.waitless.queueing.application.QueueReads;
+import tech.esdras.waitless.queueing.application.Staff;
 import tech.esdras.waitless.errors.DomainException;
 import tech.esdras.waitless.errors.ErrorCode;
 import tech.esdras.waitless.queueing.domain.QueueCode;
@@ -28,10 +33,12 @@ class QueueController {
 
     private final QueueCommands commands;
     private final QueueReads reads;
+    private final QueueAdmin admin;
 
-    QueueController(QueueCommands commands, QueueReads reads) {
+    QueueController(QueueCommands commands, QueueReads reads, QueueAdmin admin) {
         this.commands = commands;
         this.reads = reads;
+        this.admin = admin;
     }
 
     record CreateQueueRequest(@Nullable @Size(max = 60) String name, @Nullable @Size(max = 1) String prefix) {}
@@ -60,6 +67,12 @@ class QueueController {
         return reads.board(QueueCode.parse(code)).orElseThrow(QueueController::queueNotFound);
     }
 
+    /** What a printed poster shows: the queue, the business and the language it speaks. */
+    @GetMapping("/queues/{code}/card")
+    QueueReads.QueueCard card(@PathVariable String code) {
+        return admin.card(QueueCode.parse(code));
+    }
+
     @PostMapping("/queues/{code}/tickets")
     @ResponseStatus(HttpStatus.CREATED)
     TicketResponse take(@PathVariable String code, @RequestHeader(name = "Idempotency-Key", required = false) String key,
@@ -79,20 +92,22 @@ class QueueController {
         return ResponseEntity.noContent().build();
     }
 
-    // Staff side, behind the queue's staff key until accounts exist
+    // Staff side: the queue's staff link (X-Staff-Key), or a signed-in member of its organization
 
     @GetMapping("/queues/{code}/console")
-    QueueReads.Console console(@PathVariable String code, @RequestHeader(name = "X-Staff-Key", required = false) String staffKey) {
-        var queueCode = staff(code, staffKey);
+    QueueReads.Console console(@PathVariable String code, @RequestHeader(name = "X-Staff-Key", required = false) String staffKey,
+                               @Parameter(hidden = true) @AuthenticationPrincipal @Nullable AccountPrincipal me) {
+        var queueCode = staff(code, staffKey, me);
         return reads.console(queueCode).orElseThrow(QueueController::queueNotFound);
     }
 
     @PostMapping("/queues/{code}/call-next")
     ResponseEntity<CallNextResponse> callNext(@PathVariable String code,
                                               @RequestHeader(name = "X-Staff-Key", required = false) String staffKey,
+                                              @Parameter(hidden = true) @AuthenticationPrincipal @Nullable AccountPrincipal me,
                                               @RequestHeader(name = "Idempotency-Key", required = false) String key,
                                               @RequestBody(required = false) CallNextRequest request) {
-        var called = commands.callNext(staff(code, staffKey), key, request == null ? null : request.desk());
+        var called = commands.callNext(staff(code, staffKey, me), key, request == null ? null : request.desk());
         return called.map(number -> ResponseEntity.ok(new CallNextResponse(number.label())))
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
@@ -100,16 +115,18 @@ class QueueController {
     @PostMapping("/queues/{code}/walk-ins")
     @ResponseStatus(HttpStatus.CREATED)
     TicketResponse walkIn(@PathVariable String code, @RequestHeader(name = "X-Staff-Key", required = false) String staffKey,
+                          @Parameter(hidden = true) @AuthenticationPrincipal @Nullable AccountPrincipal me,
                           @RequestHeader(name = "Idempotency-Key", required = false) String key,
                           @RequestBody(required = false) TakeTicketRequest request) {
-        var issued = commands.takeTicket(staff(code, staffKey), key, request == null ? null : request.firstName());
+        var issued = commands.takeTicket(staff(code, staffKey, me), key, request == null ? null : request.firstName());
         return new TicketResponse(issued.token(), issued.number().label(), issued.queueCode().value());
     }
 
     @PostMapping("/queues/{code}/tickets/{number}/{action}")
     ResponseEntity<Void> change(@PathVariable String code, @PathVariable String number, @PathVariable String action,
-                                @RequestHeader(name = "X-Staff-Key", required = false) String staffKey) {
-        var queueCode = staff(code, staffKey);
+                                @RequestHeader(name = "X-Staff-Key", required = false) String staffKey,
+                                @Parameter(hidden = true) @AuthenticationPrincipal @Nullable AccountPrincipal me) {
+        var queueCode = staff(code, staffKey, me);
         var ticket = TicketNumber.parse(number);
         switch (action) {
             case "recall" -> commands.recall(queueCode, ticket);
@@ -123,19 +140,20 @@ class QueueController {
 
     @PostMapping("/queues/{code}/{status:open|pause|close}")
     ResponseEntity<Void> status(@PathVariable String code, @PathVariable String status,
-                                @RequestHeader(name = "X-Staff-Key", required = false) String staffKey) {
+                                @RequestHeader(name = "X-Staff-Key", required = false) String staffKey,
+                                @Parameter(hidden = true) @AuthenticationPrincipal @Nullable AccountPrincipal me) {
         var target = switch (status) {
             case "open" -> QueueStatus.OPEN;
             case "pause" -> QueueStatus.PAUSED;
             default -> QueueStatus.CLOSED;
         };
-        commands.changeStatus(staff(code, staffKey), target);
+        commands.changeStatus(staff(code, staffKey, me), target);
         return ResponseEntity.noContent().build();
     }
 
-    private QueueCode staff(String code, String staffKey) {
+    private QueueCode staff(String code, @Nullable String staffKey, @Nullable AccountPrincipal me) {
         var queueCode = QueueCode.parse(code);
-        commands.requireStaff(queueCode, staffKey);
+        commands.requireStaff(queueCode, new Staff(staffKey, me == null ? null : me.accountId()));
         return queueCode;
     }
 

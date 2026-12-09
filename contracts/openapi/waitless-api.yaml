@@ -86,6 +86,319 @@ paths:
           description: The request was refused; see code
       tags:
       - auth-controller
+  /api/me/locations/{id}:
+    patch:
+      operationId: updateLocation
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocationView"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - places-controller
+  /api/me/locations/{id}/queues:
+    post:
+      operationId: create_2
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewQueueRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueSummary"
+          description: Created
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-admin-controller
+  /api/me/organizations:
+    get:
+      operationId: mine
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MembershipView"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - places-controller
+    post:
+      operationId: create_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrganizationRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizationView"
+          description: Created
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - places-controller
+  /api/me/organizations/{id}:
+    get:
+      operationId: detail
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizationView"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - places-controller
+    patch:
+      operationId: rename_1
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrganizationView"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - places-controller
+  /api/me/organizations/{id}/locations:
+    post:
+      operationId: addLocation
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocationView"
+          description: Created
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - places-controller
+  /api/me/organizations/{id}/queues:
+    get:
+      operationId: queues
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QueueSummary"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-admin-controller
+  /api/me/queues/claim:
+    post:
+      operationId: claim
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueSummary"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-admin-controller
+  /api/me/queues/claimable:
+    post:
+      operationId: claimable
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimableRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Claimable"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-admin-controller
+  /api/me/queues/{code}:
+    delete:
+      operationId: archive
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-admin-controller
+    patch:
+      operationId: rename
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameQueueRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-admin-controller
   /api/queues:
     post:
       operationId: create
@@ -164,6 +477,30 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CallNextResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-controller
+  /api/queues/{code}/card:
+    get:
+      operationId: card
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QueueCard"
           description: OK
         "4XX":
           content:
@@ -493,18 +830,86 @@ components:
       required:
       - calledAt
       - number
+    ClaimRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 6
+          minLength: 0
+        locationId:
+          type: string
+        staffKey:
+          type: string
+          maxLength: 64
+          minLength: 0
+      required:
+      - code
+      - locationId
+      - staffKey
+    Claimable:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - code
+      - name
+    ClaimableRequest:
+      type: object
+      properties:
+        queues:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeviceQueue"
+          maxItems: 20
+          minItems: 0
+      required:
+      - queues
     Console:
       type: object
       properties:
         board:
           $ref: "#/components/schemas/Board"
+        guest:
+          type: boolean
         waiting:
           type: array
           items:
             $ref: "#/components/schemas/Waiting"
       required:
       - board
+      - guest
       - waiting
+    CreateOrganizationRequest:
+      type: object
+      properties:
+        language:
+          type:
+          - string
+          - "null"
+          maxLength: 8
+          minLength: 0
+        locationName:
+          type:
+          - string
+          - "null"
+          maxLength: 60
+          minLength: 0
+        name:
+          type: string
+          maxLength: 60
+          minLength: 0
+        timeZone:
+          type:
+          - string
+          - "null"
+          maxLength: 64
+          minLength: 0
+      required:
+      - name
     CreateQueueRequest:
       type: object
       properties:
@@ -536,6 +941,20 @@ components:
       - name
       - queueId
       - staffKey
+    DeviceQueue:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 6
+          minLength: 0
+        staffKey:
+          type: string
+          maxLength: 64
+          minLength: 0
+      required:
+      - code
+      - staffKey
     ErrorCode:
       type: string
       description: Stable error code; the web maps each one to a translated message.
@@ -550,6 +969,49 @@ components:
       - SIGN_IN_LINK_INVALID
       - NOT_SIGNED_IN
       - REQUEST_FORBIDDEN
+      - NO_QUEUE_ACCESS
+      - ROLE_FORBIDDEN
+      - ORGANIZATION_NOT_FOUND
+      - LOCATION_NOT_FOUND
+      - QUEUE_ALREADY_CLAIMED
+      - QUEUE_LIMIT_REACHED
+    LocationRequest:
+      type: object
+      properties:
+        language:
+          type:
+          - string
+          - "null"
+          maxLength: 8
+          minLength: 0
+        name:
+          type:
+          - string
+          - "null"
+          maxLength: 60
+          minLength: 0
+        timeZone:
+          type:
+          - string
+          - "null"
+          maxLength: 64
+          minLength: 0
+    LocationView:
+      type: object
+      properties:
+        id:
+          type: string
+        language:
+          type: string
+        name:
+          type: string
+        timeZone:
+          type: string
+      required:
+      - id
+      - language
+      - name
+      - timeZone
     MagicLinkRequest:
       type: object
       properties:
@@ -561,6 +1023,60 @@ components:
           - "null"
       required:
       - email
+    MembershipView:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum:
+          - OWNER
+          - MANAGER
+          - STAFF
+      required:
+      - id
+      - name
+      - role
+    NewQueueRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+          minLength: 0
+        prefix:
+          type:
+          - string
+          - "null"
+          maxLength: 1
+          minLength: 0
+      required:
+      - name
+    OrganizationView:
+      type: object
+      properties:
+        id:
+          type: string
+        locations:
+          type: array
+          items:
+            $ref: "#/components/schemas/LocationView"
+        name:
+          type: string
+        role:
+          type: string
+          enum:
+          - OWNER
+          - MANAGER
+          - STAFF
+      required:
+      - id
+      - locations
+      - name
+      - role
     Problem:
       type: object
       properties:
@@ -576,6 +1092,80 @@ components:
       required:
       - code
       - status
+    QueueCard:
+      type: object
+      properties:
+        code:
+          type: string
+        language:
+          type:
+          - string
+          - "null"
+        name:
+          type: string
+        placeName:
+          type:
+          - string
+          - "null"
+        prefix:
+          type: string
+      required:
+      - code
+      - name
+      - prefix
+    QueueSummary:
+      type: object
+      properties:
+        code:
+          type: string
+        locationId:
+          type:
+          - string
+          - "null"
+        name:
+          type: string
+        prefix:
+          type: string
+        servedToday:
+          type: integer
+          format: int32
+        staffLink:
+          type: boolean
+        status:
+          type: string
+          enum:
+          - OPEN
+          - PAUSED
+          - CLOSED
+        waiting:
+          type: integer
+          format: int32
+      required:
+      - code
+      - name
+      - prefix
+      - servedToday
+      - staffLink
+      - status
+      - waiting
+    RenameQueueRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+          minLength: 0
+      required:
+      - name
+    RenameRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+          minLength: 0
+      required:
+      - name
     SessionView:
       type: object
       properties:

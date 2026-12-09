@@ -3,6 +3,7 @@ package tech.esdras.waitless.queueing.application;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import tech.esdras.waitless.queueing.domain.QueueCode;
 import tech.esdras.waitless.queueing.domain.QueueStatus;
@@ -17,12 +18,22 @@ public interface QueueReads {
 
     Optional<TicketView> ticket(String token);
 
+    /** Every queue of an organization that is not archived, for the owner's dashboard. */
+    List<QueueSummary> inOrganization(UUID organizationId);
+
     record Board(String queueId, String code, String name, QueueStatus status, long sequence, List<Called> nowServing,
                  List<String> waiting, int servedToday) {}
 
     record Called(String number, @Nullable String desk, Instant calledAt) {}
 
-    record Console(Board board, List<Waiting> waiting) {}
+    /** {@code guest} is true for a queue made at /new that no business has claimed yet. */
+    record Console(Board board, List<Waiting> waiting, boolean guest) {}
+
+    record QueueSummary(String code, String name, String prefix, QueueStatus status, @Nullable String locationId,
+                        int waiting, int servedToday, boolean staffLink) {}
+
+    /** The printed poster: the queue, its business ({@code placeName}) and the language it speaks. */
+    record QueueCard(String code, String name, String prefix, @Nullable String placeName, @Nullable String language) {}
 
     record Waiting(String number, @Nullable String firstName, Instant issuedAt) {}
 

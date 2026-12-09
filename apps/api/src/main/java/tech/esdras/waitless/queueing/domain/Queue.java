@@ -4,9 +4,14 @@ import tech.esdras.waitless.errors.DomainException;
 import tech.esdras.waitless.errors.ErrorCode;
 import java.time.ZoneId;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
-/** A queue's identity and settings. Its tickets live in their own table, ordered by number. */
-public record Queue(UUID id, UUID organizationId, String name, char prefix, QueueCode code, QueueStatus status, long sequence, ZoneId timeZone) {
+/**
+ * A queue's identity and settings. Its tickets live in their own table, ordered by number. A queue
+ * made at /new before sign-in has no location until an owner claims it.
+ */
+public record Queue(UUID id, UUID organizationId, @Nullable UUID locationId, String name, char prefix, QueueCode code, QueueStatus status,
+                    long sequence, ZoneId timeZone) {
 
     public void requireOpen() {
         if (status != QueueStatus.OPEN) {
