@@ -45,7 +45,7 @@ Step by step in [Run it locally](en/LOCAL-DEV.md).
 - [x] Organization, location, queues; onboarding in under two minutes
 - [x] Staff invites and roles
 - [x] Display pairing with a short code
-- [ ] Printable QR poster per queue
+- [x] Printable QR poster per queue
 
 ## Phase 4: notifications
 
