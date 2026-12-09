@@ -3,13 +3,14 @@
 import NumberFlow from "@number-flow/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Screens } from "@/components/console/Screens";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
+import { ConsoleSkeleton } from "@/components/Skeleton";
 import { ApiError, api, auth, newIdempotencyKey, type StaffAuth } from "@/lib/api";
-import { staffKeys } from "@/lib/storage";
+import { selectedDesk, staffKeys } from "@/lib/storage";
 import { useLatest } from "@/lib/useLatest";
 import { useQueueStream } from "@/lib/useQueueStream";
 
@@ -18,6 +19,8 @@ export default function ConsolePage() {
   const { code: rawCode } = useParams<{ code: string }>();
   const code = rawCode.toUpperCase();
   const t = useTranslations("console");
+  const tc = useTranslations("common");
+  const locale = useLocale();
   // undefined while deciding; null when there is neither a staff link nor a session.
   const [access, setAccess] = useState<StaffAuth | null>();
   const [signedIn, setSignedIn] = useState(false);
@@ -26,6 +29,7 @@ export default function ConsolePage() {
   const [actionError, setActionError] = useState<unknown>();
   const [notice, setNotice] = useState("");
   const [walkInName, setWalkInName] = useState("");
+  const [liveViewers, setLiveViewers] = useState<number>();
   const callKey = useRef(newIdempotencyKey());
 
   // A staff link's key arrives in the URL fragment once (never sent to any server), then lives on
@@ -36,7 +40,7 @@ export default function ConsolePage() {
       staffKeys.set(code, fromHash);
       history.replaceState(null, "", window.location.pathname);
     }
-    setDesk(localStorage.getItem("waitless:desk") ?? "");
+    setDesk(selectedDesk.get(code));
     const key = fromHash ?? staffKeys.get(code);
     auth.session().then(
       (session) => {
@@ -55,7 +59,16 @@ export default function ConsolePage() {
   useEffect(() => {
     if (access !== undefined) refresh();
   }, [access, refresh]);
-  const connected = useQueueStream(data?.board.queueId, () => refresh());
+  const connected = useQueueStream(data?.board.queueId, () => refresh(), {
+    role: "staff",
+    onViewers: (count) => setLiveViewers(count),
+  });
+
+  useEffect(() => {
+    if (data !== undefined) {
+      setLiveViewers(data.viewers);
+    }
+  }, [data]);
 
   async function run(action: () => Promise<unknown>) {
     setBusy(true);
@@ -77,30 +90,38 @@ export default function ConsolePage() {
       callKey.current = newIdempotencyKey();
     });
 
-  if (access === undefined || (access && !data && !error)) return <Header />;
+  const loading = access === undefined || (Boolean(access) && !data && !error);
   const board = data?.board;
   const current = board?.nowServing[0];
+  const viewers = liveViewers ?? data?.viewers ?? 0;
+  const formatTime = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
   return (
     <>
       <Header
         right={
           board && (
-            <span className="flex items-center gap-2 text-sm text-fg-muted">
-              <span className={connected ? "live-dot text-accent" : "live-dot opacity-40"} aria-hidden />
-              {t(`status${board.status}`)}
+            <span className="flex items-center gap-3 text-sm text-fg-muted">
+              <span className="hidden items-center gap-1.5 tabular-nums sm:inline-flex">
+                {t("viewers", { count: viewers })}
+              </span>
+              <span className="flex items-center gap-2">
+                <span className={connected ? "live-dot text-accent" : "live-dot opacity-40"} aria-hidden />
+                {t(`status${board.status}`)}
+              </span>
             </span>
           )
         }
       />
       <main className="mx-auto grid w-full max-w-3xl gap-6 px-5 pb-20">
         <ErrorNote error={error} onRetry={refresh} />
+        {loading && <ConsoleSkeleton label={tc("loading")} />}
         {error instanceof ApiError && error.code === "STAFF_KEY_INVALID" && !signedIn && (
           <Link href="/signin" className="btn btn-primary w-fit">
             {t("signIn")} <span className="arrow" aria-hidden>→</span>
           </Link>
         )}
-        {board && (
+        {board && data && (
           <>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h1 className="text-3xl font-semibold tracking-[-0.03em]">{board.name}</h1>
@@ -128,9 +149,11 @@ export default function ConsolePage() {
             )}
 
             <section className="grid gap-4 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-medium text-fg-muted">{t("nowServing")}</h2>
-                <p className="text-sm text-fg-muted">{t("servedToday", { count: board.servedToday })}</p>
+                <p className="text-sm text-fg-muted tabular-nums">
+                  {t("servedToday", { count: board.servedToday })} · {t("viewers", { count: viewers })}
+                </p>
               </div>
               <div className="overflow-hidden">
                 <p key={current ? `${current.number}-${current.calledAt}` : "none"} className="ticket-number roll-in text-[clamp(4rem,18vw,7rem)]">
@@ -158,19 +181,48 @@ export default function ConsolePage() {
                 {board.waiting.length === 0 ? t("nobodyWaiting") : busy ? t("calling") : `${t("callNext")} · ${board.waiting[0]}`}
               </button>
               <ErrorNote error={actionError} />
-              <label className="flex items-center gap-3 text-sm">
-                <span className="text-fg-muted">{t("desk")}</span>
-                <input
-                  className="field min-h-10 max-w-48"
-                  maxLength={20}
-                  value={desk}
-                  placeholder={t("deskPlaceholder")}
-                  onChange={(e) => {
-                    setDesk(e.target.value);
-                    localStorage.setItem("waitless:desk", e.target.value);
-                  }}
-                />
-              </label>
+
+              <div className="grid gap-2.5">
+                {data.desks.length > 0 && (
+                  <div className="flex flex-wrap gap-2" role="group" aria-label={t("desk")}>
+                    {data.desks.map((item) => {
+                      const active = desk === item;
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          aria-pressed={active}
+                          className={`min-h-10 rounded-full px-3.5 text-sm font-medium transition-colors ${
+                            active
+                              ? "bg-accent text-white"
+                              : "bg-bg text-fg shadow-[inset_0_0_0_1px_var(--hairline)] hover:shadow-[inset_0_0_0_1px_var(--fg-muted)]"
+                          }`}
+                          onClick={() => {
+                            const next = active ? "" : item;
+                            setDesk(next);
+                            selectedDesk.set(code, next);
+                          }}
+                        >
+                          {item}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                <label className="flex items-center gap-3 text-sm">
+                  <span className="text-fg-muted">{t("desk")}</span>
+                  <input
+                    className="field min-h-10 max-w-48"
+                    maxLength={20}
+                    value={desk}
+                    placeholder={data.desks.length > 0 ? t("deskCustom") : t("deskPlaceholder")}
+                    onChange={(e) => {
+                      setDesk(e.target.value);
+                      selectedDesk.set(code, e.target.value);
+                    }}
+                  />
+                </label>
+              </div>
             </section>
 
             <section>
@@ -183,7 +235,7 @@ export default function ConsolePage() {
                 <ul className="mt-3 divide-y divide-hairline rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)]">
                   {data.waiting.map((w) => (
                     <li key={w.number} className="row-in flex items-center justify-between gap-3 px-5 py-3">
-                      <span className="font-display text-3xl font-bold">{w.number}</span>
+                      <span className="font-display text-3xl font-bold tabular-nums">{w.number}</span>
                       <span className="flex-1 truncate text-fg-muted">{w.firstName}</span>
                       <button
                         className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
@@ -222,6 +274,41 @@ export default function ConsolePage() {
                 </p>
               )}
             </form>
+
+            <details className="group rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)]">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+                <span>
+                  {t("recentTitle")} <span className="font-normal text-fg-muted tabular-nums">· {data.recent.length}</span>
+                </span>
+                <span aria-hidden className="text-fg-muted transition-transform duration-200 group-open:rotate-180">
+                  ↓
+                </span>
+              </summary>
+              <div className="border-t border-hairline px-5 py-4">
+                {data.recent.length === 0 ? (
+                  <p className="text-sm text-fg-muted">{t("recentEmpty")}</p>
+                ) : (
+                  <ul className="divide-y divide-hairline">
+                    {data.recent.map((r) => (
+                      <li key={`${r.number}-${r.issuedAt}`} className="row-in flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="font-display text-2xl font-bold leading-none tabular-nums">{r.number}</span>
+                          <span className="truncate text-fg">
+                            {r.firstName ?? tc("queueCode")}
+                            {r.desk && <span className="text-fg-muted"> · {r.desk}</span>}
+                          </span>
+                        </div>
+                        <span className="flex items-center gap-2 text-xs text-fg-muted tabular-nums">
+                          <span>{t(`ticketStatus${r.status}`)}</span>
+                          <span aria-hidden>·</span>
+                          <time>{formatTime(r.closedAt ?? r.calledAt ?? r.issuedAt)}</time>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </details>
 
             <div className="flex flex-wrap gap-3 border-t border-hairline pt-6">
               {board.status === "OPEN" ? (

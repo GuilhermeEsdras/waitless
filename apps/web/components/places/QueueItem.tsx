@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { places, type QueueSummary } from "@/lib/api";
+import { appUrl } from "@/lib/storage";
 
-/** One queue on the dashboard: how it's doing, the way into the console, and its settings. */
+const MAX_DESKS = 20;
+
+/** One queue on the dashboard: live metrics, pre-registered desks, quick actions, and settings. */
 export function QueueItem({
   queue,
   canManage,
@@ -20,8 +23,16 @@ export function QueueItem({
 }) {
   const t = useTranslations("places");
   const [name, setName] = useState(queue.name);
+  const [desks, setDesks] = useState<string[]>(queue.desks);
+  const [newDesk, setNewDesk] = useState("");
+  const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
+
+  useEffect(() => {
+    setName(queue.name);
+    setDesks(queue.desks);
+  }, [queue.name, queue.desks]);
 
   async function run(action: () => Promise<unknown>) {
     setBusy(true);
@@ -36,20 +47,72 @@ export function QueueItem({
     }
   }
 
+  function addDesk() {
+    const trimmed = newDesk.trim();
+    if (!trimmed || desks.length >= MAX_DESKS) return;
+    if (desks.some((d) => d.toLowerCase() === trimmed.toLowerCase())) {
+      setNewDesk("");
+      return;
+    }
+    const next = [...desks, trimmed];
+    setDesks(next);
+    setNewDesk("");
+    run(() => places.updateQueue(csrfToken, queue.code, { desks: next }));
+  }
+
+  function removeDesk(target: string) {
+    const next = desks.filter((d) => d !== target);
+    setDesks(next);
+    run(() => places.updateQueue(csrfToken, queue.code, { desks: next }));
+  }
+
+  const paceMinutes = queue.averageServiceSeconds ? Math.max(1, Math.round(queue.averageServiceSeconds / 60)) : null;
+
   return (
     <li className="row-in grid gap-4 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate text-xl font-semibold tracking-[-0.02em]">{queue.name}</h3>
-          <p className="mt-1 text-sm text-fg-muted">
-            <span className="font-mono tracking-wider">{queue.code}</span> · {t(`status${queue.status}`)} ·{" "}
-            {t("waiting", { count: queue.waiting })}, {t("servedToday", { count: queue.servedToday })}
+          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm text-fg-muted">
+            <span className="font-mono tracking-wider">{queue.code}</span>
+            <span aria-hidden>·</span>
+            <span>{t(`status${queue.status}`)}</span>
+            <span aria-hidden>·</span>
+            <span className="tabular-nums">{t("waiting", { count: queue.waiting })}</span>
+            <span aria-hidden>·</span>
+            <span className="tabular-nums">{t("servedToday", { count: queue.servedToday })}</span>
+            {queue.viewers > 0 && (
+              <>
+                <span aria-hidden>·</span>
+                <span className="inline-flex items-center gap-1.5 font-medium text-fg tabular-nums">
+                  <span className="live-dot text-accent" aria-hidden />
+                  {t("viewers", { count: queue.viewers })}
+                </span>
+              </>
+            )}
+            {paceMinutes !== null && (
+              <>
+                <span aria-hidden>·</span>
+                <span className="tabular-nums">{t("pace", { minutes: paceMinutes })}</span>
+              </>
+            )}
           </p>
         </div>
         <span className="font-display text-3xl font-bold leading-none text-fg-muted" aria-hidden>
           {queue.prefix}
         </span>
       </div>
+
+      {queue.desks.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5" aria-label={t("desksLabel")}>
+          {queue.desks.map((d) => (
+            <span key={d} className="rounded-full bg-bg px-2.5 py-0.5 text-xs font-medium text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
+              {d}
+            </span>
+          ))}
+        </div>
+      )}
+
       <div className="flex flex-wrap gap-2">
         <Link href={`/console/${queue.code}`} className="btn btn-primary">
           {t("openConsole")}
@@ -60,16 +123,28 @@ export function QueueItem({
         <Link href={`/display/${queue.code}`} className="btn btn-quiet">
           {t("tv")}
         </Link>
+        <button
+          type="button"
+          className="btn btn-quiet min-w-28"
+          onClick={async () => {
+            await navigator.clipboard.writeText(appUrl(`/join/${queue.code}`));
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 1800);
+          }}
+        >
+          {copied ? t("linkCopied") : t("copyJoinLink")}
+        </button>
       </div>
+
       {canManage && (
         <details className="group text-sm">
           <summary className="cursor-pointer font-medium text-fg-muted hover:text-fg">{t("edit")}</summary>
-          <div className="mt-4 grid gap-4">
+          <div className="mt-4 grid gap-5">
             <form
               className="flex flex-wrap items-end gap-3"
               onSubmit={(e) => {
                 e.preventDefault();
-                run(() => places.renameQueue(csrfToken, queue.code, name));
+                run(() => places.updateQueue(csrfToken, queue.code, { name }));
               }}
             >
               <label className="grid flex-1 gap-2">
@@ -80,6 +155,61 @@ export function QueueItem({
                 {t("save")}
               </button>
             </form>
+
+            <div className="grid gap-2.5 border-t border-hairline pt-4">
+              <div>
+                <p className="font-medium text-fg">{t("desksTitle")}</p>
+                <p className="text-xs text-fg-muted">{t("desksHint")}</p>
+              </div>
+              {desks.length > 0 && (
+                <ul className="flex flex-wrap gap-2">
+                  {desks.map((d) => (
+                    <li
+                      key={d}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-bg py-1 pl-3 pr-2 text-xs font-medium text-fg shadow-[inset_0_0_0_1px_var(--hairline)]"
+                    >
+                      <span>{d}</span>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        aria-label={t("removeDesk", { name: d })}
+                        className="grid size-5 place-items-center rounded-full text-fg-muted hover:bg-hairline hover:text-danger"
+                        onClick={() => removeDesk(d)}
+                      >
+                        ×
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="grid flex-1 gap-1.5">
+                  <span className="sr-only">{t("deskPlaceholder")}</span>
+                  <input
+                    className="field min-h-11"
+                    maxLength={20}
+                    value={newDesk}
+                    placeholder={t("deskPlaceholder")}
+                    onChange={(e) => setNewDesk(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) {
+                        e.preventDefault();
+                        addDesk();
+                      }
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="btn btn-quiet min-h-11"
+                  disabled={busy || !newDesk.trim() || desks.length >= MAX_DESKS}
+                  onClick={addDesk}
+                >
+                  {t("addDesk")}
+                </button>
+              </div>
+            </div>
+
             {queue.staffLink && <p className="text-fg-muted">{t("staffLinkOn")}</p>}
             <ErrorNote error={error} />
             <button

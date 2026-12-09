@@ -45,5 +45,22 @@ export const myTickets = {
   clear: (code: string) => safe(() => localStorage.removeItem(`waitless:ticket:${code}`), undefined),
 };
 
+export const selectedDesk = {
+  get: (code: string) =>
+    safe(() => localStorage.getItem(`waitless:desk:${code}`) ?? localStorage.getItem("waitless:desk") ?? "", ""),
+  set: (code: string, desk: string) =>
+    safe(() => {
+      localStorage.setItem(`waitless:desk:${code}`, desk);
+      localStorage.setItem("waitless:desk", desk);
+    }, undefined),
+};
+
+export const ticketCache = {
+  get: <T,>(token: string) =>
+    safe(() => JSON.parse(localStorage.getItem(`waitless:ticket-cache:${token}`) ?? "null") as T | null, null),
+  set: <T,>(token: string, view: T) =>
+    safe(() => localStorage.setItem(`waitless:ticket-cache:${token}`, JSON.stringify(view)), undefined),
+};
+
 /** Absolute link inside this app, including the /waitless base path. */
 export const appUrl = (path: string) => `${window.location.origin}/waitless${path}`;
