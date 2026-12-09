@@ -22,6 +22,9 @@
     "ILLEGAL_TRANSITION": "Essa senha já mudou de estado. A lista foi atualizada.",
     "INVALID_INPUT": "Confira os campos e tente de novo.",
     "STAFF_KEY_INVALID": "Este link da equipe não é válido. Abra o link que você salvou ao criar a fila.",
+    "SIGN_IN_LINK_INVALID": "Este link já foi usado ou expirou. Peça um novo.",
+    "NOT_SIGNED_IN": "Entre para continuar.",
+    "REQUEST_FORBIDDEN": "Sua sessão mudou. Recarregue a página e tente de novo.",
     "NETWORK": "Sem conexão. Confira o sinal e tente de novo.",
     "UNKNOWN": "Algo deu errado. Tente de novo."
   },
@@ -180,5 +183,36 @@
     "next": "Próximas",
     "join": "Escaneie para entrar na fila",
     "empty": "Ninguém esperando"
+  },
+  "auth": {
+    "headerSignIn": "Entrar",
+    "headerAccount": "Conta",
+    "title": "Entrar",
+    "lead": "Para donos e equipes. Clientes nunca precisam de conta.",
+    "email": "E-mail",
+    "emailPlaceholder": "voce@exemplo.com",
+    "send": "Receber link por e-mail",
+    "sending": "Enviando",
+    "or": "ou",
+    "google": "Continuar com o Google",
+    "googleError": "O login com o Google não funcionou. Tente de novo ou use seu e-mail.",
+    "sentTitle": "Confira seu e-mail",
+    "sentBody": "Enviamos um link para {email}. Ele funciona uma vez e vale por 15 minutos.",
+    "sentHint": "Não chegou? Olhe o spam ou peça de novo em um minuto.",
+    "otherEmail": "Usar outro e-mail",
+    "verifying": "Entrando",
+    "newLink": "Pedir um novo link",
+    "accountTitle": "Sua conta",
+    "signedInAs": "Você entrou como {email}",
+    "signOut": "Sair",
+    "signedOut": "Você saiu da conta.",
+    "notSignedIn": "Você não entrou na conta."
+  },
+  "email": {
+    "signInSubject": "Seu link para entrar no Waitless",
+    "signInTitle": "Entrar no Waitless",
+    "signInBody": "Toque no botão para entrar. O link funciona uma vez e vale por 15 minutos.",
+    "signInButton": "Entrar",
+    "signInIgnore": "Não foi você que pediu? Ignore este e-mail. Ninguém entra sem o link."
   }
 }
