@@ -6,6 +6,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useMemo, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Mark, Wordmark } from "@/components/Mark";
+import { PosterSkeleton } from "@/components/Skeleton";
 import { api, type QueueCard } from "@/lib/api";
 import { appUrl } from "@/lib/storage";
 import en from "@/messages/en.json";
@@ -26,6 +27,7 @@ const LETTER_REGIONS = new Set(["US", "CA", "MX", "PH", "CL", "CO", "VE", "GT", 
 export default function PosterPage() {
   const { code } = useParams<{ code: string }>();
   const t = useTranslations("poster");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const router = useRouter();
   const [card, setCard] = useState<QueueCard>();
@@ -88,6 +90,8 @@ export default function PosterPage() {
           <ErrorNote error={error} />
         </div>
       </div>
+
+      {!card && !error && <PosterSkeleton label={tc("loading")} />}
 
       {card && p && joinUrl && (
         <div className="overflow-x-auto px-5 pb-16 print:p-0">

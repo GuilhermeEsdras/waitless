@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
+import { TeamSkeleton } from "@/components/Skeleton";
 import { auth, canGrant, type Organization, places, type Role, type Session, team, type Team } from "@/lib/api";
 import { currentOrganization } from "@/lib/storage";
 
@@ -15,6 +16,7 @@ const ROLES: Role[] = ["OWNER", "MANAGER", "STAFF"];
 export default function TeamPage() {
   const t = useTranslations("team");
   const p = useTranslations("places");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const router = useRouter();
   const [session, setSession] = useState<Session>();
@@ -84,6 +86,8 @@ export default function TeamPage() {
             {notice}
           </p>
         )}
+
+        {!data && !error && <TeamSkeleton label={tc("loading")} />}
 
         {data && organization && mine && (
           <>

@@ -6,10 +6,12 @@ import { useEffect, useState } from "react";
 import { sessionChanged } from "@/components/AccountLink";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
+import { AccountSkeleton } from "@/components/Skeleton";
 import { auth, type Session } from "@/lib/api";
 
 export default function AccountPage() {
   const t = useTranslations("auth");
+  const tc = useTranslations("common");
   const [session, setSession] = useState<Session>();
   const [signedOut, setSignedOut] = useState(false);
   const [error, setError] = useState<unknown>();
@@ -37,6 +39,7 @@ export default function AccountPage() {
       <main className="mx-auto w-full max-w-md px-5 pb-20">
         <h1 className="mt-6 text-4xl font-semibold tracking-[-0.03em]">{t("accountTitle")}</h1>
         <ErrorNote error={error} />
+        {!session && !error && <AccountSkeleton label={tc("loading")} />}
         {account ? (
           <>
             {account.name && <p className="mt-6 text-xl font-semibold">{account.name}</p>}

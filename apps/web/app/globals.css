@@ -153,6 +153,35 @@
       opacity: 0;
     }
   }
+
+  /* Skeleton placeholders: surface-derived oklab tones with forced-colors safety on blocks only. */
+  .skeleton-region {
+    --skeleton-tone: color-mix(in oklab, var(--fg) 10%, var(--surface));
+    --skeleton-highlight: color-mix(in oklab, var(--fg) 4%, var(--surface));
+  }
+  .skeleton-dark {
+    --skeleton-tone: color-mix(in oklab, var(--color-snow) 12%, var(--color-ink));
+    --skeleton-highlight: color-mix(in oklab, var(--color-snow) 24%, var(--color-ink));
+  }
+  .sk {
+    background-color: var(--skeleton-tone);
+    border-radius: var(--radius-sm);
+    user-select: none;
+  }
+  .sk-pill {
+    border-radius: var(--radius-pill);
+  }
+}
+
+@media (forced-colors: active) {
+  .skeleton-region,
+  .skeleton-dark {
+    --skeleton-tone: GrayText;
+    --skeleton-highlight: GrayText;
+  }
+  .sk {
+    forced-color-adjust: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

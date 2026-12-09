@@ -12,31 +12,52 @@ export type QueueUpdate = {
   occurredAt: string;
 };
 
+export type StreamOptions = {
+  role?: "viewer" | "staff" | "display";
+  onViewers?: (count: number) => void;
+};
+
 /**
  * Opens the queue's SSE stream and calls `onUpdate` for each event. The caller refetches its snapshot
  * on every event and after every reconnect, so it stays correct after sleeps, network switches and deploys.
  */
-export function useQueueStream(queueId: string | undefined, onUpdate: (update: QueueUpdate | null) => void) {
+export function useQueueStream(
+  queueId: string | undefined,
+  onUpdate: (update: QueueUpdate | null) => void,
+  options?: StreamOptions,
+) {
   const [connected, setConnected] = useState(false);
   const callback = useRef(onUpdate);
   callback.current = onUpdate;
+  const viewersCallback = useRef(options?.onViewers);
+  viewersCallback.current = options?.onViewers;
+  const role = options?.role ?? "viewer";
 
   useEffect(() => {
     if (!queueId) return;
-    const source = new EventSource(`${API_URL}/api/streams/queues/${queueId}`);
+    const query = role !== "viewer" ? `?role=${encodeURIComponent(role)}` : "";
+    const source = new EventSource(`${API_URL}/api/streams/queues/${queueId}${query}`);
     source.onopen = () => {
       setConnected(true);
       callback.current(null);
     };
     source.onerror = () => setConnected(false);
     source.addEventListener("queue", (event) => callback.current(JSON.parse((event as MessageEvent).data)));
+    source.addEventListener("viewers", (event) => {
+      try {
+        const data = JSON.parse((event as MessageEvent).data) as { viewers: number };
+        viewersCallback.current?.(data.viewers);
+      } catch {
+        // Ignore malformed payloads.
+      }
+    });
     const refresh = () => document.visibilityState === "visible" && callback.current(null);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       source.close();
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [queueId]);
+  }, [queueId, role]);
 
   return connected;
 }

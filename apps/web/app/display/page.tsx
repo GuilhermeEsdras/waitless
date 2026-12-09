@@ -98,9 +98,12 @@ export default function PairDisplayPage() {
             <p className="mt-[4vh] text-[2.2vh] text-snow/60">{t("pairRenew")}</p>
           </>
         ) : (
-          <p className="mt-[4vh] text-[2.8vh] text-snow/60" aria-live="polite">
-            {t("pairStarting")}
-          </p>
+          <div className="skeleton-dark mt-[4vh] grid place-items-center gap-[3vh]">
+            <div className="sk h-[clamp(4rem,16vh,12rem)] w-[min(70vw,36rem)] rounded-xl" aria-hidden="true" />
+            <p className="text-[2.8vh] text-snow/60" aria-live="polite">
+              {t("pairStarting")}
+            </p>
+          </div>
         )}
       </div>
       <p className="absolute bottom-[4vh] left-[5vw] right-[5vw] text-center text-[2vh] text-snow/50">

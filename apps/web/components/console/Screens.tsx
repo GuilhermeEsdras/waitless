@@ -3,11 +3,13 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
+import { SkeletonArea } from "@/components/Skeleton";
 import { displays, type PairedDisplay, type StaffAuth } from "@/lib/api";
 
 /** TVs that show this queue: pair one with the code on its screen, or unpair it. */
 export function Screens({ code, access }: { code: string; access: StaffAuth }) {
   const t = useTranslations("console");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const [list, setList] = useState<PairedDisplay[]>();
   const [pairingCode, setPairingCode] = useState("");
@@ -45,7 +47,10 @@ export function Screens({ code, access }: { code: string; access: StaffAuth }) {
     <details className="group rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)]">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 font-semibold [&::-webkit-details-marker]:hidden">
         <span>
-          {t("tvTitle")} <span className="font-normal text-fg-muted">· {t("tvCount", { count: list?.length ?? 0 })}</span>
+          {t("tvTitle")}{" "}
+          <span className="font-normal text-fg-muted">
+            · {list === undefined && !error ? t("tvLoading") : t("tvCount", { count: list?.length ?? 0 })}
+          </span>
         </span>
         <span aria-hidden className="text-fg-muted transition-transform duration-200 group-open:rotate-180">
           ↓
@@ -85,6 +90,17 @@ export function Screens({ code, access }: { code: string; access: StaffAuth }) {
           <p key={notice} role="status" className="row-in text-sm text-fg-muted">
             {notice}
           </p>
+        )}
+        {list === undefined && !error && (
+          <SkeletonArea label={tc("loading")} className="py-2">
+            <div className="flex items-center justify-between gap-3 py-2">
+              <div className="grid gap-2">
+                <div className="sk h-4 w-20" />
+                <div className="sk h-3.5 w-44" />
+              </div>
+              <div className="sk h-4 w-16" />
+            </div>
+          </SkeletonArea>
         )}
         {list && list.length > 0 && (
           <ul className="divide-y divide-hairline">

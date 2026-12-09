@@ -5,6 +5,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Wordmark } from "@/components/Mark";
+import { LoadingStatus } from "@/components/Skeleton";
 import { api } from "@/lib/api";
 import { appUrl } from "@/lib/storage";
 import { useLatest } from "@/lib/useLatest";
@@ -33,6 +34,7 @@ function Clock() {
 /** The TV board: readable from six meters, no login, no interaction. */
 export function Board({ code }: { code: string }) {
   const t = useTranslations("display");
+  const tc = useTranslations("common");
   const load = useCallback(() => api.board(code), [code]);
   const { data: board, error, refresh } = useLatest(load);
   const [joinUrl, setJoinUrl] = useState("");
@@ -41,12 +43,14 @@ export function Board({ code }: { code: string }) {
     refresh();
     setJoinUrl(appUrl(`/join/${code.toUpperCase()}`));
   }, [code, refresh]);
-  const connected = useQueueStream(board?.queueId, () => refresh());
+  const connected = useQueueStream(board?.queueId, () => refresh(), { role: "display" });
 
+  const loading = !board && !error;
   const current = board?.nowServing[0];
   const callKey = current ? `${current.number}-${current.calledAt}` : "none";
   return (
-    <main className="grid min-h-dvh grid-cols-[1.6fr_1fr] bg-ink text-snow">
+    <main className={`grid min-h-dvh grid-cols-[1.6fr_1fr] bg-ink text-snow ${loading ? "skeleton-dark" : ""}`}>
+      <LoadingStatus loading={loading} label={tc("loading")} />
       <section className="relative isolate flex flex-col justify-between overflow-hidden p-[4vh_4vw]">
         <div className="aurora" aria-hidden />
         <div className="flex items-center justify-between">
@@ -58,7 +62,12 @@ export function Board({ code }: { code: string }) {
         </div>
         <div>
           <p className="text-[3vh] font-medium uppercase tracking-[0.12em] text-cobalt-lift">{t("nowServing")}</p>
-          {current ? (
+          {loading ? (
+            <div className="mt-[2vh] grid gap-[2vh]" aria-busy="true" aria-hidden="true">
+              <div className="sk h-[24vh] w-[42vh] max-w-full rounded-xl" />
+              <div className="sk h-[4vh] w-[22vh]" />
+            </div>
+          ) : current ? (
             <div key={callKey} className="relative">
               {/* A cobalt pulse behind every new call, so it is noticed from across the room. */}
               <span className="pulse-ring -left-[10vh] -top-[10vh] h-[50vh] w-[50vh]" aria-hidden />
@@ -71,37 +80,64 @@ export function Board({ code }: { code: string }) {
             <div className="ticket-number text-[clamp(8rem,30vh,24rem)] opacity-30">···</div>
           )}
         </div>
-        <ul className="flex gap-[3vw] text-[4vh] font-semibold text-snow/60">
-          {board?.nowServing.slice(1, 5).map((c) => (
-            <li key={`${c.number}-${c.calledAt}`} className="row-in font-display">
-              {c.number}
-            </li>
-          ))}
-        </ul>
+        {loading ? (
+          <div className="flex gap-[3vw]" aria-hidden="true">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="sk h-[4vh] w-[10vh]" />
+            ))}
+          </div>
+        ) : (
+          <ul className="flex gap-[3vw] text-[4vh] font-semibold text-snow/60">
+            {board?.nowServing.slice(1, 5).map((c) => (
+              <li key={`${c.number}-${c.calledAt}`} className="row-in font-display">
+                {c.number}
+              </li>
+            ))}
+          </ul>
+        )}
         {error ? <ErrorNote error={error} onRetry={refresh} /> : null}
       </section>
       <aside className="flex flex-col justify-between bg-[#151d31] p-[4vh_3vw]">
         <div>
           <p className="text-[2.6vh] font-medium uppercase tracking-[0.12em] text-snow/60">{t("next")}</p>
-          <ul className="mt-[2vh] grid gap-[1.2vh]">
-            {board?.waiting.slice(0, 6).map((n, i) => (
-              <li key={n} className="row-in font-display text-[6vh] font-bold leading-none" style={{ opacity: 1 - i * 0.12 }}>
-                {n}
-              </li>
-            ))}
-            {board && board.waiting.length === 0 && <li className="text-[3vh] text-snow/60">{t("empty")}</li>}
-          </ul>
-        </div>
-        {joinUrl && board && (
-          <div className="flex items-center gap-[2vw]">
-            <div className="rounded-md bg-white p-[1.2vh]">
-              <QRCodeSVG value={joinUrl} size={160} marginSize={0} style={{ width: "16vh", height: "16vh" }} />
+          {loading ? (
+            <div className="mt-[2vh] grid gap-[1.4vh]" aria-busy="true" aria-hidden="true">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="sk h-[5.5vh] w-[14vh]" style={{ opacity: 1 - i * 0.15 }} />
+              ))}
             </div>
-            <div>
-              <p className="text-[2.4vh] font-semibold">{t("join")}</p>
-              <p className="mt-1 font-mono text-[3vh] tracking-widest text-cobalt-lift">{board.code}</p>
+          ) : (
+            <ul className="mt-[2vh] grid gap-[1.2vh]">
+              {board?.waiting.slice(0, 6).map((n, i) => (
+                <li key={n} className="row-in font-display text-[6vh] font-bold leading-none" style={{ opacity: 1 - i * 0.12 }}>
+                  {n}
+                </li>
+              ))}
+              {board && board.waiting.length === 0 && <li className="text-[3vh] text-snow/60">{t("empty")}</li>}
+            </ul>
+          )}
+        </div>
+        {loading ? (
+          <div className="flex items-center gap-[2vw]" aria-hidden="true">
+            <div className="sk h-[18vh] w-[18vh] rounded-md" />
+            <div className="grid gap-[1vh]">
+              <div className="sk h-[2.4vh] w-[18vh]" />
+              <div className="sk h-[3vh] w-[12vh]" />
             </div>
           </div>
+        ) : (
+          joinUrl &&
+          board && (
+            <div className="flex items-center gap-[2vw]">
+              <div className="rounded-md bg-white p-[1.2vh]">
+                <QRCodeSVG value={joinUrl} size={160} marginSize={0} style={{ width: "16vh", height: "16vh" }} />
+              </div>
+              <div>
+                <p className="text-[2.4vh] font-semibold">{t("join")}</p>
+                <p className="mt-1 font-mono text-[3vh] tracking-widest text-cobalt-lift">{board.code}</p>
+              </div>
+            </div>
+          )
         )}
       </aside>
     </main>
