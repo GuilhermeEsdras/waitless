@@ -330,7 +330,7 @@ paths:
       tags:
       - places-controller
     patch:
-      operationId: rename_1
+      operationId: rename
       parameters:
       - in: path
         name: id
@@ -359,6 +359,33 @@ paths:
           description: The request was refused; see code
       tags:
       - places-controller
+  /api/me/organizations/{id}/activity:
+    get:
+      operationId: activity
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-admin-controller
   /api/me/organizations/{id}/invites:
     post:
       operationId: invite
@@ -603,7 +630,7 @@ paths:
       tags:
       - queue-admin-controller
     patch:
-      operationId: rename
+      operationId: update
       parameters:
       - in: path
         name: code
@@ -614,7 +641,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/RenameQueueRequest"
+              $ref: "#/components/schemas/UpdateQueueRequest"
         required: true
       responses:
         "204":
@@ -1017,6 +1044,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - in: query
+        name: role
+        required: false
+        schema:
+          type: string
+          default: viewer
       responses:
         "200":
           content:
@@ -1098,9 +1131,58 @@ components:
       required:
       - email
       - id
+    ActivityItem:
+      type: object
+      properties:
+        calledAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        closedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        desk:
+          type:
+          - string
+          - "null"
+        firstName:
+          type:
+          - string
+          - "null"
+        issuedAt:
+          type: string
+          format: date-time
+        number:
+          type: string
+        queueCode:
+          type: string
+        queueName:
+          type: string
+        status:
+          type: string
+          enum:
+          - WAITING
+          - CALLED
+          - SERVED
+          - NO_SHOW
+          - CANCELLED
+      required:
+      - issuedAt
+      - number
+      - queueCode
+      - queueName
+      - status
     Board:
       type: object
       properties:
+        averageServiceSeconds:
+          type:
+          - integer
+          - "null"
+          format: int32
         code:
           type: string
         name:
@@ -1123,6 +1205,9 @@ components:
           - OPEN
           - PAUSED
           - CLOSED
+        viewers:
+          type: integer
+          format: int32
         waiting:
           type: array
           items:
@@ -1135,6 +1220,7 @@ components:
       - sequence
       - servedToday
       - status
+      - viewers
       - waiting
     CallNextRequest:
       type: object
@@ -1210,15 +1296,29 @@ components:
       properties:
         board:
           $ref: "#/components/schemas/Board"
+        desks:
+          type: array
+          items:
+            type: string
         guest:
           type: boolean
+        recent:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecentTicket"
+        viewers:
+          type: integer
+          format: int32
         waiting:
           type: array
           items:
             $ref: "#/components/schemas/Waiting"
       required:
       - board
+      - desks
       - guest
+      - recent
+      - viewers
       - waiting
     CreateOrganizationRequest:
       type: object
@@ -1616,8 +1716,17 @@ components:
     QueueSummary:
       type: object
       properties:
+        averageServiceSeconds:
+          type:
+          - integer
+          - "null"
+          format: int32
         code:
           type: string
+        desks:
+          type: array
+          items:
+            type: string
         locationId:
           type:
           - string
@@ -1637,26 +1746,60 @@ components:
           - OPEN
           - PAUSED
           - CLOSED
+        viewers:
+          type: integer
+          format: int32
         waiting:
           type: integer
           format: int32
       required:
       - code
+      - desks
       - name
       - prefix
       - servedToday
       - staffLink
       - status
+      - viewers
       - waiting
-    RenameQueueRequest:
+    RecentTicket:
       type: object
       properties:
-        name:
+        calledAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        closedAt:
+          type:
+          - string
+          - "null"
+          format: date-time
+        desk:
+          type:
+          - string
+          - "null"
+        firstName:
+          type:
+          - string
+          - "null"
+        issuedAt:
           type: string
-          maxLength: 60
-          minLength: 0
+          format: date-time
+        number:
+          type: string
+        status:
+          type: string
+          enum:
+          - WAITING
+          - CALLED
+          - SERVED
+          - NO_SHOW
+          - CANCELLED
       required:
-      - name
+      - issuedAt
+      - number
+      - status
     RenameRequest:
       type: object
       properties:
@@ -1746,6 +1889,11 @@ components:
         ahead:
           type: integer
           format: int32
+        averageServiceSeconds:
+          type:
+          - integer
+          - "null"
+          format: int32
         calledAt:
           type:
           - string
@@ -1789,6 +1937,25 @@ components:
       - queueName
       - queueStatus
       - status
+    UpdateQueueRequest:
+      type: object
+      properties:
+        desks:
+          type:
+          - array
+          - "null"
+          items:
+            type: string
+            maxLength: 20
+            minLength: 0
+          maxItems: 20
+          minItems: 0
+        name:
+          type:
+          - string
+          - "null"
+          maxLength: 60
+          minLength: 0
     VerifyRequest:
       type: object
       properties:

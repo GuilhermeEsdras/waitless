@@ -75,9 +75,30 @@ public final class QueueAdmin {
     }
 
     public void rename(UUID accountId, QueueCode code, String rawName) {
-        var name = QueuePolicy.name(rawName);
+        update(accountId, code, rawName, null);
+    }
+
+    /** Updates the queue's name and/or its pre-registered desks. Null fields are left unchanged. */
+    public void update(UUID accountId, QueueCode code, @Nullable String rawName, @Nullable List<String> rawDesks) {
+        var name = rawName == null ? null : QueuePolicy.name(rawName);
+        var desks = rawDesks == null ? null : QueuePolicy.desks(rawDesks);
         var queue = managed(accountId, code);
-        queues.rename(queue.id(), name);
+        unitOfWork.inTransaction(() -> {
+            if (name != null) {
+                queues.rename(queue.id(), name);
+            }
+            if (desks != null) {
+                queues.replaceDesks(queue.id(), desks);
+            }
+            return null;
+        });
+    }
+
+    public List<QueueReads.ActivityItem> recentActivity(UUID accountId, UUID organizationId) {
+        if (organizations.roleOf(organizationId, accountId).isEmpty()) {
+            throw new DomainException(ErrorCode.ORGANIZATION_NOT_FOUND, "Organization not found");
+        }
+        return reads.recentInOrganization(organizationId, 20);
     }
 
     /**

@@ -124,6 +124,18 @@ class JdbcQueueStore implements QueueStore {
                 .list();
     }
 
+    @Override
+    public void replaceDesks(UUID queueId, List<String> desks) {
+        jdbc.sql("delete from queue_desk where queue_id = :id").param("id", queueId).update();
+        for (int i = 0; i < desks.size(); i++) {
+            jdbc.sql("insert into queue_desk (queue_id, position, name) values (:id, :pos, :name)")
+                    .param("id", queueId)
+                    .param("pos", i)
+                    .param("name", desks.get(i))
+                    .update();
+        }
+    }
+
     private static Queue map(ResultSet rs, int row) throws SQLException {
         return new Queue(
                 rs.getObject("id", UUID.class),

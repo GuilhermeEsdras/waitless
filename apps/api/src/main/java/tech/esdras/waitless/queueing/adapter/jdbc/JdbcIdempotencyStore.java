@@ -1,5 +1,7 @@
 package tech.esdras.waitless.queueing.adapter.jdbc;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -39,6 +41,13 @@ class JdbcIdempotencyStore implements IdempotencyStore {
                 .param("result", resultId)
                 .param("scope", scope)
                 .param("key", key)
+                .update();
+    }
+
+    @Override
+    public int deleteOlderThan(Instant cutoff) {
+        return jdbc.sql("delete from idempotency_key where created_at < :cutoff")
+                .param("cutoff", Timestamp.from(cutoff))
                 .update();
     }
 }

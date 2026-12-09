@@ -10,54 +10,98 @@ import java.util.concurrent.CopyOnWriteArraySet
 
 /**
  * Open SSE connections, grouped by queue. Each connection is parked on a virtual thread, so
- * thousands of idle viewers cost little memory.
+ * thousands of idle viewers cost little memory. Viewer streams ("viewer") are counted for
+ * live presence while staff consoles and TV boards are excluded.
  */
 @Component
-class QueueStreams {
+class QueueStreams : QueuePresence {
+
+    private class Connection(val emitter: SseEmitter, val role: String)
 
     private val log = LoggerFactory.getLogger(javaClass)
-    private val viewers = ConcurrentHashMap<UUID, MutableSet<SseEmitter>>()
+    private val viewers = ConcurrentHashMap<UUID, MutableSet<Connection>>()
 
-    fun open(queueId: UUID): SseEmitter {
+    fun open(queueId: UUID, role: String = "viewer"): SseEmitter {
+        val normalizedRole = when (role) {
+            "staff", "display" -> role
+            else -> "viewer"
+        }
         val emitter = SseEmitter(0L)
+        val connection = Connection(emitter, normalizedRole)
         val set = viewers.computeIfAbsent(queueId) { CopyOnWriteArraySet() }
-        set += emitter
-        val remove = { set -= emitter }
+        set += connection
+        val remove = {
+            if (set.remove(connection) && normalizedRole == "viewer") {
+                broadcastViewers(queueId, set)
+            }
+        }
         emitter.onCompletion(remove)
         emitter.onTimeout(remove)
         emitter.onError { remove() }
         // Tells the browser to retry after 2 s if the connection drops, and confirms the stream is open.
         emitter.send(SseEmitter.event().reconnectTime(2_000).comment("open"))
+        if (normalizedRole == "viewer") {
+            broadcastViewers(queueId, set)
+        }
         return emitter
     }
 
     fun broadcast(update: QueueUpdate) {
         val set = viewers[update.queueId] ?: return
         val event = SseEmitter.event().id(update.sequence.toString()).name("queue").data(update)
-        set.forEach { emitter ->
+        var viewerDropped = false
+        set.forEach { connection ->
             try {
-                emitter.send(event)
+                connection.emitter.send(event)
             } catch (e: Exception) {
-                set -= emitter
+                if (set.remove(connection) && connection.role == "viewer") {
+                    viewerDropped = true
+                }
                 log.debug("Dropped a closed stream for queue {}", update.queueId)
             }
         }
+        if (viewerDropped) {
+            broadcastViewers(update.queueId, set)
+        }
     }
+
+    override fun viewersFor(queueId: UUID): Int = viewers[queueId]?.count { it.role == "viewer" } ?: 0
+
+    override fun viewersForAll(queueIds: Collection<UUID>): Map<UUID, Int> = queueIds.associateWith { viewersFor(it) }
 
     fun viewerCount(): Int = viewers.values.sumOf { it.size }
 
     /** A comment every 20 s keeps proxies from closing idle connections. */
     @Scheduled(fixedRate = 20_000)
     fun heartbeat() {
-        viewers.forEach { (_, set) ->
-            set.forEach { emitter ->
+        viewers.forEach { (queueId, set) ->
+            var viewerDropped = false
+            set.forEach { connection ->
                 try {
-                    emitter.send(SseEmitter.event().comment("hb"))
+                    connection.emitter.send(SseEmitter.event().comment("hb"))
                 } catch (e: Exception) {
-                    set -= emitter
+                    if (set.remove(connection) && connection.role == "viewer") {
+                        viewerDropped = true
+                    }
                 }
+            }
+            if (viewerDropped && set.isNotEmpty()) {
+                broadcastViewers(queueId, set)
             }
         }
         viewers.entries.removeIf { it.value.isEmpty() }
+    }
+
+    private fun broadcastViewers(queueId: UUID, set: MutableSet<Connection>) {
+        if (set.isEmpty()) return
+        val count = set.count { it.role == "viewer" }
+        val event = SseEmitter.event().name("viewers").data(ViewerCount(queueId, count))
+        set.forEach { connection ->
+            try {
+                connection.emitter.send(event)
+            } catch (e: Exception) {
+                set.remove(connection)
+            }
+        }
     }
 }
