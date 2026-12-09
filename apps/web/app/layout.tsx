@@ -5,7 +5,14 @@ import { getLocale, getTranslations } from "next-intl/server";
 import "./globals.css";
 
 // next/font downloads the fonts at build time and serves them from this site: no third-party requests.
-const display = Big_Shoulders({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-display-face" });
+// next/font has no metrics for Big Shoulders, so it cannot build a size-adjusted fallback; the
+// numbers it sets have fixed boxes (tabular figures, set heights), so the swap does not shift layout.
+const display = Big_Shoulders({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-display-face",
+  adjustFontFallback: false,
+});
 const sans = Instrument_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-sans-face" });
 const mono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono-face" });
 
