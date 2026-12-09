@@ -7,9 +7,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
 import { LineDots } from "@/components/LineDots";
+import { TicketSkeleton } from "@/components/Skeleton";
 import { Ticket, type TicketState } from "@/components/Ticket";
-import { api, type TicketStatus } from "@/lib/api";
-import { myTickets } from "@/lib/storage";
+import { ApiError, api, type TicketStatus, type TicketView } from "@/lib/api";
+import { myTickets, ticketCache } from "@/lib/storage";
 import { useLatest } from "@/lib/useLatest";
 import { useQueueStream } from "@/lib/useQueueStream";
 
@@ -46,14 +47,25 @@ export default function TicketPage() {
   const tc = useTranslations("common");
   const load = useCallback(() => api.ticket(token), [token]);
   const { data: ticket, error, refresh } = useLatest(load);
+  const [cached, setCached] = useState<TicketView | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [leaveError, setLeaveError] = useState<unknown>();
   const previous = useRef<TicketStatus | undefined>(undefined);
 
   useEffect(() => {
+    setCached(ticketCache.get<TicketView>(token));
     refresh();
-  }, [refresh]);
-  const connected = useQueueStream(ticket?.queueId, () => refresh());
+  }, [token, refresh]);
+
+  useEffect(() => {
+    if (ticket) {
+      ticketCache.set(token, ticket);
+      setCached(ticket);
+    }
+  }, [token, ticket]);
+
+  const active = ticket ?? (error instanceof ApiError && error.code === "NETWORK" ? cached : undefined);
+  const connected = useQueueStream(active?.queueId, () => refresh());
 
   // "You're up": vibrate and chime once, when the status changes to CALLED.
   useEffect(() => {
@@ -67,18 +79,18 @@ export default function TicketPage() {
 
   // Keep the screen on while waiting, so the update is seen without unlocking.
   useEffect(() => {
-    if (ticket?.status !== "WAITING" && ticket?.status !== "CALLED") return;
+    if (active?.status !== "WAITING" && active?.status !== "CALLED") return;
     let lock: WakeLockSentinel | undefined;
     navigator.wakeLock?.request("screen").then((l) => (lock = l)).catch(() => undefined);
     return () => void lock?.release();
-  }, [ticket?.status]);
+  }, [active?.status]);
 
   async function leave() {
-    if (!ticket || !window.confirm(t("leaveConfirm"))) return;
+    if (!active || !window.confirm(t("leaveConfirm"))) return;
     setLeaving(true);
     try {
       await api.leave(token);
-      myTickets.clear(ticket.queueCode);
+      myTickets.clear(active.queueCode);
       await refresh();
     } catch (e) {
       setLeaveError(e);
@@ -87,7 +99,13 @@ export default function TicketPage() {
     }
   }
 
-  const called = ticket?.status === "CALLED";
+  const called = active?.status === "CALLED";
+  const showingOfflineCache = !ticket && Boolean(active);
+  const estimatedMinutes =
+    active?.status === "WAITING" && active.averageServiceSeconds && active.ahead > 0
+      ? Math.max(1, Math.round((active.averageServiceSeconds * active.ahead) / 60))
+      : null;
+
   return (
     <div className={called ? "on-flood text-white" : undefined}>
       {called && <div className="flood" aria-hidden />}
@@ -95,61 +113,74 @@ export default function TicketPage() {
         account={false}
         menu={false}
         right={
-          ticket && (
+          active && (
             <span className="flex items-center gap-2 text-sm opacity-80">
-              <span className={connected ? "live-dot text-accent" : "live-dot opacity-40"} aria-hidden />
-              {connected ? tc("live") : tc("offline")}
+              <span className={connected && !showingOfflineCache ? "live-dot text-accent" : "live-dot opacity-40"} aria-hidden />
+              {connected && !showingOfflineCache ? tc("live") : tc("offline")}
             </span>
           )
         }
       />
       <main className="mx-auto w-full max-w-md px-5 pb-20">
-        <ErrorNote error={error} onRetry={refresh} />
-        {ticket && (
+        {showingOfflineCache ? (
+          <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-surface p-4 text-sm shadow-[inset_0_0_0_1px_var(--hairline)]">
+            <span className="text-fg-muted">{t("offlineCached")}</span>
+            <button type="button" className="font-semibold text-accent underline underline-offset-4" onClick={refresh}>
+              {tc("retry")}
+            </button>
+          </div>
+        ) : (
+          <ErrorNote error={error} onRetry={refresh} />
+        )}
+        {!active && !error && <TicketSkeleton label={tc("loading")} />}
+        {active && (
           <>
             <p className="mt-4 text-sm opacity-80">
-              {t("queue")}: <span className="font-semibold">{ticket.queueName}</span>
+              {t("queue")}: <span className="font-semibold">{active.queueName}</span>
             </p>
             <div className="print-in mt-4" aria-live="assertive">
               <Ticket
-                number={ticket.number}
-                state={STATE[ticket.status]}
-                className={ticket.status === "WAITING" && ticket.ahead === 0 ? "breathe" : undefined}
+                number={active.number}
+                state={STATE[active.status]}
+                className={active.status === "WAITING" && active.ahead === 0 ? "breathe" : undefined}
                 top={called ? t("calledTitle") : t("yourTicket")}
-                ahead={ticket.status === "WAITING" && ticket.ahead > 0 ? ticket.ahead : undefined}
+                ahead={active.status === "WAITING" && active.ahead > 0 ? active.ahead : undefined}
                 bottom={
-                  ticket.status === "WAITING" ? (
-                    <span>{ticket.ahead > 0 ? t("aheadLabel") : t("next")}</span>
+                  active.status === "WAITING" ? (
+                    <span>{active.ahead > 0 ? t("aheadLabel") : t("next")}</span>
                   ) : called ? (
                     <span className="text-xl font-semibold">
-                      {ticket.desk ? t("calledBody", { desk: ticket.desk }) : t("calledBodyNoDesk")}
+                      {active.desk ? t("calledBody", { desk: active.desk }) : t("calledBodyNoDesk")}
                     </span>
                   ) : (
-                    <span className={ticket.status === "SERVED" ? "stamp stamp-in text-sm" : undefined}>
-                      {ticket.status === "SERVED" ? t("stamp") : ticket.status === "NO_SHOW" ? t("noShow") : t("cancelled")}
+                    <span className={active.status === "SERVED" ? "stamp stamp-in text-sm" : undefined}>
+                      {active.status === "SERVED" ? t("stamp") : active.status === "NO_SHOW" ? t("noShow") : t("cancelled")}
                     </span>
                   )
                 }
               />
             </div>
 
-            {ticket.status === "WAITING" && (
+            {active.status === "WAITING" && (
               <>
                 <div className="mt-6">
-                  <LineDots ahead={ticket.ahead} label={t("lineLabel")} />
+                  <LineDots ahead={active.ahead} label={t("lineLabel")} />
                 </div>
-                {ticket.queueStatus === "PAUSED" && <p className="mt-4 font-medium">{t("paused")}</p>}
+                {estimatedMinutes !== null && (
+                  <p className="mt-4 text-sm font-medium text-fg-muted tabular-nums">{t("estimatedWait", { minutes: estimatedMinutes })}</p>
+                )}
+                {active.queueStatus === "PAUSED" && <p className="mt-4 font-medium">{t("paused")}</p>}
                 <p className="mt-6 text-fg-muted">{t("waiting")}</p>
                 <p className="mt-2 text-sm text-fg-muted">{t("saveLink")}</p>
                 <ErrorNote error={leaveError} />
-                <button type="button" className="btn btn-quiet mt-6 w-full" disabled={leaving} onClick={leave}>
+                <button type="button" className="btn btn-quiet mt-6 w-full" disabled={leaving || showingOfflineCache} onClick={leave}>
                   {leaving ? t("leaving") : t("leave")}
                 </button>
               </>
             )}
-            {ticket.status === "SERVED" && <p className="stagger mt-6 text-lg">{t("served")}</p>}
-            {["SERVED", "NO_SHOW", "CANCELLED"].includes(ticket.status) && (
-              <Link href={`/join/${ticket.queueCode}`} className="btn btn-quiet mt-8 w-full">
+            {active.status === "SERVED" && <p className="stagger mt-6 text-lg">{t("served")}</p>}
+            {["SERVED", "NO_SHOW", "CANCELLED"].includes(active.status) && (
+              <Link href={`/join/${active.queueCode}`} className="btn btn-quiet mt-8 w-full">
                 {t("newTicket")}
               </Link>
             )}

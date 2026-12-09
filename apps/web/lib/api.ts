@@ -29,6 +29,8 @@ export type Invite = Schemas["InviteView"];
 export type InvitePreview = Schemas["InvitePreview"];
 export type DisplayState = Schemas["DisplayStateResponse"];
 export type PairedDisplay = Schemas["DisplayView"];
+export type RecentTicket = Schemas["RecentTicket"];
+export type ActivityItem = Schemas["ActivityItem"];
 
 // Problem responses carry one of the API's error codes. NETWORK and UNKNOWN are client-side only.
 export type ErrorCode = Schemas["ErrorCode"] | "NETWORK" | "UNKNOWN";
@@ -156,9 +158,12 @@ export const places = {
   updateLocation: (csrf: string, id: string, body: { name?: string; timeZone?: string; language?: string }) =>
     call<Location>(`/me/locations/${id}`, json(csrf, "PATCH", body)),
   queues: (organizationId: string) => call<QueueSummary[]>(`/me/organizations/${organizationId}/queues`, withSession),
+  activity: (organizationId: string) => call<ActivityItem[]>(`/me/organizations/${organizationId}/activity`, withSession),
   createQueue: (csrf: string, locationId: string, name: string, prefix?: string) =>
     call<QueueSummary>(`/me/locations/${locationId}/queues`, json(csrf, "POST", { name, prefix })),
   renameQueue: (csrf: string, code: string, name: string) => call<void>(`/me/queues/${code}`, json(csrf, "PATCH", { name })),
+  updateQueue: (csrf: string, code: string, body: { name?: string; desks?: string[] }) =>
+    call<void>(`/me/queues/${code}`, json(csrf, "PATCH", body)),
   archiveQueue: (csrf: string, code: string) => call<void>(`/me/queues/${code}`, json(csrf, "DELETE")),
   claim: (csrf: string, code: string, staffKey: string, locationId: string) =>
     call<QueueSummary>("/me/queues/claim", json(csrf, "POST", { code, staffKey, locationId })),

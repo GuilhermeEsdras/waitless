@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
 import { LineDots } from "@/components/LineDots";
+import { JoinSkeleton } from "@/components/Skeleton";
 import { api, newIdempotencyKey } from "@/lib/api";
 import { myTickets } from "@/lib/storage";
 import { useLatest } from "@/lib/useLatest";
@@ -15,6 +16,7 @@ import { useQueueStream } from "@/lib/useQueueStream";
 export default function JoinPage() {
   const { code } = useParams<{ code: string }>();
   const t = useTranslations("join");
+  const tc = useTranslations("common");
   const router = useRouter();
   const load = useCallback(() => api.board(code), [code]);
   const { data: board, error, refresh } = useLatest(load);
@@ -45,12 +47,18 @@ export default function JoinPage() {
     }
   }
 
+  const estimatedMinutes =
+    board?.averageServiceSeconds && board.waiting.length > 0
+      ? Math.max(1, Math.round((board.averageServiceSeconds * board.waiting.length) / 60))
+      : null;
+
   return (
     <>
       <Header account={false} menu={false} />
       <main className="relative isolate mx-auto w-full max-w-md px-5 pb-20">
         <div className="aurora opacity-60" aria-hidden />
         <ErrorNote error={error} onRetry={refresh} />
+        {!board && !error && <JoinSkeleton label={tc("loading")} />}
         {board && (
           <div className="stagger">
             <p className="mt-6 inline-flex items-center gap-2 font-mono text-sm text-fg-muted" style={{ "--i": 0 } as React.CSSProperties}>
@@ -62,6 +70,9 @@ export default function JoinPage() {
             </h1>
             <div style={{ "--i": 2 } as React.CSSProperties}>
               <p className="mt-3 text-lg text-fg-muted">{t("status", { count: board.waiting.length })}</p>
+              {estimatedMinutes !== null && (
+                <p className="mt-1 text-sm text-fg-muted tabular-nums">{t("estimatedWait", { minutes: estimatedMinutes })}</p>
+              )}
               <div className="mt-4">
                 <LineDots ahead={board.waiting.length} label={t("status", { count: board.waiting.length })} />
               </div>
