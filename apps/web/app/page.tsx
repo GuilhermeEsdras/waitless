@@ -6,6 +6,7 @@ import { HowItWorks } from "@/components/landing/HowItWorks";
 import { LandingScene } from "@/components/landing/LandingScene";
 import { LineStory } from "@/components/landing/LineStory";
 import { LiveDemo } from "@/components/landing/LiveDemo";
+import { ForBusiness } from "@/components/landing/ForBusiness";
 import { Magnetic } from "@/components/landing/Magnetic";
 import { Screens } from "@/components/landing/Screens";
 import { Spotlight } from "@/components/landing/Spotlight";
@@ -33,6 +34,7 @@ export default async function Home() {
     { id: "how-it-works", label: nav("how") },
     { id: "screens", label: nav("screens") },
     { id: "live", label: nav("live") },
+    { id: "business", label: nav("business") },
     { id: "start", label: nav("start") },
   ];
 
@@ -96,6 +98,7 @@ export default async function Home() {
         <HowItWorks />
         <Screens />
         <LiveDemo code={DEMO_CODE} />
+        <ForBusiness />
 
         <section id="start" className="reveal relative isolate mx-auto w-full max-w-5xl px-5 pb-16 pt-10 text-center">
           <h2 className="mx-auto max-w-[16ch] text-[clamp(2.25rem,5.5vw,4rem)] font-semibold leading-[1.02] tracking-[-0.04em]">

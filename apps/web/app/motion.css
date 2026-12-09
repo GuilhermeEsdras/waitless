@@ -1362,6 +1362,42 @@
     font-size: 5.4cqi;
     opacity: 0.9;
   }
+
+  /* --- For your business: a ruled grid, and questions that open in place. --- */
+  .biz-item {
+    padding: 2rem 1.75rem 2.25rem;
+    background: var(--bg);
+  }
+  .faq > summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq > summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+  .faq-plus {
+    position: relative;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--fg-muted);
+    transition: transform 300ms var(--ease-out);
+  }
+  .faq-plus::before,
+  .faq-plus::after {
+    content: "";
+    position: absolute;
+    inset: 6px 0;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .faq-plus::after {
+    transform: rotate(90deg);
+  }
+  .faq[open] .faq-plus {
+    transform: rotate(135deg);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1386,6 +1422,15 @@
     }
     to {
       clip-path: circle(150% at 50% 38%);
+    }
+  }
+  .faq[open] > p {
+    animation: faq-in 260ms var(--ease-out);
+  }
+  @keyframes faq-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
     }
   }
 }

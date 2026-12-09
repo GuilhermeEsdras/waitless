@@ -112,7 +112,58 @@
       "Fabio",
       "Gabi",
       "Hugo"
-    ]
+    ],
+    "bizEyebrow": "For your business",
+    "bizTitle": "Everything a line needs, nothing in the way.",
+    "biz": {
+      "poster": {
+        "title": "A poster ready to print",
+        "body": "The queue's QR code on A4 or Letter, with three steps for customers, in the language you pick."
+      },
+      "tv": {
+        "title": "Any TV becomes the board",
+        "body": "Open the board in the TV's browser and type the code it shows into the console. No login on the TV."
+      },
+      "team": {
+        "title": "A team with roles",
+        "body": "Invite people by email. Owners and managers set up places, queues and TVs. Staff run the line."
+      },
+      "places": {
+        "title": "Many places, many queues",
+        "body": "One account for every location, each with its own queues, posters and time zone."
+      },
+      "noApp": {
+        "title": "Nothing for customers to install",
+        "body": "Scan, get a ticket. No app, no sign-up. People without a phone are added from the console."
+      },
+      "free": {
+        "title": "Free and open source",
+        "body": "No per-seat plans, no ads. The code is on GitHub under the MIT license."
+      }
+    },
+    "faqTitle": "Questions owners ask",
+    "faq": {
+      "cost": {
+        "q": "What does it cost?",
+        "a": "Nothing. There is no paid plan and no cap on tickets per day."
+      },
+      "install": {
+        "q": "Do customers need to download an app?",
+        "a": "No. The ticket opens in the phone's browser, straight from the QR code on the poster."
+      },
+      "closed": {
+        "q": "What if a customer closes the page?",
+        "a": "Their place is kept. They open the same link again. While the page is open, the screen stays on and the phone buzzes and chimes when it's their turn."
+      },
+      "data": {
+        "q": "What customer data do you keep?",
+        "a": "Only a first name, and only if they choose to give one. No phone number, no email, no account."
+      },
+      "start": {
+        "q": "What do I need to start?",
+        "a": "A phone or computer for staff and a printer for the poster. A TV is optional."
+      }
+    }
   },
   "engineering": {
     "back": "Back to Waitless",
@@ -403,7 +454,8 @@
     "live": "Live",
     "start": "Start",
     "places": "Your places",
-    "placesBody": "Set up your business, its queues and your team. Sign in with a link or Google."
+    "placesBody": "Set up your business, its queues and your team. Sign in with a link or Google.",
+    "business": "For business"
   },
   "poster": {
     "title": "Print the poster",
