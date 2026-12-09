@@ -99,6 +99,13 @@ waitless:
     tick-millis: ${DEMO_TICK_MILLIS:40000}
   realtime:
     group-id: realtime-${random.uuid}
+  push:
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:mailto:hello@esdras.tech}
+  notifications:
+    retry-attempts: ${NOTIFICATIONS_RETRY_ATTEMPTS:3}
+    retry-delay-ms: ${NOTIFICATIONS_RETRY_DELAY_MS:5000}
 
 ---
 spring:

@@ -15,7 +15,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param google the Google OAuth client; Google sign-in is off while it is blank
  */
 @ConfigurationProperties("waitless")
-public record WaitlessProperties(List<String> webOrigins, String webUrl, String tokenPepper, Demo demo, Mail mail, Google google) {
+public record WaitlessProperties(List<String> webOrigins, String webUrl, String tokenPepper, Demo demo, Mail mail, Google google,
+                                 @Nullable Push push) {
 
     public record Demo(boolean enabled, String code, long tickMillis) {}
 
@@ -25,6 +26,15 @@ public record WaitlessProperties(List<String> webOrigins, String webUrl, String 
 
         public boolean enabled() {
             return clientId != null && !clientId.isBlank() && clientSecret != null && !clientSecret.isBlank();
+        }
+    }
+
+    public record Push(@Nullable String publicKey, @Nullable String privateKey, @Nullable String subject) {
+
+        public boolean enabled() {
+            return publicKey != null && !publicKey.isBlank()
+                    && privateKey != null && !privateKey.isBlank()
+                    && subject != null && !subject.isBlank();
         }
     }
 }
