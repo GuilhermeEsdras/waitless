@@ -12,8 +12,8 @@ if ! docker info >/dev/null 2>&1; then
   until docker info >/dev/null 2>&1; do sleep 2; done
 fi
 
-say "Starting PostgreSQL, Kafka and Schema Registry"
-docker compose -f infra/compose.yaml up -d postgres kafka schema-registry
+say "Starting PostgreSQL, Kafka, Schema Registry and Mailpit"
+docker compose -f infra/compose.yaml up -d postgres kafka schema-registry mailpit
 
 say "Checking JDK 25 and Node 24"
 command -v mise >/dev/null && mise install -q || echo "    mise not found: install JDK 25 and Node 24 yourself"
