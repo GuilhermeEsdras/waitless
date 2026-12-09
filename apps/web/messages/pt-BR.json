@@ -46,11 +46,11 @@
     "DISPLAY_LIMIT_REACHED": "Esta fila já tem 20 TVs. Desfaça o pareamento de uma antes."
   },
   "home": {
-    "eyebrow": "Código aberto",
+    "eyebrow": "Grátis e de código aberto",
     "title": "Saia da fila. Sem perder a vez.",
-    "lead": "Uma fila virtual para barbearias, clínicas, bancos de alimentos e food trucks. A pessoa escaneia um QR code, recebe a senha no celular e vai cuidar da vida. A gente avisa quando for a vez dela.",
+    "lead": "Uma fila virtual para barbearias, clínicas, bancos de alimentos e food trucks. A pessoa escaneia o QR code, recebe a senha no celular e vai cuidar da vida. Quando chega a vez, o celular vibra e avisa.",
     "tryDemo": "Testar a fila de demonstração",
-    "create": "Criar uma fila",
+    "create": "Criar uma fila grátis",
     "demoNote": "A fila de demonstração é atendida por um robô. Pegue uma senha e veja a fila andar.",
     "howTitle": "Como funciona",
     "step1Title": "Imprima o cartaz",
