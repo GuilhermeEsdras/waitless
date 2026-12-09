@@ -23,6 +23,10 @@ export type Role = Organization["role"];
 export type QueueSummary = Schemas["QueueSummary"];
 export type QueueCard = Schemas["QueueCard"];
 export type Claimable = Schemas["Claimable"];
+export type Team = Schemas["TeamView"];
+export type Member = Schemas["MemberView"];
+export type Invite = Schemas["InviteView"];
+export type InvitePreview = Schemas["InvitePreview"];
 
 // Problem responses carry one of the API's error codes. NETWORK and UNKNOWN are client-side only.
 export type ErrorCode = Schemas["ErrorCode"] | "NETWORK" | "UNKNOWN";
@@ -147,3 +151,20 @@ export const places = {
   claimable: (csrf: string, queues: { code: string; staffKey: string }[]) =>
     call<Claimable[]>("/me/queues/claimable", json(csrf, "POST", { queues })),
 };
+
+export const team = {
+  view: (organizationId: string) => call<Team>(`/me/organizations/${organizationId}/team`, withSession),
+  invite: (csrf: string, organizationId: string, email: string, role: Role, locale: string) =>
+    call<Invite>(`/me/organizations/${organizationId}/invites`, json(csrf, "POST", { email, role, locale })),
+  revoke: (csrf: string, inviteId: string) => call<void>(`/me/invites/${inviteId}`, json(csrf, "DELETE")),
+  changeRole: (csrf: string, organizationId: string, accountId: string, role: Role) =>
+    call<void>(`/me/organizations/${organizationId}/members/${accountId}`, json(csrf, "PATCH", { role })),
+  remove: (csrf: string, organizationId: string, accountId: string) =>
+    call<void>(`/me/organizations/${organizationId}/members/${accountId}`, json(csrf, "DELETE")),
+  /** The invite link's secret goes in the body, never in a URL. */
+  preview: (csrf: string, token: string) => call<InvitePreview>("/invites/preview", json(csrf, "POST", { token })),
+  accept: (csrf: string, token: string) => call<Schemas["AcceptedInvite"]>("/invites/accept", json(csrf, "POST", { token })),
+};
+
+/** Who may grant which role: owners any, managers staff only. Mirrors Role.canGrant in the API. */
+export const canGrant = (mine: Role, target: Role) => mine === "OWNER" || (mine === "MANAGER" && target === "STAFF");

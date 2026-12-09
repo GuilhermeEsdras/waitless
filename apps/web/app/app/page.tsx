@@ -98,7 +98,12 @@ export default function PlacesPage() {
               <div className="min-w-0">
                 <p className="text-sm font-medium text-fg-muted">{t("title")}</p>
                 <h1 className="text-[clamp(2rem,8vw,2.25rem)] font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">{organization.name}</h1>
-                <p className="mt-1 text-sm text-fg-muted">{t("youAre", { role: organization.role })}</p>
+                <p className="mt-1 text-sm text-fg-muted">
+                  {t("youAre", { role: organization.role })}{" "}
+                  <Link href="/app/team" className="font-semibold text-accent underline underline-offset-4">
+                    {t("team")}
+                  </Link>
+                </p>
               </div>
               {data.memberships.length > 1 && (
                 <label className="grid gap-1 text-sm">
