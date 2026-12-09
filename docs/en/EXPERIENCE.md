@@ -22,9 +22,19 @@ Following Emil Kowalski's rule: the more often something happens, the less it an
 | Landing scroll story | Once per visit | Six dots in a line fold into the W of the mark and the last one lifts off as the cobalt dot (GSAP ScrollTrigger on an SVG, pinned and scrubbed) |
 | Landing "How it works" | Once per visit | Pinned on desktop: the poster is scanned, the phone prints a ticket and turns cobalt, the TV rolls to the next number, in step with the three steps |
 | Landing live board | Once per visit | The real demo line, connected only when the section is near the viewport |
+| Landing background | Once per visit | A WebGL field of dots: people standing in a serpentine line under the hero, set free into a drifting cloud as you scroll, settling into a calm floor at the end. Dots fade behind the hero copy so it always reads cleanly; the "you" dot is cobalt and pulses |
+| Landing real screens | Once per visit | Captures of the real phone, console and TV in device frames, each swinging up from a tilt as it scrolls in (scroll-driven, no JavaScript) |
+| Site menu opens | Occasionally | Full-screen panel wipes down (clip-path, 640 ms), links rise in a short stagger, the background scene leans in |
+| Theme switch | Rarely | The new theme grows as a circle from the toggle (View Transitions API, 620 ms ease-in-out) |
 
-Ambient touches (aurora, pointer spotlight, the marquee of places, the "live" ping) run only on
-the landing and app headers, are pure CSS and pause or disappear under reduced motion.
+Ambient touches (aurora, pointer spotlight, the marquee of places, the "live" ping, the
+magnetic main button) run only on the landing and app headers and pause or disappear under
+reduced motion. The header hides while you scroll down and returns on any scroll up; on the
+landing it carries a section nav whose highlight slides between sections (clip-path on a
+duplicated list) and a hairline gauge of how far down the page you are (scroll-driven).
+
+Customer pages (join and ticket) keep a minimal header: no menu, no account link. Someone waiting
+in line needs their number, not a site map.
 
 Everything is off under `prefers-reduced-motion`, except the "you're up" color change, which
 carries information.
@@ -37,6 +47,8 @@ carries information.
 | The line moving one step | Web Animations API on the dot row | Ticket page, join page |
 | Changing numbers | NumberFlow | Ticket page, staff console, landing live board |
 | Scroll story, pinned "How it works" | GSAP + ScrollTrigger (`lib/gsap.ts`) | **Landing only**, dynamically imported after first paint. Sections render server side in their final state, so nothing is hidden if the script never loads |
+| Background scene | Three.js: one `Points` mesh, all motion in a vertex shader driven by a few uniforms (`components/landing/scene.ts`) | **Landing only**, imported on idle after the load event. Skipped under reduced motion, Save-Data or without WebGL2; the CSS dot grid stays as the fallback. Pauses when the tab is hidden, halves its frame rate and pixel ratio on low-power devices |
+| Site menu | Native `<dialog>` with `showModal()`: focus trap, Escape and an inert page for free; CSS-only motion with `@starting-style` and `allow-discrete` | Every page with the full header |
 | Toasts | Sonner | Staff console |
 | Accessible primitives (dialogs, menus, drawers) | Base UI | Staff console, settings |
 
@@ -53,13 +65,21 @@ Rules (from the `emil-design-eng`, `animation-performance` and `gsap-performance
 - Per-frame values go to `ref.current.style` or a GSAP tween, never React state.
 - `tabular-nums` on every number that changes.
 
+## Themes
+
+Light and dark, both from `design/tokens.json`. The default follows the system; a choice made with
+the header toggle or in the menu (system, light, dark) is saved and applied by an inline script in
+`<head>` before the first paint, so there is never a flash of the wrong theme. The browser chrome
+color (`theme-color`) follows the theme. The TV board stays dark in both: it hangs on a wall.
+The cobalt "you're up" flood turns everything over it white, in either theme.
+
 ## Performance budget
 
 Measured on a mid-range Android over 4G (Lighthouse "Moto G Power" profile), checked in CI.
 
 | Page | JS (gzip, first load) | LCP | INP | CLS |
 |---|---|---|---|---|
-| Landing | ≤ 90 KB (GSAP loads later, on idle) | < 2.0 s | < 200 ms | < 0.05 |
+| Landing | ≤ 90 KB (GSAP and Three.js load later, on idle) | < 2.0 s | < 200 ms | < 0.05 |
 | Ticket `/t/{token}` | ≤ 60 KB | < 1.5 s | < 100 ms | 0 |
 | Join `/join/{code}` | ≤ 50 KB | < 1.5 s | < 100 ms | 0 |
 | Staff console | ≤ 120 KB | < 2.0 s | < 100 ms | < 0.05 |
@@ -71,7 +91,11 @@ How:
 - React Server Components by default; client islands only where there is interaction.
 - Fonts self-hosted as WOFF2. Big Shoulders Display subset to `0-9 A-Z` and preloaded; the
   others use `font-display: swap` with metric-matched fallbacks (no layout shift).
-- Images: AVIF/WebP at build time, explicit sizes, lazy below the fold.
+- Images: AVIF/WebP at build time, explicit sizes, lazy below the fold. The landing screens
+  are real captures of the running app (`pnpm capture:screens`), not mockups, and only the
+  variant that matches the current theme and language is downloaded.
+- The Three.js chunk (about 130 KB gzip) is never on the critical path: it is requested after
+  the load event, only on the landing, and not at all under reduced motion.
 - No analytics script on customer pages. Vercel Speed Insights only on the landing, if at all.
 
 ## PWA and caching
