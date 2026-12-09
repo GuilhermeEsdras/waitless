@@ -528,5 +528,30 @@
     "step2": "O celular mostra quantas pessoas estão na sua frente.",
     "step3Title": "Volte na sua vez",
     "step3": "Quando chegar a sua vez, o celular avisa. Deixe a página aberta."
+  },
+  "push": {
+    "title": "Avisos no celular",
+    "lead": "Podemos avisar este celular quando faltarem 3 pessoas e na sua vez, mesmo com o navegador fechado.",
+    "enable": "Ativar avisos",
+    "enabling": "Ativando",
+    "enabled": "Avisos ativados para esta senha.",
+    "disable": "Desativar",
+    "blocked": "As notificações estão bloqueadas nas configurações do navegador.",
+    "iosHint": "No iPhone, toque em Compartilhar e Adicionar à Tela de Início para receber avisos mesmo com o navegador fechado.",
+    "error": "Não foi possível ativar os avisos neste navegador.",
+    "nearTitle": "{queue}: quase sua vez",
+    "nearBodyOne": "Senha {number}: 1 pessoa na sua frente.",
+    "nearBodyMany": "Senha {number}: {count} pessoas na sua frente.",
+    "calledTitle": "Sua vez: {number}",
+    "calledBodyDesk": "{queue}: vá até {desk}.",
+    "calledBodyNoDesk": "{queue}: vá até o balcão."
+  },
+  "offline": {
+    "badge": "Sem conexão",
+    "title": "Você está sem internet agora",
+    "body": "Guardamos sua última senha aqui. Confira o sinal e tente de novo para ver a fila ao vivo.",
+    "emptyBody": "Confira o sinal e tente de novo quando a conexão voltar.",
+    "retry": "Tentar de novo",
+    "backHome": "Voltar para o Waitless"
   }
 }
