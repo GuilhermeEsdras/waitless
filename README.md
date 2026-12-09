@@ -1,3 +1,5 @@
+<a id="top"></a>
+
 <p align="center">
   <a href="https://lab.esdras.tech/waitless">
     <img src="docs/brand/assets/og.en.png" alt="Waitless: leave the line, keep your place. A virtual queue for barbershops, clinics and community events." width="100%">
@@ -40,6 +42,20 @@
 
 ---
 
+## Table of Contents
+
+- [What it is](#what-it-is)
+- [Screenshots](#screenshots)
+- [Working today](#working-today)
+- [Why it's interesting to build](#why-its-interesting-to-build)
+- [How it fits together](#how-it-fits-together)
+- [Stack](#stack)
+- [Run it locally](#run-it-locally)
+- [Deployment](#deployment)
+- [Guided codebase tour](#guided-codebase-tour)
+- [Docs](#docs)
+- [License](#license)
+
 ## What it is
 
 People scan a QR code, get a ticket on their phone and go about their day. The phone shows how
@@ -74,12 +90,16 @@ trucks, community events.
 - [x] Create a queue in seconds, with a QR code, a staff link and a TV link
 - [x] Take a ticket with no account; retries never create a second ticket
 - [x] Call next, call again, served, missed, remove, walk-ins; pause, reopen and close the queue
-- [x] Phones, staff consoles and TVs update in about a second over Server-Sent Events
+- [x] Phones, staff consoles and TVs update in about a second over Server-Sent Events (with live viewer count)
+- [x] Accounts, places, location editing, pre-registered desks, staff roles and email invites ([roadmap](docs/ROADMAP.md), Phase 3)
+- [x] Display pairing with short codes, printable QR posters (A4/Letter) and recent service activity
+- [x] Web Push notifications ("3 away" and "your turn") with retry/DLT topics, installable Serwist PWA with offline page, Background Sync and LGPD data retention (Phase 4)
+- [x] Accessible skeleton loaders on every backend-loading screen and branded 404/500 error pages
 - [x] A public demo line (`DEMO42`) served by a bot
-- [x] An end-to-end test drives a staff laptop, a TV and two phones at once, with no page reloads
+- [x] End-to-end Playwright suite driving staff laptops, TVs and customer phones, with no page reloads
 - [x] English and Brazilian Portuguese, light and dark themes
-- [ ] Accounts, places and staff invites ([roadmap](docs/ROADMAP.md), phase 3)
-- [ ] Push notifications and an installable app (phase 4)
+- [ ] SEO and use-case landing pages ([roadmap](docs/ROADMAP.md), Phase 5)
+- [ ] Wait-time `insights` via Kafka Streams, OpenTelemetry tracing and k6 load benchmarks (Phase 6)
 
 ## Why it's interesting to build
 
@@ -92,17 +112,18 @@ The product is simple. Keeping it correct is not:
 | Flaky mobile networks retry requests | Idempotency keys on every command; the same key returns the same ticket |
 | Phones sleep, reconnect, miss events | A snapshot plus an event stream with a per-queue `sequence`; consumers skip what they already applied |
 | An event must never be lost or applied twice | Transactional outbox (Spring Modulith) relayed to Kafka with Avro contracts |
+| Slow push gateways must never block staff | Dedicated `notifications` consumer with single retry topic and DLT |
 
 ## How it fits together
 
 ```mermaid
 flowchart LR
-  D[Phones · TV · staff] -->|REST| C[core<br/>Java · Spring Modulith]
-  C -->|outbox| K{{Kafka · Avro}}
-  K --> R[realtime<br/>Kotlin · SSE] -->|live updates| D
+  D["Phones · TV · Staff"] -->|REST| C["core<br/>Java · Spring Modulith"]
+  C -->|outbox| K{{"Kafka · Avro"}}
+  K --> R["realtime<br/>Kotlin · SSE"] -->|live updates| D
+  K --> N["notifications<br/>Kotlin · Web Push"] -->|push| D
   C --> P[(PostgreSQL)]
-  K -.-> N[notifications<br/>Kotlin · Web Push<br/><i>phase 4</i>]
-  K -.-> I[insights<br/>Kafka Streams<br/><i>phase 6</i>]
+  K -.-> I["insights<br/>Kafka Streams<br/>phase 6"]
 ```
 
 One Spring Boot deployable (a modular monolith whose module boundaries are verified by Spring
@@ -111,12 +132,32 @@ Modulith and ArchUnit), hexagonal inside each module. More in
 
 ## Stack
 
+<p>
+  <img alt="Java 25" src="https://img.shields.io/badge/Java_25-E76F00?style=flat-square&logo=openjdk&logoColor=white">
+  <img alt="Spring Boot 4.2" src="https://img.shields.io/badge/Spring_Boot_4.2-6DB33F?style=flat-square&logo=springboot&logoColor=white">
+  <img alt="Kotlin 2.5" src="https://img.shields.io/badge/Kotlin_2.5-7F52FF?style=flat-square&logo=kotlin&logoColor=white">
+  <img alt="Apache Kafka 4" src="https://img.shields.io/badge/Apache_Kafka_4-231F20?style=flat-square&logo=apachekafka&logoColor=white">
+  <img alt="PostgreSQL 18" src="https://img.shields.io/badge/PostgreSQL_18-4169E1?style=flat-square&logo=postgresql&logoColor=white">
+  <img alt="Flyway" src="https://img.shields.io/badge/Flyway-CC0200?style=flat-square&logo=flyway&logoColor=white">
+  <img alt="Next.js 16.5" src="https://img.shields.io/badge/Next.js_16.5-000000?style=flat-square&logo=nextdotjs&logoColor=white">
+  <img alt="React 19" src="https://img.shields.io/badge/React_19-149ECA?style=flat-square&logo=react&logoColor=white">
+  <img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript_5.9-3178C6?style=flat-square&logo=typescript&logoColor=white">
+  <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
+  <img alt="Three.js" src="https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white">
+  <img alt="Serwist PWA" src="https://img.shields.io/badge/Serwist_PWA-5A0FC8?style=flat-square&logo=pwa&logoColor=white">
+  <img alt="Playwright" src="https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white">
+  <img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white">
+  <img alt="Render" src="https://img.shields.io/badge/Render-000000?style=flat-square&logo=render&logoColor=white">
+  <img alt="Aiven" src="https://img.shields.io/badge/Aiven-FF3554?style=flat-square&logo=aiven&logoColor=white">
+</p>
+
 | Layer | Tech |
 |---|---|
 | Write side | Java 25, Spring Boot 4.2, Spring Modulith, JdbcClient, Flyway, PostgreSQL |
-| Events | Apache Kafka (KRaft), Avro, Schema Registry (Karapace in the cloud) |
-| Real time | Kotlin, Spring MVC on virtual threads, Server-Sent Events |
-| Web | Next.js 16, React 19, TypeScript, Tailwind CSS 4, next-intl |
+| Events | Apache Kafka 4 (KRaft), Avro, Schema Registry (Karapace in the cloud) |
+| Real time & push | Kotlin 2.5, Spring MVC on virtual threads, Server-Sent Events, Web Push (VAPID) |
+| Web & PWA | Next.js 16.5, React 19, TypeScript, Tailwind CSS 4, next-intl, Serwist, Three.js, GSAP |
 | Quality | JUnit 5, Testcontainers (real PostgreSQL and Kafka), ArchUnit, Spring Modulith tests, Playwright |
 | Delivery | Docker, Vercel (web), Render (API), Aiven (managed Kafka and PostgreSQL) |
 
@@ -127,8 +168,8 @@ Needs a container runtime, [mise](https://mise.jdx.dev) (installs JDK 25 and Nod
 ```bash
 git clone https://github.com/GuilhermeEsdras/waitless.git && cd waitless
 scripts/up.sh                         # containers, toolchain, web dependencies
-./gradlew :apps:api:bootRun           # API  → http://localhost:8080
-pnpm --dir apps/web dev               # web  → http://localhost:3000/waitless
+./gradlew :apps:api:bootRun           # API  -> http://localhost:8080
+pnpm --dir apps/web dev               # web  -> http://localhost:3000/waitless
 ```
 
 | Guide | What's in it |
@@ -145,42 +186,58 @@ Free disk space when you're not using it: `scripts/sleep.sh` stops everything,
 | Web | Vercel | Next.js pages; API and SSE traffic go straight to the API, never through serverless functions |
 | API | Render | One Docker image, about 512 MB of RAM, health check on `/actuator/health` |
 | Kafka + Schema Registry | Aiven | TLS and SASL/SCRAM, Avro contracts checked by Karapace, at most 5 topics |
-| PostgreSQL | Aiven | TLS, schema managed by Flyway |
+| PostgreSQL | Aiven | TLS, schemas managed by Flyway (`core`, `notifications`) |
 
-## Project layout
+## Guided codebase tour
+
+Every major directory has an interconnected README with architecture diagrams, reference tables and
+Next / Previous navigation. Start at Step 1 or jump directly to any stop:
+
+> **[Start the codebase tour: `apps/api` →](apps/api/README.md)**
+
+| Step | Directory | Role | Inside the README |
+|---|---|---|---|
+| 1 of 8 | [`apps/api`](apps/api/README.md) | Backend monolith | Spring Modulith modules, command flow, HTTP API, Flyway `V1..V8`, Kafka topics |
+| 2 of 8 | [`apps/web`](apps/web/README.md) | Frontend & PWA | App Router screens, SSE hook, Serwist service worker, i18n, Playwright E2E |
+| 3 of 8 | [`contracts`](contracts/README.md) | System SSOT | Avro `QueueEvent` schema, OpenAPI 3.1 contract, evolution and drift rules |
+| 4 of 8 | [`design`](design/README.md) | Design system | `tokens.json` palette, typography, spacing, motion and CSS generation |
+| 5 of 8 | [`build-logic`](build-logic/README.md) | Build & CI | Gradle convention plugins, version catalog and GitHub Actions workflows |
+| 6 of 8 | [`infra`](infra/README.md) | Local services | Docker Compose stack (PostgreSQL, Kafka, Schema Registry, Mailpit, Grafana LGTM) |
+| 7 of 8 | [`scripts`](scripts/README.md) | Developer loop | `up`, `sleep`, `clean`, cloud-backed dev and Render env scripts |
+| 8 of 8 | [`docs`](docs/README.md) | Knowledge base | Product, architecture, ADRs, brand book, guides and screenshots |
+
+<details>
+<summary>Expand full repository tree</summary>
 
 ```text
 waitless
+├── .github/workflows          CI pipelines: api, web and full-stack Playwright e2e
 ├── apps
-│   ├── api                      Spring Boot 4 modular monolith (Java 25 + Kotlin)
+│   ├── api                    Spring Boot 4 modular monolith (Java 25 + Kotlin 2.5)
 │   │   └── src/main
-│   │       ├── java/…/queueing     Queues and tickets: domain, use cases, adapters (hexagonal)
-│   │       ├── java/…/organizations Who owns a queue
-│   │       ├── kotlin/…/realtime   Kafka consumer and Server-Sent Events fan-out
-│   │       └── resources/db        Flyway migrations
-│   └── web                      Next.js 16: landing, join, ticket, staff console, TV board
-│       ├── app                     One folder per screen (App Router)
-│       ├── lib                     API client, SSE hook, local storage
-│       └── messages                en and pt-BR copy
-├── contracts/events             Avro schemas: the single source of truth for events
-├── design/tokens.json           Colors, type, spacing and motion for the web and the brand
-├── build-logic                  Gradle convention plugins (Spring app, Avro generation)
-├── gradle/libs.versions.toml    Every dependency version, in one place
-├── infra/compose.yaml           PostgreSQL, Kafka, Schema Registry and friends for local runs
-├── scripts                      up, sleep, clean and deploy helpers
-└── docs                         Product, architecture, decisions, guides, brand, screenshots
+│   │       ├── java/.../identity        Accounts, magic link, Google OAuth2, sessions
+│   │       ├── java/.../organizations   Organizations, locations, team roles and invites
+│   │       ├── java/.../queueing        Queues, tickets, desks, displays, outbox relay, retention
+│   │       ├── kotlin/.../realtime      Kafka consumer, live viewer presence, SSE fan-out
+│   │       ├── kotlin/.../notifications Kafka consumer with retry/DLT and Web Push (VAPID)
+│   │       └── resources/db/migration   Flyway migrations V1 through V8 (core + notifications)
+│   └── web                    Next.js 16.5 App Router + Serwist PWA
+│       ├── app                One folder per screen, plus offline, not-found and error views
+│       ├── components         Header, skeletons, console, display, places and landing motion
+│       ├── worker             Service worker source (precache, Background Sync, Web Push)
+│       ├── lib                Typed API client, SSE hook, theme, local storage
+│       ├── messages           en.json and pt-BR.json copy
+│       └── e2e                Multi-device Playwright specs
+├── contracts                  Avro QueueEvent schema and OpenAPI 3.1 contract
+├── design                     Single-source design tokens (tokens.json)
+├── build-logic                Gradle convention plugins (spring-app, avro)
+├── gradle                     Version catalog (libs.versions.toml) and wrapper
+├── infra                      Docker Compose stack for local runs
+├── scripts                    Daily dev and deployment helpers
+└── docs                       Product, architecture, decisions, guides, brand, screenshots
 ```
 
-| Folder | Read this |
-|---|---|
-| `apps/api` | [apps/api/README.md](apps/api/README.md): modules, request flow, HTTP API, tests |
-| `apps/web` | [apps/web/README.md](apps/web/README.md): screens, live updates, i18n, scripts |
-| `contracts` | [contracts/README.md](contracts/README.md): the event, its fields, rules for changing it |
-| `design` | [design/README.md](design/README.md): design tokens and how they reach the CSS |
-| `build-logic` | [build-logic/README.md](build-logic/README.md): Gradle conventions |
-| `infra` | [infra/README.md](infra/README.md): local services and ports |
-| `scripts` | [scripts/README.md](scripts/README.md): every helper and its options |
-| `docs` | [docs/README.md](docs/README.md): what each document covers |
+</details>
 
 ## Docs
 
@@ -201,5 +258,6 @@ waitless
 
 <p align="center">
   <img src="docs/brand/assets/icon.svg" alt="" width="40"><br>
-  <sub>Leave the line. Keep your place.</sub>
+  <sub>Leave the line. Keep your place.</sub><br><br>
+  <a href="#top">↑ Back to top</a>
 </p>
