@@ -50,7 +50,8 @@ class SignInIT {
         var sent = mail.to(email);
         assertThat(sent).hasSize(1);
         assertThat(sent.getFirst().link()).startsWith("http://localhost:3000/waitless/signin/verify#token=");
-        assertThat(sent.getFirst().language().tag()).isEqualTo("pt-BR");
+        assertThat(sent.getFirst().language()).isEqualTo("pt-BR");
+        assertThat(sent.getFirst().subject()).isEqualTo("Seu link para entrar no Waitless");
 
         var verified = browser.post("/api/auth/magic-link/verify", "{\"token\":\"" + sent.getFirst().token() + "\"}");
         assertThat(verified.status()).isEqualTo(200);

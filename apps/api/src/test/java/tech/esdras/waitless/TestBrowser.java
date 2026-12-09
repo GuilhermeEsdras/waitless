@@ -33,6 +33,7 @@ public class TestBrowser {
     private final int port;
     private final JsonMapper json;
     private @Nullable String csrf;
+    private @Nullable String email;
 
     public TestBrowser(int port, JsonMapper json) {
         this.port = port;
@@ -41,6 +42,7 @@ public class TestBrowser {
 
     /** Signs in with the link from the captured email, as a person clicking it would. */
     public TestBrowser signIn(CapturedMail mail, String email) throws IOException, InterruptedException {
+        this.email = email;
         refreshCsrf();
         post("/api/auth/magic-link", Map.of("email", email));
         var token = mail.to(email).getLast().token();
@@ -50,6 +52,11 @@ public class TestBrowser {
         }
         refreshCsrf();
         return this;
+    }
+
+    /** The email this browser signed in with, if it did. */
+    public @Nullable String email() {
+        return email;
     }
 
     public List<String> cookieNames() {

@@ -2,6 +2,8 @@ package tech.esdras.waitless.identity.adapter.jdbc;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -41,6 +43,17 @@ class JdbcAccountStore implements AccountStore {
                 .param("id", id)
                 .query(JdbcAccountStore::map)
                 .optional();
+    }
+
+    @Override
+    public List<Account> findAll(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.sql("select id, email, name from account where id in (:ids)")
+                .param("ids", ids)
+                .query(JdbcAccountStore::map)
+                .list();
     }
 
     private static Account map(ResultSet rs, int row) throws SQLException {

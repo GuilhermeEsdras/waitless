@@ -2,24 +2,38 @@ package tech.esdras.waitless.identity;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import tech.esdras.waitless.identity.application.SignInMailer;
-import tech.esdras.waitless.identity.domain.Email;
+import java.util.regex.Pattern;
+import tech.esdras.waitless.mail.MailSender;
+import tech.esdras.waitless.mail.OutgoingEmail;
 
-/** Keeps sign-in emails in memory instead of sending them, so tests can follow the link. */
-public class CapturedMail implements SignInMailer {
+/** Keeps every outgoing email in memory instead of sending it, so tests can read it and follow its link. */
+public class CapturedMail implements MailSender {
 
-    public record Sent(String to, String link, Language language) {
+    private static final Pattern LINK = Pattern.compile("https?://\\S+");
+    private static final Pattern LANG = Pattern.compile("<html lang=\"([^\"]+)\"");
+
+    public record Sent(String to, String subject, String text, String html) {
+
+        public String link() {
+            var matcher = LINK.matcher(text);
+            return matcher.find() ? matcher.group() : "";
+        }
 
         public String token() {
-            return link.substring(link.indexOf("#token=") + "#token=".length());
+            return link().substring(link().indexOf("#token=") + "#token=".length());
+        }
+
+        public String language() {
+            var matcher = LANG.matcher(html);
+            return matcher.find() ? matcher.group(1) : "";
         }
     }
 
     private final List<Sent> sent = new CopyOnWriteArrayList<>();
 
     @Override
-    public void sendSignInLink(Email to, String link, Language language) {
-        sent.add(new Sent(to.value(), link, language));
+    public void send(OutgoingEmail email) {
+        sent.add(new Sent(email.to(), email.subject(), email.text(), email.html()));
     }
 
     public List<Sent> to(String email) {
