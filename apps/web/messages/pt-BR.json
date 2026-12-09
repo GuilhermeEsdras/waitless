@@ -40,7 +40,10 @@
     "LAST_OWNER": "Todo negócio precisa de pelo menos um dono. Torne outra pessoa dona antes.",
     "MEMBER_NOT_FOUND": "Essa pessoa não está mais na equipe.",
     "NETWORK": "Sem conexão. Confira o sinal e tente de novo.",
-    "UNKNOWN": "Algo deu errado. Tente de novo."
+    "UNKNOWN": "Algo deu errado. Tente de novo.",
+    "DISPLAY_NOT_FOUND": "Esta TV não está mais pareada.",
+    "PAIRING_CODE_INVALID": "Nenhuma TV está mostrando esse código. Confira a tela e digite de novo.",
+    "DISPLAY_LIMIT_REACHED": "Esta fila já tem 20 TVs. Desfaça o pareamento de uma antes."
   },
   "home": {
     "eyebrow": "Código aberto",
@@ -203,13 +206,31 @@
     "guestBody": "Adicione à sua conta, e sua equipe entra para tocar a fila em vez de compartilhar este link.",
     "guestAction": "Adicionar ao meu negócio",
     "places": "Seus lugares",
-    "signIn": "Entrar"
+    "signIn": "Entrar",
+    "tvTitle": "Telas de TV",
+    "tvCount": "{count, plural, =0 {nenhuma ainda} one {# pareada} other {# pareadas}}",
+    "tvHow": "Na TV, abra {url}. Depois digite o código que aparecer.",
+    "tvCode": "Código na TV",
+    "tvPair": "Parear TV",
+    "tvPaired": "TV pareada. Ela já mostra esta fila.",
+    "tvName": "TV {n}",
+    "tvSince": "Pareada em {date}",
+    "tvSeen": "Vista por último {time}",
+    "tvUnpair": "Desparear",
+    "tvUnpairConfirm": "Desparear esta TV? Ela volta a mostrar um código."
   },
   "display": {
     "nowServing": "Atendendo",
     "next": "Próximas",
     "join": "Escaneie para entrar na fila",
-    "empty": "Ninguém esperando"
+    "empty": "Ninguém esperando",
+    "pairTitle": "Parear esta tela",
+    "pairStep1": "No celular, abra o console da fila.",
+    "pairStep2": "Em Telas de TV, digite este código:",
+    "pairNote": "Sem login nesta TV. Depois de pareada, ela lembra da fila, mesmo se reiniciar.",
+    "pairStarting": "Pegando um código",
+    "pairRenew": "Este código muda a cada 10 minutos.",
+    "offline": "Sem conexão. Tentando de novo em alguns segundos."
   },
   "auth": {
     "headerSignIn": "Entrar",

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Screens } from "@/components/console/Screens";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
 import { ApiError, api, auth, newIdempotencyKey, type StaffAuth } from "@/lib/api";
@@ -235,6 +236,8 @@ export default function ConsolePage() {
                 </button>
               )}
             </div>
+
+            <Screens code={code} access={access!} />
           </>
         )}
       </main>
