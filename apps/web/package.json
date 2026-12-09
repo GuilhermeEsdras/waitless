@@ -12,7 +12,6 @@
     "start": "next start",
     "typecheck": "pnpm generate && tsc --noEmit",
     "check:messages": "node scripts/check-messages.mjs",
-    "capture:screens": "node scripts/capture-screens.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
