@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
-const FEATURES = ["poster", "tv", "team", "places", "noApp", "free"] as const;
-const QUESTIONS = ["cost", "install", "closed", "data", "start"] as const;
+const FEATURES = ["poster", "tv", "team", "places", "noApp", "openSource"] as const;
+const QUESTIONS = ["install", "closed", "pause", "data", "start"] as const;
 
 /** What a business gets, in concrete terms, and the questions owners actually ask. */
 export async function ForBusiness() {
