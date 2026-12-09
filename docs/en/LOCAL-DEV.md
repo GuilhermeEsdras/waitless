@@ -71,7 +71,8 @@ Open <http://localhost:3000/waitless/join/DEMO42> to try it right away.
 To sign in, open <http://localhost:3000/waitless/signin> and ask for a link. Locally the email
 lands in Mailpit at <http://localhost:8025>; open it and click the link. You land on
 <http://localhost:3000/waitless/app>: type a business name and press **Open my place**. Queues
-you made at `/new` on the same browser show up there, ready to add to the business. The Google button
+you made at `/new` on the same browser show up there, ready to add to the business. Invites sent from **Team** land in Mailpit too; open the link in
+a private window to join as that person. The Google button
 appears only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set.
 
 ## 5. Test with two or more devices

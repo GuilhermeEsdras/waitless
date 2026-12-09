@@ -181,7 +181,7 @@ instance (consistent hashing at the load balancer) so instances don't all read e
 PostgreSQL, one schema per module that owns data (`core`, `notifications`); no module reads
 another module's tables.
 
-`core` tables (simplified): `account`, `organization`, `membership(role)`,
+`core` tables (simplified): `account`, `organization`, `membership(role)`, `invite(token_hash)`,
 `location(time_zone, language)`, `queue(location_id, status, prefix, public_code, staff_key_hash)`,
 `service_day_counter`, `ticket`, `idempotency_key`, and Spring Modulith's `event_publication`.
 
@@ -201,6 +201,14 @@ migration. Row Level Security can be switched on later without changing queries.
   member of the queue's organization, by session, or holds the queue's staff key. Any request
   that sends the session cookie must also carry the CSRF token, whatever its path; requests with
   a staff key or no credentials at all send no cookie and need none.
+- **Roles**: `OWNER`, `MANAGER` and `STAFF` cover the whole organization. Every role runs
+  queues; owners and managers also edit places and queues and invite people. A manager can only
+  invite or remove staff, only an owner changes roles, and the last owner can't leave. The API
+  checks the role on every command; the web only hides what the role can't do.
+- **Invites**: a 256-bit secret in the link's URL fragment, only its SHA-256 hash stored, single
+  use, 7 days. Accepting it creates the account if needed and signs it in, which is safe because
+  only that inbox received it. Email goes through one `mail` module (Resend in production, SMTP
+  to Mailpit locally) in the invitee's language.
 - **Customers**: no account. The ticket link holds a 128-bit random token. Only its SHA-256 hash
   is stored.
 - **TV boards**: paired with a short code typed by staff, then hold a long-lived display token

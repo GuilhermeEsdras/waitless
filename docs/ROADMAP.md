@@ -43,7 +43,7 @@ Step by step in [Run it locally](en/LOCAL-DEV.md).
 
 - [x] Sign up and sign in: magic link and Google
 - [x] Organization, location, queues; onboarding in under two minutes
-- [ ] Staff invites and roles
+- [x] Staff invites and roles
 - [ ] Display pairing with a short code
 - [ ] Printable QR poster per queue
 
