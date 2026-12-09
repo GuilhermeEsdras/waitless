@@ -25,12 +25,11 @@ apps/web
 ├── components/                Header, SiteMenu (full-screen dialog), SectionNav, ThemeToggle,
 │   │                          AccountLink, LanguageSwitch, Ticket, Mark, LineDots, ErrorNote
 │   └── landing/               HeroTicket, LineStory, HowItWorks, Screens, LiveDemo, Spotlight,
-│                              Magnetic, LandingScene and scene.ts (Three.js background)
+│                              Magnetic, LandingScene and scene.ts (Three.js hero line)
 ├── lib/
 │   ├── gsap.ts                Loads GSAP and ScrollTrigger on demand (landing only)
 │   ├── theme-script.ts        Inline script that applies the saved theme before first paint
 │   ├── theme.ts               useTheme and setThemePref (with a View Transition reveal)
-│   ├── ui-events.ts           Menu open and close events the background scene listens to
 │   ├── api.ts                 API client; commands send an Idempotency-Key, session calls a CSRF token
 │   ├── api-schema.ts          Generated from contracts/openapi (not committed)
 │   ├── useQueueStream.ts      SSE hook: snapshot first, then events applied by sequence

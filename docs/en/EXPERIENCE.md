@@ -22,10 +22,13 @@ Following Emil Kowalski's rule: the more often something happens, the less it an
 | Landing scroll story | Once per visit | Six dots in a line fold into the W of the mark and the last one lifts off as the cobalt dot (GSAP ScrollTrigger on an SVG, pinned and scrubbed) |
 | Landing "How it works" | Once per visit | Pinned on desktop: the poster is scanned, the phone prints a ticket and turns cobalt, the TV rolls to the next number, in step with the three steps |
 | Landing live board | Once per visit | The real demo line, connected only when the section is near the viewport |
-| Landing background | Once per visit | A WebGL field of dots: people standing in a serpentine line under the hero, set free into a drifting cloud as you scroll, settling into a calm floor at the end. Dots fade behind the hero copy so it always reads cleanly; the "you" dot is cobalt and pulses |
+| Hero line | Once per visit | A WebGL serpentine line of dots behind the hero, one of them you (cobalt). It lives inside the hero and scrolls away with it, so nothing stays fixed on screen. Scrolling through the hero serves the people ahead of you (they lift and fade) until you are at the front, then the line fades out. Dots stay faint behind the hero copy |
 | Landing real screens | Once per visit | Captures of the real phone, console and TV in device frames, each swinging up from a tilt as it scrolls in (scroll-driven, no JavaScript) |
-| Site menu opens | Occasionally | Full-screen panel wipes down (clip-path, 640 ms), links rise in a short stagger, the background scene leans in |
+| Site menu opens | Occasionally | Full-screen panel wipes down (clip-path, 640 ms), links rise in a short stagger |
 | Theme switch | Rarely | The new theme grows as a circle from the toggle (View Transitions API, 620 ms ease-in-out) |
+
+No motion is tied to scroll speed and nothing large moves while the page scrolls under it: an
+earlier full-page particle background did both and felt dizzying, so it was cut back to the hero.
 
 Ambient touches (aurora, pointer spotlight, the marquee of places, the "live" ping, the
 magnetic main button) run only on the landing and app headers and pause or disappear under
@@ -47,7 +50,7 @@ carries information.
 | The line moving one step | Web Animations API on the dot row | Ticket page, join page |
 | Changing numbers | NumberFlow | Ticket page, staff console, landing live board |
 | Scroll story, pinned "How it works" | GSAP + ScrollTrigger (`lib/gsap.ts`) | **Landing only**, dynamically imported after first paint. Sections render server side in their final state, so nothing is hidden if the script never loads |
-| Background scene | Three.js: one `Points` mesh, all motion in a vertex shader driven by a few uniforms (`components/landing/scene.ts`) | **Landing only**, imported on idle after the load event. Skipped under reduced motion, Save-Data or without WebGL2; the CSS dot grid stays as the fallback. Pauses when the tab is hidden, halves its frame rate and pixel ratio on low-power devices |
+| Hero line | Three.js: one `Points` mesh, all motion in a vertex shader driven by a few uniforms (`components/landing/scene.ts`) | **Landing hero only**, imported on idle after the load event. Skipped under reduced motion, Save-Data or without WebGL2; the CSS dot grid stays as the fallback. Renders only while the hero is on screen and the tab is visible, halves its frame rate and pixel ratio on low-power devices |
 | Site menu | Native `<dialog>` with `showModal()`: focus trap, Escape and an inert page for free; CSS-only motion with `@starting-style` and `allow-discrete` | Every page with the full header |
 | Toasts | Sonner | Staff console |
 | Accessible primitives (dialogs, menus, drawers) | Base UI | Staff console, settings |
