@@ -16,6 +16,8 @@ apps/web
 │   ├── t/[token]/             The customer's live ticket ("your turn" screen)
 │   ├── console/[code]/        Staff console: call next, recall, served, missed, walk-ins
 │   ├── display/[code]/        Full-screen TV board
+│   ├── signin/                Sign in with an email link or Google; verify/ opens the link
+│   ├── account/               Who is signed in, sign out
 │   ├── manifest.ts            Web app manifest (installable, maskable icons)
 │   ├── globals.css            Tailwind layers and base styles
 │   ├── motion.css             Every CSS animation, all behind prefers-reduced-motion
@@ -24,12 +26,13 @@ apps/web
 │   └── landing/               HeroTicket, LineStory, HowItWorks, LiveDemo, Spotlight
 ├── lib/
 │   ├── gsap.ts                Loads GSAP and ScrollTrigger on demand (landing only)
-│   ├── api.ts                 API client; every command sends an Idempotency-Key
+│   ├── api.ts                 API client; commands send an Idempotency-Key, session calls a CSRF token
 │   ├── api-schema.ts          Generated from contracts/openapi (not committed)
 │   ├── useQueueStream.ts      SSE hook: snapshot first, then events applied by sequence
 │   ├── useLatest.ts           Loads a snapshot and reloads it on demand
 │   └── storage.ts             Staff keys and the customer's tickets in local storage
 ├── e2e/live-queue.spec.ts     Playwright: staff laptop, TV and two phones in one line, live
+├── e2e/sign-in.spec.ts        Playwright: the link from the email signs in once, then sign out
 ├── i18n/request.ts            Picks en or pt-BR from the saved choice or the browser
 ├── messages/                  en.json (source) and pt-BR.json, the only place for UI copy
 ├── public/                    Icons, maskable icons, Open Graph images

@@ -41,7 +41,7 @@ Step by step in [Run it locally](en/LOCAL-DEV.md).
 
 ## Phase 3: accounts and places
 
-- [ ] Sign up and sign in: magic link and Google
+- [x] Sign up and sign in: magic link and Google
 - [ ] Organization, location, queues; onboarding in under two minutes
 - [ ] Staff invites and roles
 - [ ] Display pairing with a short code

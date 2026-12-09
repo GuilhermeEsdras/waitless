@@ -41,8 +41,8 @@ Os três estão no `.gitignore`. O `apps/web/app/tokens.css` é gerado a partir 
 Três terminais, na raiz do repositório:
 
 ```bash
-# 1. PostgreSQL, Kafka, Schema Registry (adicione mailpit e lgtm para e-mail e Grafana)
-docker compose -f infra/compose.yaml up -d postgres kafka schema-registry
+# 1. PostgreSQL, Kafka, Schema Registry e Mailpit (adicione lgtm para o Grafana)
+docker compose -f infra/compose.yaml up -d postgres kafka schema-registry mailpit
 
 # 2. API em http://localhost:8080 (a primeira vez baixa as dependências, uns 2 minutos)
 ./gradlew :apps:api:bootRun
@@ -67,6 +67,10 @@ A API cria uma fila de demonstração, **DEMO42**, atendida por um robô que cha
    - o **link da TV** (`/display/CODIGO`).
 3. Abra o link do atendente numa janela, o da TV em outra e o de entrada numa janela anônima.
 4. Pegue uma senha, aperte **Chamar próximo** no painel e veja a senha e a TV mudarem.
+
+Para entrar na conta, abra <http://localhost:3000/waitless/signin> e peça um link. Localmente o
+e-mail chega no Mailpit em <http://localhost:8025>; abra e clique no link. O botão do Google
+só aparece quando `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` estão definidos.
 
 ## 5. Teste com dois ou mais dispositivos
 
@@ -126,7 +130,7 @@ a tela sempre acesa. Para testar essas duas, use a opção A.
 pnpm --dir apps/web check:messages        # toda chave de mensagem existe em en e pt-BR
 pnpm --dir apps/web typecheck
 pnpm --dir apps/web build
-pnpm --dir apps/web test:e2e              # Playwright: equipe, TV e dois celulares na stack real
+pnpm --dir apps/web test:e2e              # Playwright: equipe, TV e dois celulares, e o login, na stack real
 ```
 
 Os testes da API sobem os próprios containers de PostgreSQL e Kafka, então o container runtime
