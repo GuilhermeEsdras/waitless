@@ -1,66 +1,119 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Header } from "@/components/Header";
-import { Ticket } from "@/components/Ticket";
+import { HeroTicket } from "@/components/landing/HeroTicket";
+import { HowItWorks } from "@/components/landing/HowItWorks";
+import { LineStory } from "@/components/landing/LineStory";
+import { LiveDemo } from "@/components/landing/LiveDemo";
+import { Spotlight } from "@/components/landing/Spotlight";
+import { Mark } from "@/components/Mark";
 
 const DEMO_CODE = "DEMO42";
 
+/** Splits a headline into words that rise one after the other (see .rise-words in motion.css). */
+function RisingWords({ text, offset = 0 }: { text: string; offset?: number }) {
+  return text.split(" ").map((word, i) => (
+    <span key={i}>
+      <span className="w">
+        <span style={{ "--i": i + offset } as React.CSSProperties}>{word}</span>
+      </span>{" "}
+    </span>
+  ));
+}
+
 export default async function Home() {
   const t = await getTranslations("home");
-  const tt = await getTranslations("ticket");
-  const steps = [1, 2, 3] as const;
+  const places = t.raw("places") as string[];
+
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-5xl px-5 pb-20">
-        <section className="grid items-center gap-12 pt-10 md:grid-cols-[1.1fr_0.9fr] md:pt-20">
-          <div>
-            <p className="font-mono text-sm text-fg-muted">{t("eyebrow")}</p>
-            <h1 className="mt-4 text-[clamp(2.5rem,6vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
-              {t("title")}
-            </h1>
-            <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-fg-muted">{t("lead")}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={`/join/${DEMO_CODE}`} className="btn btn-primary">
-                {t("tryDemo")}
-              </Link>
-              <Link href="/new" className="btn btn-quiet">
-                {t("create")}
-              </Link>
+      <main className="overflow-x-clip">
+        <section className="relative isolate">
+          <div className="aurora" aria-hidden />
+          <div className="dot-grid absolute inset-0 -z-10 opacity-70" aria-hidden />
+          <Spotlight />
+          <div className="mx-auto grid w-full max-w-5xl items-center gap-14 px-5 pb-20 pt-12 md:min-h-[calc(100dvh-5rem)] md:grid-cols-[1.1fr_0.9fr] md:pt-6">
+            <div>
+              <p className="stagger font-mono text-sm text-fg-muted">
+                <span className="inline-flex items-center gap-2 rounded-full bg-surface/70 px-3 py-1 shadow-[inset_0_0_0_1px_var(--hairline)] backdrop-blur">
+                  <span className="live-dot text-accent" aria-hidden />
+                  {t("eyebrow")}
+                </span>
+              </p>
+              <h1 className="rise-words mt-5 text-balance text-[clamp(2.75rem,6.4vw,4.75rem)] font-semibold leading-[1.0] tracking-[-0.04em]">
+                <RisingWords text={t("title")} />
+              </h1>
+              <div className="stagger" style={{ "--delay": "450ms" } as React.CSSProperties}>
+                <p className="mt-6 max-w-[50ch] text-lg leading-relaxed text-fg-muted" style={{ "--i": 0 } as React.CSSProperties}>
+                  {t("lead")}
+                </p>
+                <div className="mt-8 flex flex-wrap gap-3" style={{ "--i": 1 } as React.CSSProperties}>
+                  <Link href={`/join/${DEMO_CODE}`} className="btn btn-primary">
+                    {t("tryDemo")} <span className="arrow" aria-hidden>→</span>
+                  </Link>
+                  <Link href="/new" className="btn btn-quiet">
+                    {t("create")}
+                  </Link>
+                </div>
+                <p className="mt-4 text-sm text-fg-muted" style={{ "--i": 2 } as React.CSSProperties}>
+                  {t("demoNote")}
+                </p>
+              </div>
             </div>
-            <p className="mt-4 text-sm text-fg-muted">{t("demoNote")}</p>
-          </div>
-          <div className="mx-auto w-full max-w-sm rotate-[-2deg]">
-            <Ticket number="A042" state="waiting" top={tt("yourTicket")} ahead={3} bottom={<span>{tt("aheadLabel")}</span>} />
+            <HeroTicket />
           </div>
         </section>
 
-        <section className="mt-28" aria-labelledby="how">
-          <h2 id="how" className="text-[clamp(1.75rem,3vw,2.5rem)] font-semibold tracking-[-0.025em]">
-            {t("howTitle")}
+        <div className="marquee border-y border-hairline py-5 text-xl font-semibold tracking-[-0.02em] text-fg-muted" aria-label={places.join(", ")}>
+          {[0, 1].map((copy) => (
+            <ul key={copy} className="marquee-track" aria-hidden>
+              {places.map((place) => (
+                <li key={place} className="flex items-center gap-12 whitespace-nowrap">
+                  {place}
+                  <Mark className="size-5 text-fg/30" label="" />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+
+        <LineStory />
+        <HowItWorks />
+        <LiveDemo code={DEMO_CODE} />
+
+        <section className="reveal relative isolate mx-auto w-full max-w-5xl px-5 pb-16 pt-10 text-center">
+          <h2 className="mx-auto max-w-[16ch] text-[clamp(2.25rem,5.5vw,4rem)] font-semibold leading-[1.02] tracking-[-0.04em]">
+            {t("closingTitle")}
           </h2>
-          <ol className="mt-8 grid gap-4 md:grid-cols-3">
-            {steps.map((step) => (
-              <li key={step} className="rounded-lg bg-surface p-6 shadow-[inset_0_0_0_1px_var(--hairline)]">
-                <span className="font-display text-5xl font-bold text-accent">{step}</span>
-                <h3 className="mt-4 text-lg font-semibold">{t(`step${step}Title`)}</h3>
-                <p className="mt-2 text-fg-muted">{t(`step${step}Body`)}</p>
-              </li>
-            ))}
-          </ol>
+          <p className="mx-auto mt-5 max-w-[46ch] text-lg text-fg-muted">{t("closingBody")}</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/new" className="btn btn-primary">
+              {t("create")} <span className="arrow" aria-hidden>→</span>
+            </Link>
+            <Link href={`/join/${DEMO_CODE}`} className="btn btn-quiet">
+              {t("tryDemo")}
+            </Link>
+          </div>
         </section>
       </main>
-      <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-5 px-5 pb-10 text-sm text-fg-muted">
-        <p>{t("footer")}</p>
-        <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/docs">
-          {t("engineering")}
-        </Link>
-        <a
-          className="inline-flex min-h-11 items-center underline underline-offset-4"
-          href="https://github.com/GuilhermeEsdras/waitless"
+
+      <footer className="relative mx-auto w-full max-w-5xl overflow-hidden px-5 pb-10">
+        <p
+          className="reveal select-none text-center text-[clamp(4.5rem,21vw,15rem)] font-semibold leading-[0.8] tracking-[-0.06em] text-fg/[0.06]"
+          aria-hidden
         >
-          GitHub
-        </a>
+          waitless
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 text-sm text-fg-muted">
+          <p>{t("footer")}</p>
+          <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/docs">
+            {t("engineering")}
+          </Link>
+          <a className="inline-flex min-h-11 items-center underline underline-offset-4" href="https://github.com/GuilhermeEsdras/waitless">
+            GitHub
+          </a>
+        </div>
       </footer>
     </>
   );
