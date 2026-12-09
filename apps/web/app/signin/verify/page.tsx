@@ -31,7 +31,7 @@ export default function VerifyPage() {
       .then((session) => auth.verifyLink(session.csrfToken, token))
       .then(() => {
         sessionChanged();
-        router.replace("/account");
+        router.replace("/app");
       }, setError);
   }, [router]);
 

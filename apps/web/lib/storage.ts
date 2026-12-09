@@ -12,6 +12,21 @@ const safe = <T,>(fn: () => T, fallback: T) => {
 export const staffKeys = {
   get: (code: string) => safe(() => localStorage.getItem(`waitless:staff:${code}`), null),
   set: (code: string, key: string) => safe(() => localStorage.setItem(`waitless:staff:${code}`, key), undefined),
+  /** Every staff key on this device, so the dashboard can offer to claim queues made before sign-in. */
+  all: () =>
+    safe(
+      () =>
+        Object.keys(localStorage)
+          .filter((k) => k.startsWith("waitless:staff:"))
+          .map((k) => ({ code: k.slice("waitless:staff:".length), staffKey: localStorage.getItem(k) ?? "" })),
+      [] as { code: string; staffKey: string }[],
+    ),
+};
+
+/** The organization picked on the dashboard, for accounts that belong to more than one. */
+export const currentOrganization = {
+  get: () => safe(() => localStorage.getItem("waitless:organization"), null),
+  set: (id: string) => safe(() => localStorage.setItem("waitless:organization", id), undefined),
 };
 
 export const myTickets = {

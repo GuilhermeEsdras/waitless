@@ -56,7 +56,7 @@ export default function SignInPage() {
             <p className="mt-3 text-fg-muted" style={{ "--i": 1 } as React.CSSProperties}>{t("lead")}</p>
             {session?.account && (
               <p className="mt-6 text-sm">
-                <Link href="/account" className="font-semibold text-accent underline underline-offset-4">
+                <Link href="/app" className="font-semibold text-accent underline underline-offset-4">
                   {t("signedInAs", { email: session.account.email })}
                 </Link>
               </p>

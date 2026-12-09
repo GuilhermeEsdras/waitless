@@ -37,10 +37,10 @@ export function AccountLink() {
 
   return (
     <Link
-      href={account ? "/account" : "/signin"}
+      href={account ? "/app" : "/signin"}
       className="rounded-md text-sm font-medium text-fg-muted hover:text-fg"
     >
-      {account ? t("headerAccount") : t("headerSignIn")}
+      {account ? t("headerPlaces") : t("headerSignIn")}
     </Link>
   );
 }

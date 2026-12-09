@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { QRCodeSVG } from "qrcode.react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
-import { api, type CreatedQueue } from "@/lib/api";
+import { api, auth, type CreatedQueue } from "@/lib/api";
 import { appUrl, staffKeys } from "@/lib/storage";
 
 export default function NewQueuePage() {
@@ -17,6 +17,11 @@ export default function NewQueuePage() {
   const [error, setError] = useState<unknown>();
   const [created, setCreated] = useState<CreatedQueue>();
   const [copied, setCopied] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    auth.session().then((s) => setSignedIn(Boolean(s.account)), () => undefined);
+  }, []);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -82,6 +87,12 @@ export default function NewQueuePage() {
               {t("openDisplay")}
             </Link>
           </section>
+
+          <p className="no-print mt-10 border-t border-hairline pt-6 text-sm text-fg-muted">
+            <Link href="/app" className="underline underline-offset-4 hover:text-fg">
+              {t("keepIt")}
+            </Link>
+          </p>
         </main>
       </>
     );
@@ -98,6 +109,14 @@ export default function NewQueuePage() {
         <p className="mt-3 text-fg-muted" style={{ "--i": 1 } as React.CSSProperties}>
           {t("lead")}
         </p>
+        {signedIn && (
+          <p className="mt-5 rounded-md bg-surface p-4 text-sm shadow-[inset_0_0_0_1px_var(--hairline)]">
+            {t("signedIn")}{" "}
+            <Link href="/app" className="font-semibold text-accent underline underline-offset-4">
+              {t("goToPlaces")}
+            </Link>
+          </p>
+        )}
         <form onSubmit={submit} className="mt-8 grid gap-5" style={{ "--i": 2 } as React.CSSProperties}>
           <label className="grid gap-2">
             <span className="font-medium">{t("name")}</span>
