@@ -10,7 +10,13 @@
     "offline": "Reconnecting",
     "live": "Live",
     "queueCode": "Queue code",
-    "ahead": "{count, plural, =0 {You're next} one {# ahead of you} other {# ahead of you}}"
+    "ahead": "{count, plural, =0 {You're next} one {# ahead of you} other {# ahead of you}}",
+    "theme": "Theme",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeToggle": "Dark theme",
+    "languageLabel": "Language"
   },
   "errors": {
     "QUEUE_NOT_FOUND": "We couldn't find that queue. Check the code on the poster.",
@@ -68,7 +74,13 @@
     "liveServed": "served today",
     "liveConnecting": "Connecting",
     "closingTitle": "Your next line can be a QR code.",
-    "closingBody": "Create a queue in seconds. Staff call from their phone and any TV becomes the board."
+    "closingBody": "Create a queue in seconds. Staff call from their phone and any TV becomes the board.",
+    "screensEyebrow": "Real screens",
+    "screensTitle": "One line, three screens, all live",
+    "screensBody": "Captured from the running app. The customer's phone, the staff console and the TV by the door show the same line at the same moment.",
+    "screensPhone": "The customer's phone, the moment it's their turn",
+    "screensConsole": "The staff console: one tap calls the next person",
+    "screensTv": "The TV by the door, readable from across the room"
   },
   "engineering": {
     "back": "Back to Waitless",
@@ -211,5 +223,26 @@
     "signInBody": "Tap the button to sign in. The link works once and expires in 15 minutes.",
     "signInButton": "Sign in",
     "signInIgnore": "Didn't ask for this? Ignore this email. Nobody can sign in without the link."
+  },
+  "nav": {
+    "label": "Site menu",
+    "open": "Menu",
+    "close": "Close",
+    "sections": "On this page",
+    "home": "Home",
+    "homeBody": "Back to the start: what Waitless is and why it exists.",
+    "demoBody": "Take a real ticket. A bot serves the demo line, so you can watch it move.",
+    "createBody": "Name it, print the QR code and start calling people.",
+    "engineering": "Engineering",
+    "engineeringBody": "How it is built: events, Kafka, PostgreSQL and the tests that hold it together.",
+    "account": "Account",
+    "accountBody": "Sign in with a link in your email or with Google.",
+    "source": "Source code",
+    "sourceBody": "Every line is open on GitHub.",
+    "story": "The idea",
+    "how": "How it works",
+    "screens": "Screens",
+    "live": "Live",
+    "start": "Start"
   }
 }

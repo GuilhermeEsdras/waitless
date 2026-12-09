@@ -41,7 +41,7 @@
     aspect-ratio: 1;
     border-radius: 50%;
     filter: blur(70px);
-    opacity: 0.55;
+    opacity: var(--glow);
     will-change: transform;
   }
   .aurora::before {
@@ -54,12 +54,6 @@
     left: -20%;
     width: 45vmax;
     background: radial-gradient(closest-side, color-mix(in oklab, var(--color-cobalt-lift) 35%, transparent), transparent);
-  }
-  @media (prefers-color-scheme: light) {
-    .aurora::before,
-    .aurora::after {
-      opacity: 0.28;
-    }
   }
 
   /* A pointer-following glow; --mx and --my are set by a tiny script on the host element. */
@@ -422,5 +416,415 @@
   .card-lift:hover {
     transform: translateY(-3px);
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent), 0 18px 40px -24px color-mix(in oklab, var(--color-cobalt) 60%, transparent);
+  }
+}
+
+/* Theme toggle: the sun's rays fold away and a bite turns the core into a moon. */
+.theme-core {
+  transform-origin: 12px 12px;
+  transition: transform 500ms var(--ease-spring);
+}
+.theme-bite {
+  transition: transform 500ms var(--ease-spring);
+}
+.theme-rays {
+  transform-origin: 12px 12px;
+  transition: transform 500ms var(--ease-spring), opacity 300ms var(--ease-out);
+}
+:root[data-theme="dark"] .theme-core {
+  transform: scale(1.55);
+}
+:root[data-theme="dark"] .theme-bite {
+  transform: translate(-9px, 4px);
+}
+:root[data-theme="dark"] .theme-rays {
+  transform: rotate(-60deg) scale(0.4);
+  opacity: 0;
+}
+
+/* The theme switch draws the new page over the old one in a circle (see lib/theme.ts). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+
+/* ---------- Header: steps away while reading down, a scroll gauge under the bar ---------- */
+@layer components {
+  .site-header {
+    transition: transform 420ms var(--ease-out);
+  }
+  .site-header[data-hidden="true"] {
+    transform: translateY(calc(-100% - 0.5rem));
+  }
+  .scroll-gauge {
+    position: absolute;
+    inset: auto 1.5rem -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform-origin: left;
+    transform: scaleX(0);
+    opacity: 0;
+    transition: opacity 280ms var(--ease-out);
+  }
+  .site-header[data-scrolled="true"] .scroll-gauge {
+    opacity: 1;
+  }
+  .section-nav-active {
+    transition: clip-path 420ms var(--ease-in-out);
+  }
+
+  /* Menu button: two lines that cross into an X inside the open menu. */
+  .menu-lines {
+    display: grid;
+    gap: 5px;
+    width: 18px;
+  }
+  .menu-lines > span {
+    height: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 360ms var(--ease-spring);
+  }
+  .menu-lines.is-close > span:first-child {
+    transform: translateY(3.25px) rotate(45deg);
+  }
+  .menu-lines.is-close > span:last-child {
+    transform: translateY(-3.25px) rotate(-45deg);
+  }
+
+  /* The menu: a full-screen modal dialog that prints down from the top. */
+  .site-menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow-y: auto;
+    color: var(--fg);
+    background: color-mix(in oklab, var(--bg) 84%, transparent);
+    backdrop-filter: blur(14px) saturate(1.3);
+    clip-path: inset(0 0 100% 0 round 0 0 48px 48px);
+  }
+  .site-menu[open] {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+  .site-menu::backdrop {
+    background: transparent;
+  }
+  :root:has(.site-menu[open]) {
+    overflow: hidden;
+  }
+  .menu-links {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .menu-row {
+    display: block;
+    overflow: hidden;
+  }
+  .menu-link {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.15rem 0;
+    font-size: clamp(2rem, 6.2vw, 4.25rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+  }
+  .menu-num {
+    min-width: 2.6em;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--fg-muted);
+    transform: translateY(-0.4em);
+  }
+  .menu-label {
+    transition: transform 320ms var(--ease-out), color 200ms;
+  }
+  .menu-arrow {
+    font-size: 0.5em;
+    color: var(--accent);
+    opacity: 0;
+    transform: translateX(-0.5em);
+    transition: transform 320ms var(--ease-out), opacity 200ms;
+  }
+  .menu-link:focus-visible .menu-label,
+  .menu-link:hover .menu-label {
+    color: var(--accent);
+  }
+  .menu-link:focus-visible .menu-arrow,
+  .menu-link:hover .menu-arrow {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .scroll-gauge {
+      animation: gauge linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes gauge {
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .menu-link:hover .menu-label {
+      transform: translateX(0.35rem);
+    }
+    .menu-button:hover .menu-lines > span:first-child {
+      transform: translateX(3px);
+    }
+  }
+  .site-menu {
+    transition:
+      clip-path 640ms var(--ease-in-out),
+      display 640ms allow-discrete,
+      overlay 640ms allow-discrete;
+  }
+  @starting-style {
+    .site-menu[open] {
+      clip-path: inset(0 0 100% 0 round 0 0 48px 48px);
+    }
+  }
+  /* Each link rises out of its own line once the panel is mostly down. */
+  .site-menu[open] .menu-link {
+    animation: menu-rise 700ms var(--ease-out) backwards;
+    animation-delay: calc(220ms + var(--i, 0) * 55ms);
+  }
+  .site-menu[open] .menu-fade,
+  .site-menu[open] .menu-ticket {
+    animation: fade-up 600ms var(--ease-out) backwards 520ms;
+  }
+  @keyframes menu-rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+}
+
+/* ---------- The landing's 3D background (components/landing/scene.ts) ---------- */
+@layer components {
+  .landing-scene {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100lvh;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1400ms var(--ease-out);
+  }
+  :root[data-scene="on"] .landing-scene {
+    opacity: 1;
+  }
+  /* The dots take over from the static dot texture once the scene runs. */
+  .dot-grid {
+    transition: opacity 1400ms var(--ease-out);
+  }
+  :root[data-scene="on"] .dot-grid {
+    opacity: 0;
+  }
+}
+
+/* ---------- Real screens in device frames (components/landing/Screens.tsx) ---------- */
+@layer components {
+  .shot,
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .shot-dark,
+  :root[data-theme="dark"] .shot-light {
+    display: none;
+  }
+  :root[data-theme="dark"] .shot-dark {
+    display: block;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .shot-light {
+      display: none;
+    }
+    :root:not([data-theme]) .shot-dark {
+      display: block;
+    }
+  }
+
+  /* Phones: a swipeable row. Wide screens: one composition, TV behind, phone in front. */
+  .screens-stage {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 1rem 1.25rem 2rem;
+    margin-inline: -1.25rem;
+    scrollbar-width: none;
+  }
+  .screens-stage {
+    align-items: center;
+  }
+  .device {
+    flex: 0 0 84%;
+    scroll-snap-align: center;
+    margin: 0;
+  }
+  /* Narrow and first in the row on phones, so the row is not as tall as a phone. */
+  .device-phone {
+    flex-basis: 42%;
+    order: -1;
+  }
+  .device figcaption {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    color: var(--fg-muted);
+  }
+  .window {
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--hairline), 0 40px 80px -40px rgb(14 21 37 / 0.45);
+  }
+  .window-bar {
+    display: flex;
+    gap: 6px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .window-bar > span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--hairline);
+  }
+  .tv {
+    overflow: hidden;
+    padding: 0.45rem;
+    border-radius: 10px;
+    background: #05080f;
+    box-shadow: 0 40px 80px -40px rgb(14 21 37 / 0.6);
+  }
+  .tv .shot img {
+    border-radius: 4px;
+  }
+  .tv-stand {
+    width: 22%;
+    height: 0.6rem;
+    margin: 0 auto;
+    border-radius: 0 0 6px 6px;
+    background: color-mix(in oklab, var(--fg) 22%, transparent);
+  }
+  .phone {
+    overflow: hidden;
+    padding: 0.5rem;
+    border-radius: 2.3rem;
+    background: #05080f;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 50px 90px -40px rgb(14 21 37 / 0.65);
+  }
+  .phone .shot img {
+    border-radius: 1.85rem;
+  }
+
+  @media (min-width: 768px) {
+    .screens-stage {
+      position: relative;
+      display: block;
+      overflow: visible;
+      aspect-ratio: 16 / 10;
+      padding: 0;
+      margin: 3.5rem 0 0;
+      perspective: 1600px;
+    }
+    .device {
+      position: absolute;
+      order: 0;
+    }
+    .device figcaption {
+      position: absolute;
+      max-width: 18rem;
+      padding: 0.4rem 0.8rem;
+      border-radius: var(--radius-pill);
+      background: color-mix(in oklab, var(--surface) 88%, transparent);
+      box-shadow: inset 0 0 0 1px var(--hairline);
+      backdrop-filter: blur(8px);
+      font-size: 0.8125rem;
+    }
+    .device-tv {
+      top: 0;
+      right: 0;
+      width: 50%;
+    }
+    .device-tv figcaption {
+      top: -2.75rem;
+      right: 0;
+    }
+    .device-console {
+      top: 12%;
+      left: 0;
+      width: 64%;
+      z-index: 1;
+    }
+    .device-console figcaption {
+      bottom: -3rem;
+      left: 0;
+    }
+    .device-phone {
+      right: 7%;
+      bottom: -6%;
+      width: 21%;
+      z-index: 2;
+    }
+    .device-phone figcaption {
+      right: 105%;
+      bottom: 12%;
+      width: max-content;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .device-body {
+    transition: transform 500ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .device:hover .device-body {
+      transform: translateY(-10px);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    @media (min-width: 768px) {
+      /* Each device swings up from a tilt as it scrolls in, the back one later: parallax depth. */
+      .device {
+        animation: device-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 5% cover 42%;
+        transform-origin: 50% 100%;
+      }
+      .device-tv {
+        animation-range: entry 15% cover 50%;
+      }
+      .device-phone {
+        animation-range: entry 0% cover 36%;
+      }
+      @keyframes device-rise {
+        from {
+          opacity: 0;
+          transform: translateY(16%) rotateX(24deg) scale(0.9);
+        }
+      }
+    }
   }
 }
