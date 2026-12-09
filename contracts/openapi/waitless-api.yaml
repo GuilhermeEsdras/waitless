@@ -654,6 +654,24 @@ paths:
           description: The request was refused; see code
       tags:
       - queue-admin-controller
+  /api/push/config:
+    get:
+      operationId: config
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PushConfigResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - push-controller
   /api/queues:
     post:
       operationId: create
@@ -1108,6 +1126,57 @@ paths:
           description: The request was refused; see code
       tags:
       - queue-controller
+  /api/tickets/{token}/push:
+    delete:
+      operationId: unsubscribe
+      parameters:
+      - in: path
+        name: token
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UnsubscribePushRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - push-controller
+    post:
+      operationId: subscribe
+      parameters:
+      - in: path
+        name: token
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscribePushRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - push-controller
 components:
   schemas:
     AcceptedInvite:
@@ -1692,6 +1761,18 @@ components:
       required:
       - code
       - status
+    PushConfigResponse:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        publicKey:
+          type:
+          - string
+          - "null"
+      required:
+      - enabled
+      - publicKey
     QueueCard:
       type: object
       properties:
@@ -1840,6 +1921,32 @@ components:
         timeout:
           type: integer
           format: int64
+    SubscribePushRequest:
+      type: object
+      properties:
+        auth:
+          type: string
+          maxLength: 128
+          minLength: 0
+        endpoint:
+          type: string
+          maxLength: 2048
+          minLength: 0
+        locale:
+          type:
+          - string
+          - "null"
+          maxLength: 16
+          minLength: 0
+        p256dh:
+          type: string
+          maxLength: 256
+          minLength: 0
+      required:
+      - auth
+      - endpoint
+      - locale
+      - p256dh
     TakeTicketRequest:
       type: object
       properties:
@@ -1937,6 +2044,15 @@ components:
       - queueName
       - queueStatus
       - status
+    UnsubscribePushRequest:
+      type: object
+      properties:
+        endpoint:
+          type: string
+          maxLength: 2048
+          minLength: 0
+      required:
+      - endpoint
     UpdateQueueRequest:
       type: object
       properties:
