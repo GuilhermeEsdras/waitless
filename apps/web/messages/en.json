@@ -528,5 +528,30 @@
     "step2": "Your phone shows how many people are ahead of you.",
     "step3Title": "Come back",
     "step3": "When it's your turn, your phone tells you. Keep the page open."
+  },
+  "push": {
+    "title": "Phone alerts",
+    "lead": "We can ping this phone when you're 3 away and when it's your turn, even with the browser closed.",
+    "enable": "Turn on alerts",
+    "enabling": "Turning on",
+    "enabled": "Alerts are on for this ticket.",
+    "disable": "Turn off",
+    "blocked": "Notifications are blocked in your browser settings.",
+    "iosHint": "On iPhone, tap Share and Add to Home Screen to get alerts even with the browser closed.",
+    "error": "We couldn't turn on alerts on this browser.",
+    "nearTitle": "{queue}: almost your turn",
+    "nearBodyOne": "Ticket {number}: 1 person ahead of you.",
+    "nearBodyMany": "Ticket {number}: {count} people ahead of you.",
+    "calledTitle": "You're up: {number}",
+    "calledBodyDesk": "{queue}: head to {desk}.",
+    "calledBodyNoDesk": "{queue}: head to the counter."
+  },
+  "offline": {
+    "badge": "Offline",
+    "title": "You're offline right now",
+    "body": "We kept your last ticket here. Check your signal and try again to see live updates.",
+    "emptyBody": "Check your signal and try again when you're back online.",
+    "retry": "Try again",
+    "backHome": "Back to Waitless"
   }
 }
