@@ -1,17 +1,30 @@
 package tech.esdras.waitless;
 
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * App settings bound from {@code waitless.*}.
  *
  * @param webOrigins browser origins allowed to call the API (strict CORS allow-list)
+ * @param webUrl where the web app lives, base path included; sign-in links point there
  * @param tokenPepper server secret mixed into ticket tokens; only token hashes are stored
  * @param demo the public demo queue served by a bot
+ * @param mail who sign-in emails come from, and the Resend key that sends them in production
+ * @param google the Google OAuth client; Google sign-in is off while it is blank
  */
 @ConfigurationProperties("waitless")
-public record WaitlessProperties(List<String> webOrigins, String tokenPepper, Demo demo) {
+public record WaitlessProperties(List<String> webOrigins, String webUrl, String tokenPepper, Demo demo, Mail mail, Google google) {
 
     public record Demo(boolean enabled, String code, long tickMillis) {}
+
+    public record Mail(String from, @Nullable String resendApiKey) {}
+
+    public record Google(@Nullable String clientId, @Nullable String clientSecret) {
+
+        public boolean enabled() {
+            return clientId != null && !clientId.isBlank() && clientSecret != null && !clientSecret.isBlank();
+        }
+    }
 }

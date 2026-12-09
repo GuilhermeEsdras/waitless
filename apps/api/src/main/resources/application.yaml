@@ -41,11 +41,25 @@ spring:
   mvc:
     async:
       request-timeout: -1
+  session:
+    jdbc:
+      initialize-schema: never
+      table-name: spring_session
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
 
 server:
   port: ${PORT:8080}
   shutdown: graceful
   forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: 30d
+      cookie:
+        name: WAITLESS_SESSION
+        http-only: true
+        same-site: lax
 
 springdoc:
   api-docs:
@@ -66,6 +80,13 @@ management:
 
 waitless:
   web-origins: ${WEB_ORIGINS:http://localhost:3000}
+  web-url: ${WEB_URL:http://localhost:3000/waitless}
+  mail:
+    from: ${MAIL_FROM:Waitless <no-reply@mail.esdras.tech>}
+    resend-api-key: ${RESEND_API_KEY:}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}
   token-pepper: ${TOKEN_PEPPER:local-development-pepper-not-for-production-use}
   demo:
     enabled: ${DEMO_ENABLED:true}
@@ -79,6 +100,9 @@ spring:
   config:
     activate:
       on-profile: prod
+  session:
+    jdbc:
+      cleanup-cron: "0 */30 * * * *"
   kafka:
     security:
       protocol: SASL_SSL
@@ -90,3 +114,12 @@ spring:
       ssl.truststore.certificates: ${KAFKA_CA_PEM}
       basic.auth.credentials.source: USER_INFO
       basic.auth.user.info: ${SCHEMA_REGISTRY_USER_INFO}
+
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
+
+waitless:
+  web-url: ${WEB_URL:https://lab.esdras.tech/waitless}

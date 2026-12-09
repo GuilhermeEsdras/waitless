@@ -10,6 +10,82 @@ info:
 servers:
 - url: https://waitless-api.esdras.tech
 paths:
+  /api/auth/magic-link:
+    post:
+      operationId: requestLink
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MagicLinkRequest"
+        required: true
+      responses:
+        "202":
+          description: Accepted
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - auth-controller
+  /api/auth/magic-link/verify:
+    post:
+      operationId: verify
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionView"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - auth-controller
+  /api/auth/session:
+    get:
+      operationId: session
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionView"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - auth-controller
+  /api/auth/sign-out:
+    post:
+      operationId: signOut
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - auth-controller
   /api/queues:
     post:
       operationId: create
@@ -334,6 +410,20 @@ paths:
       - queue-controller
 components:
   schemas:
+    AccountView:
+      type: object
+      properties:
+        email:
+          type: string
+        id:
+          type: string
+        name:
+          type:
+          - string
+          - "null"
+      required:
+      - email
+      - id
     Board:
       type: object
       properties:
@@ -457,6 +547,20 @@ components:
       - ILLEGAL_TRANSITION
       - INVALID_INPUT
       - STAFF_KEY_INVALID
+      - SIGN_IN_LINK_INVALID
+      - NOT_SIGNED_IN
+      - REQUEST_FORBIDDEN
+    MagicLinkRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        locale:
+          type:
+          - string
+          - "null"
+      required:
+      - email
     Problem:
       type: object
       properties:
@@ -472,6 +576,20 @@ components:
       required:
       - code
       - status
+    SessionView:
+      type: object
+      properties:
+        account:
+          anyOf:
+          - $ref: "#/components/schemas/AccountView"
+          - type: "null"
+        csrfToken:
+          type: string
+        google:
+          type: boolean
+      required:
+      - csrfToken
+      - google
     SseEmitter:
       type: object
       properties:
@@ -549,6 +667,13 @@ components:
       - queueName
       - queueStatus
       - status
+    VerifyRequest:
+      type: object
+      properties:
+        token:
+          type: string
+      required:
+      - token
     Waiting:
       type: object
       properties:

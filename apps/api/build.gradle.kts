@@ -11,6 +11,10 @@ dependencies {
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.spring.boot.starter.validation)
+    implementation(libs.spring.boot.starter.security)
+    implementation(libs.spring.boot.starter.security.oauth2.client)
+    implementation(libs.spring.boot.starter.session.jdbc)
+    implementation(libs.spring.boot.starter.mail)
     implementation(libs.springdoc.openapi)
     implementation(libs.spring.boot.starter.jdbc)
     implementation(libs.spring.boot.starter.flyway)
@@ -29,6 +33,7 @@ dependencies {
 
     testImplementation(libs.spring.boot.starter.test)
     testImplementation(libs.spring.boot.starter.webmvc.test)
+    testImplementation(libs.spring.boot.starter.security.test)
     testImplementation(libs.spring.boot.testcontainers)
     testImplementation(libs.spring.modulith.starter.test)
     testImplementation(libs.testcontainers.postgresql)
@@ -39,6 +44,11 @@ dependencies {
 
 springBoot {
     mainClass = "tech.esdras.waitless.WaitlessApplication"
+}
+
+// UI copy has one home, the web app's message files; the sign-in email reads its words from there.
+tasks.processResources {
+    from("../web/messages") { into("messages") }
 }
 
 tasks.test {
