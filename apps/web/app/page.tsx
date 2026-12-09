@@ -3,8 +3,11 @@ import { getTranslations } from "next-intl/server";
 import { Header } from "@/components/Header";
 import { HeroTicket } from "@/components/landing/HeroTicket";
 import { HowItWorks } from "@/components/landing/HowItWorks";
+import { LandingScene } from "@/components/landing/LandingScene";
 import { LineStory } from "@/components/landing/LineStory";
 import { LiveDemo } from "@/components/landing/LiveDemo";
+import { Magnetic } from "@/components/landing/Magnetic";
+import { Screens } from "@/components/landing/Screens";
 import { Spotlight } from "@/components/landing/Spotlight";
 import { Mark } from "@/components/Mark";
 
@@ -23,18 +26,27 @@ function RisingWords({ text, offset = 0 }: { text: string; offset?: number }) {
 
 export default async function Home() {
   const t = await getTranslations("home");
+  const nav = await getTranslations("nav");
   const places = t.raw("places") as string[];
+  const sections = [
+    { id: "story", label: nav("story") },
+    { id: "how-it-works", label: nav("how") },
+    { id: "screens", label: nav("screens") },
+    { id: "live", label: nav("live") },
+    { id: "start", label: nav("start") },
+  ];
 
   return (
     <>
-      <Header />
+      <Header sections={sections} />
+      <LandingScene />
       <main className="overflow-x-clip">
-        <section className="relative isolate">
+        <section id="top" className="relative isolate">
           <div className="aurora" aria-hidden />
           <div className="dot-grid absolute inset-0 -z-10 opacity-70" aria-hidden />
           <Spotlight />
           <div className="mx-auto grid w-full max-w-5xl items-center gap-14 px-5 pb-20 pt-12 md:min-h-[calc(100dvh-5rem)] md:grid-cols-[1.1fr_0.9fr] md:pt-6">
-            <div>
+            <div data-scene-quiet>
               <p className="stagger font-mono text-sm text-fg-muted">
                 <span className="inline-flex items-center gap-2 rounded-full bg-surface/70 px-3 py-1 shadow-[inset_0_0_0_1px_var(--hairline)] backdrop-blur">
                   <span className="live-dot text-accent" aria-hidden />
@@ -49,9 +61,11 @@ export default async function Home() {
                   {t("lead")}
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3" style={{ "--i": 1 } as React.CSSProperties}>
-                  <Link href={`/join/${DEMO_CODE}`} className="btn btn-primary">
-                    {t("tryDemo")} <span className="arrow" aria-hidden>→</span>
-                  </Link>
+                  <Magnetic>
+                    <Link href={`/join/${DEMO_CODE}`} className="btn btn-primary">
+                      {t("tryDemo")} <span className="arrow" aria-hidden>→</span>
+                    </Link>
+                  </Magnetic>
                   <Link href="/new" className="btn btn-quiet">
                     {t("create")}
                   </Link>
@@ -80,9 +94,10 @@ export default async function Home() {
 
         <LineStory />
         <HowItWorks />
+        <Screens />
         <LiveDemo code={DEMO_CODE} />
 
-        <section className="reveal relative isolate mx-auto w-full max-w-5xl px-5 pb-16 pt-10 text-center">
+        <section id="start" className="reveal relative isolate mx-auto w-full max-w-5xl px-5 pb-16 pt-10 text-center">
           <h2 className="mx-auto max-w-[16ch] text-[clamp(2.25rem,5.5vw,4rem)] font-semibold leading-[1.02] tracking-[-0.04em]">
             {t("closingTitle")}
           </h2>
