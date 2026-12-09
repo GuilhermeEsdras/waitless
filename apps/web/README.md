@@ -1,93 +1,273 @@
-# apps/web
+<a id="top"></a>
 
-The Next.js 16 app (React 19, TypeScript, Tailwind CSS 4) behind every screen: landing, join,
-ticket, staff console and TV board. It is served under the `/waitless` base path, so it can live
-at `lab.esdras.tech/waitless` behind a rewrite. API calls and Server-Sent Events go straight to
-the API, never through serverless functions.
+<p align="center">
+  <a href="../../README.md">
+    <img src="../../docs/brand/assets/icon.svg" alt="Waitless" width="38">
+  </a>
+</p>
+
+<h1 align="center">apps/web</h1>
+
+<p align="center">
+  <strong>Four real-world interfaces (landing, customer ticket, staff console, TV board) in one Serwist-powered Next.js PWA.</strong>
+</p>
+
+<p align="center">
+  <img alt="Next.js 16.5" src="https://img.shields.io/badge/Next.js_16.5-000000?style=flat-square&logo=nextdotjs&logoColor=white">
+  <img alt="React 19" src="https://img.shields.io/badge/React_19-149ECA?style=flat-square&logo=react&logoColor=white">
+  <img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript_5.9-3178C6?style=flat-square&logo=typescript&logoColor=white">
+  <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
+  <img alt="next-intl" src="https://img.shields.io/badge/next--intl-4.16-2f4ae0?style=flat-square">
+  <img alt="Serwist PWA" src="https://img.shields.io/badge/Serwist_PWA-5A0FC8?style=flat-square&logo=pwa&logoColor=white">
+  <img alt="Three.js" src="https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white">
+  <img alt="GSAP" src="https://img.shields.io/badge/GSAP_3.15-88CE02?style=flat-square&logo=greensock&logoColor=white">
+  <img alt="Playwright" src="https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white">
+  <img alt="Vercel" src="https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white">
+</p>
+
+<p align="center">
+  📍 <a href="../../README.md">Waitless</a> / <strong>apps/web</strong> · Step 2 of 8<br>
+  <a href="../api/README.md">api</a> · <strong>web</strong> · <a href="../../contracts/README.md">contracts</a> · <a href="../../design/README.md">design</a> · <a href="../../build-logic/README.md">build-logic</a> · <a href="../../infra/README.md">infra</a> · <a href="../../scripts/README.md">scripts</a> · <a href="../../docs/README.md">docs</a>
+</p>
+
+---
+
+## Table of Contents
+
+- [Why this folder exists](#why-this-folder-exists)
+- [Real screens in action](#real-screens-in-action)
+- [Data flow and PWA resilience](#data-flow-and-pwa-resilience)
+- [Code highlights from the real codebase](#code-highlights-from-the-real-codebase)
+- [Screens and routes](#screens-and-routes)
+- [Deep-dive references](#deep-dive-references)
+- [Run and verify](#run-and-verify)
+
+## Why this folder exists
+
+Customers waiting at a clinic are holding a phone on shaky mobile data. Receptionists are tapping
+through a line on a shared tablet. A lobby TV sits mounted across the room showing big condensed
+numbers. Shipping three separate frontend repos for those surfaces would slow down every change.
+
+`apps/web` puts every surface inside **one Next.js App Router codebase** served cleanly under the
+`/waitless` basePath ([`next.config.ts`](next.config.ts)), while keeping strict boundaries:
+- API requests and long-lived SSE streams go **directly from the browser to the API** (never through Vercel serverless functions, keeping costs at $0 and streams alive).
+- All types are generated straight from `waitless-api.yaml` (`pnpm generate`), so breaking backend changes fail TypeScript before code ships.
+- Every user-facing string lives in [`messages/en.json`](messages/en.json) and [`messages/pt-BR.json`](messages/pt-BR.json), with CI failing on missing keys.
+
+## Real screens in action
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="app/t/%5Btoken%5D/page.tsx"><img src="../../docs/screenshots/en/ticket-called.png" alt="Customer your turn screen" width="220"></a><br>
+      <sub><b>Customer Ticket</b>: blue alert, chime, vibration, Web Push</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="app/console/%5Bcode%5D/page.tsx"><img src="../../docs/screenshots/en/console.png" alt="Staff console"></a><br>
+      <sub><b>Staff Console</b>: desks, call next, recall, walk-ins, live viewers</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="app/display/%5Bcode%5D/page.tsx"><img src="../../docs/screenshots/en/display.png" alt="TV display board"></a><br>
+      <sub><b>TV Board</b>: now serving, next up, QR code to join</sub>
+    </td>
+  </tr>
+</table>
+
+## Data flow and PWA resilience
+
+```mermaid
+flowchart LR
+  subgraph Surfaces["Browser Surfaces (/waitless)"]
+    Phone["Customer Phone<br/>/join · /t/{token}"]
+    Staff["Staff Console<br/>/app · /console/{code}"]
+    TV["TV Display<br/>/display"]
+  end
+
+  SW["Serwist Service Worker<br/>(public/sw.js)"]
+  API["Waitless API<br/>(Direct REST + SSE)"]
+  BG["Background Sync<br/>waitless-leave-queue"]
+  Offline["Offline Shell<br/>/waitless/offline"]
+
+  Phone & Staff & TV <-->|REST + EventSource| API
+  Phone -->|static & nav cache| SW
+  SW -.->|offline DELETE /api/tickets| BG -.->|replayed on signal| API
+  SW -.->|no network| Offline
+  API -->|Web Push VAPID| SW -->|showNotification| Phone
+```
+
+## Code highlights from the real codebase
+
+### 1. Live SSE stream with automatic snapshot resync
+
+When a phone wakes from sleep or changes between Wi-Fi and 4G, [`useQueueStream.ts`](lib/useQueueStream.ts)
+reopens `EventSource`, propagates `viewers` presence counts, and triggers a fresh snapshot on `visibilitychange`:
+
+```ts
+export function useQueueStream(
+  queueId: string | undefined,
+  onUpdate: (update: QueueUpdate | null) => void,
+  options?: StreamOptions,
+) {
+  const [connected, setConnected] = useState(false);
+  // ...refs keep callbacks fresh without reopening EventSource
+  const role = options?.role ?? "viewer";
+
+  useEffect(() => {
+    if (!queueId) return;
+    const query = role !== "viewer" ? `?role=${encodeURIComponent(role)}` : "";
+    const source = new EventSource(`${API_URL}/api/streams/queues/${queueId}${query}`);
+    source.onopen = () => {
+      setConnected(true);
+      callback.current(null);
+    };
+    source.onerror = () => setConnected(false);
+    source.addEventListener("queue", (event) => callback.current(JSON.parse((event as MessageEvent).data)));
+    source.addEventListener("viewers", (event) => {
+      const data = JSON.parse((event as MessageEvent).data) as { viewers: number };
+      viewersCallback.current?.(data.viewers);
+    });
+    const refresh = () => document.visibilityState === "visible" && callback.current(null);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { source.close(); document.removeEventListener("visibilitychange", refresh); };
+  }, [queueId, role]);
+
+  return connected;
+}
+```
+
+### 2. Offline-tolerant Service Worker with Serwist & Background Sync
+
+Bundled by [`scripts/build-sw.mjs`](scripts/build-sw.mjs), [`worker/sw.ts`](worker/sw.ts) caches static
+assets, gives queue snapshots a 3-second network timeout, queues offline "leave the line" actions, and
+renders incoming Web Push alerts:
+
+```ts
+// Leaving a line while offline is queued with Background Sync and replayed when signal returns.
+{
+  matcher: ({ request, url }) => request.method === "DELETE" && LEAVE_TICKET_RE.test(url.pathname),
+  method: "DELETE",
+  handler: new NetworkOnly({
+    plugins: [
+      new BackgroundSyncPlugin("waitless-leave-queue", {
+        maxRetentionTime: 60 * 12,
+      }),
+    ],
+  }),
+}
+```
+
+## Screens and routes
+
+| Route (under `/waitless`) | Audience | Live updates | Source |
+|---|---|---|---|
+| `/` | Public landing page, Three.js hero, live demo preview | Yes (demo) | [`app/page.tsx`](app/page.tsx) |
+| `/docs` | Public engineering overview | No | [`app/docs/page.tsx`](app/docs/page.tsx) |
+| `/app` | Owner/manager dashboard: onboarding, rename, locations, recent activity | No | [`app/app/page.tsx`](app/app/page.tsx) |
+| `/app/team` | Team directory, roles, invites | No | [`app/app/team/page.tsx`](app/app/team/page.tsx) |
+| `/invite` | Accept email invite (`#token=...`) | No | [`app/invite/page.tsx`](app/invite/page.tsx) |
+| `/new` | Zero-signup instant queue generator | No | [`app/new/page.tsx`](app/new/page.tsx) |
+| `/join/{code}` | Customer QR check-in screen | No | [`app/join/%5Bcode%5D/page.tsx`](app/join/%5Bcode%5D/page.tsx) |
+| `/t/{token}` | Customer live ticket, sound, vibration, wake lock, push toggle | SSE + Push | [`app/t/%5Btoken%5D/page.tsx`](app/t/%5Btoken%5D/page.tsx) |
+| `/console/{code}` | Staff console (session or `#key=...` fragment), desk pills, walk-ins | SSE | [`app/console/%5Bcode%5D/page.tsx`](app/console/%5Bcode%5D/page.tsx) |
+| `/poster/{code}` | Printable QR poster (A4 or Letter) | No | [`app/poster/%5Bcode%5D/page.tsx`](app/poster/%5Bcode%5D/page.tsx) |
+| `/display` | TV pairing mode (6-char code -> paired queue board) | SSE | [`app/display/page.tsx`](app/display/page.tsx) |
+| `/display/{code}` | Direct TV board link | SSE | [`app/display/%5Bcode%5D/page.tsx`](app/display/%5Bcode%5D/page.tsx) |
+| `/signin` & `/signin/verify` | Magic-link & Google sign-in | No | [`app/signin/page.tsx`](app/signin/page.tsx) |
+| `/account` | Signed-in account profile and sign-out | No | [`app/account/page.tsx`](app/account/page.tsx) |
+| `/offline` & Error views | Offline PWA fallback + branded 404 / 500 views | No | [`app/offline/page.tsx`](app/offline/page.tsx) |
+
+## Deep-dive references
+
+<details>
+<summary>📂 Complete frontend folder structure</summary>
 
 ```text
 apps/web
-├── app/                       App Router, one folder per screen
-│   ├── layout.tsx             Fonts, theme, metadata, Open Graph and app icons
-│   ├── page.tsx               Landing page
-│   ├── docs/                  Engineering overview and links to the source
-│   ├── app/                   The owner's places: onboarding, queues per location, claiming;
-│   │                          team/ lists members, roles and invites
-│   ├── invite/                Join a team from an email invite
-│   ├── new/                   Create a queue without an account: QR code, staff link, TV link
-│   ├── join/[code]/           Take a ticket after scanning the QR code
-│   ├── t/[token]/             The customer's live ticket ("your turn" screen)
-│   ├── console/[code]/        Staff console: call next, recall, served, missed, walk-ins, TVs
-│   ├── poster/[code]/         Printable QR poster in the queue's language, A4 or Letter
-│   ├── display/               TV pairing: shows a code, then the paired queue's board
-│   ├── display/[code]/        Full-screen TV board by the queue's link
-│   ├── signin/                Sign in with an email link or Google; verify/ opens the link
-│   ├── account/               Who is signed in, sign out
-│   ├── manifest.ts            Web app manifest (installable, maskable icons)
-│   ├── globals.css            Tailwind layers and base styles
-│   ├── motion.css             Every CSS animation, all behind prefers-reduced-motion
-│   └── tokens.css             Generated from design/tokens.json (not committed)
-├── components/                Header, SiteMenu (full-screen dialog), SectionNav, ThemeToggle,
-│   │                          AccountLink, LanguageSwitch, Ticket, Mark, LineDots, ErrorNote
-│   ├── places/                Onboarding, QueueItem, AddForm (the /app dashboard)
-│   ├── console/               Screens (pair and unpair TVs)
-│   ├── display/               Board (the TV board, shared by both display routes)
-│   └── landing/               HeroTicket, LineStory, HowItWorks, Screens and DeviceTrio (the
-│                              three screens as a prototype you can press), LiveDemo,
-│                              ForBusiness (features and FAQ), Spotlight, Magnetic,
-│                              LandingScene and scene.ts (Three.js hero line)
+├── app/                       App Router pages, globals.css, motion.css, manifest.ts,
+│                              not-found.tsx, error.tsx, global-error.tsx, tokens.css (generated)
+├── components/
+│   ├── Header.tsx, HeaderShell.tsx, SiteMenu.tsx, SectionNav.tsx
+│   ├── Skeleton.tsx           Accessible skeleton loaders for every backend-loading screen
+│   ├── PushToggle.tsx         Web Push subscription toggle inside /t/[token]
+│   ├── ServiceWorker.tsx      Registers /waitless/sw.js from root layout
+│   ├── Ticket.tsx, Mark.tsx, LineDots.tsx, ThemeToggle.tsx, LanguageSwitch.tsx
+│   ├── places/                Onboarding, QueueItem, AddForm, LocationSettings, RecentActivity
+│   ├── console/               Screens (pair/unpair TVs from the staff console)
+│   ├── display/               Board (shared TV board component)
+│   └── landing/               HeroTicket, LineStory, HowItWorks, DeviceTrio, LiveDemo,
+│                              ForBusiness, Spotlight, Magnetic, LandingScene & scene.ts
+├── worker/
+│   ├── sw.ts                  Serwist service worker source (precache, Background Sync, Web Push)
+│   └── tsconfig.json
 ├── lib/
-│   ├── gsap.ts                Loads GSAP and ScrollTrigger on demand (landing only)
-│   ├── theme-script.ts        Inline script that applies the saved theme before first paint
-│   ├── theme.ts               useTheme and setThemePref (with a View Transition reveal)
-│   ├── api.ts                 API client; commands send an Idempotency-Key, session calls a CSRF token;
-│   │                          staff calls use a staff key or the session (StaffAuth)
-│   ├── api-schema.ts          Generated from contracts/openapi (not committed)
-│   ├── useQueueStream.ts      SSE hook: snapshot first, then events applied by sequence
-│   ├── useLatest.ts           Loads a snapshot and reloads it on demand
-│   └── storage.ts             Staff keys, the customer's tickets and the chosen organization
-├── e2e/live-queue.spec.ts     Playwright: staff laptop, TV and two phones in one line, live
-├── e2e/sign-in.spec.ts        Playwright: the link from the email signs in once, then sign out
-├── e2e/places.spec.ts         Playwright: set up a place and run its queue; claim a queue from /new
-├── e2e/mail.ts                Reads links from Mailpit, signs in
-├── i18n/request.ts            Picks en or pt-BR from the saved choice or the browser
-├── messages/                  en.json (source) and pt-BR.json, the only place for UI copy
-├── public/                    Icons, maskable icons, Open Graph images
+│   ├── api.ts                 Typed fetch client with Idempotency-Key & X-CSRF-TOKEN
+│   ├── api-schema.ts          Generated by openapi-typescript (gitignored)
+│   ├── useQueueStream.ts      SSE client hook
+│   ├── useLatest.ts           Snapshot fetcher
+│   ├── gsap.ts                Lazy-loaded GSAP + ScrollTrigger (landing only)
+│   ├── theme.ts & theme-script.ts Dark/light theme state + zero-flash boot script
+│   └── storage.ts             Staff keys, saved tickets, active org selection
+├── messages/                  en.json (source) and pt-BR.json (parity enforced in CI)
+├── public/                    Icons, maskable icons, Open Graph PNGs, built sw.js
 ├── scripts/
-│   ├── tokens.mjs             design/tokens.json → app/tokens.css (runs before dev and build)
-│   └── check-messages.mjs     Fails when en and pt-BR do not have the same keys
-├── next.config.ts             basePath /waitless, dev origins for testing on other devices
-├── playwright.config.ts       Starts the API and a production build, reuses them if running
-└── .env.example               NEXT_PUBLIC_API_URL, WAITLESS_DEV_HOSTS
+│   ├── tokens.mjs             design/tokens.json -> app/tokens.css
+│   ├── build-sw.mjs           esbuild bundle for worker/sw.ts -> public/sw.js
+│   └── check-messages.mjs     Verifies en.json and pt-BR.json key parity
+└── e2e/                       Multi-device Playwright suite + Mailpit helper
 ```
 
-## Screens
+</details>
 
-| Route | Who uses it | Live updates |
+<details>
+<summary>🎭 Playwright multi-device E2E suite (apps/web/e2e)</summary>
+
+| Spec | What it drives | Source |
 |---|---|---|
-| `/waitless` | Anyone | No |
-| `/waitless/docs` | Anyone | No |
-| `/waitless/app` | Owner, manager, staff (signed in) | No |
-| `/waitless/app/team` | Everyone on the team; owners and managers invite | No |
-| `/waitless/invite` | Someone invited by email (`#token=…`) | No |
-| `/waitless/new` | Anyone trying it without an account | No |
-| `/waitless/join/{code}` | Customer, from the QR code | No |
-| `/waitless/t/{token}` | Customer, while waiting | Yes, SSE |
-| `/waitless/console/{code}` | Staff, signed in; or with a staff link `#key=…` (the key sits in the URL fragment, which browsers never send to a server) | Yes, SSE |
-| `/waitless/poster/{code}` | Owner or staff printing the queue's QR poster (A4 or Letter) | No |
-| `/waitless/display` | A TV paired with the code it shows; staff type it in the console | Yes, SSE |
-| `/waitless/display/{code}` | Any TV with a browser, by the queue's link | Yes, SSE |
+| Live Queue | Staff laptop, TV display, and two customer phones updating live without reload | [`live-queue.spec.ts`](e2e/live-queue.spec.ts) |
+| Sign-In | Magic-link email read via Mailpit API, single-use check, sign-out | [`sign-in.spec.ts`](e2e/sign-in.spec.ts) |
+| Places | Organization onboarding, location creation, queue claiming from `/new` | [`places.spec.ts`](e2e/places.spec.ts) |
+| Team | Role-based invites, acceptance flow, role updates, member removal | [`team.spec.ts`](e2e/team.spec.ts) |
+| Display Pairing | TV pairing code issuance, console binding, live update, unpairing reset | [`display-pairing.spec.ts`](e2e/display-pairing.spec.ts) |
+| Poster | Printable QR poster rendering across A4 and Letter layouts | [`poster.spec.ts`](e2e/poster.spec.ts) |
 
-## Run
+</details>
+
+<details>
+<summary>⚙️ Environment variables and build generation</summary>
+
+| Variable | Purpose | Source |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | Direct API origin (e.g. `http://localhost:8080` or `https://waitless-api.esdras.tech`) | [`.env.example`](.env.example) |
+| `WAITLESS_DEV_HOSTS` | Comma-separated LAN IPs for testing real phones over local Wi-Fi | [`next.config.ts`](next.config.ts) |
+
+Running `pnpm generate` executes three steps cleanly in order:
+1. `node scripts/tokens.mjs` -> generates `app/tokens.css` from `design/tokens.json`
+2. `openapi-typescript` -> generates `lib/api-schema.ts` from `contracts/openapi/waitless-api.yaml`
+3. `node scripts/build-sw.mjs` -> bundles `worker/sw.ts` into `public/sw.js` with `esbuild`
+
+</details>
+
+## Run and verify
 
 ```bash
-pnpm install
-pnpm dev                 # http://localhost:3000/waitless, API on http://localhost:8080
-pnpm generate            # app/tokens.css and lib/api-schema.ts (runs before dev, build, typecheck)
-pnpm typecheck
-pnpm check:messages
-pnpm build && pnpm start # production build, as deployed
-pnpm test:e2e            # Playwright, four devices at once (needs scripts/up.sh)
+pnpm --dir apps/web install
+pnpm --dir apps/web dev             # http://localhost:3000/waitless
+pnpm --dir apps/web check:messages  # Verify EN and PT-BR translation keys match
+pnpm --dir apps/web typecheck       # Regenerates tokens/schema/sw + runs tsc
+pnpm --dir apps/web build           # Production Next.js build
+pnpm --dir apps/web test:e2e        # Multi-device Playwright tests (run scripts/up.sh first)
 ```
 
-Testing with phones on the same Wi-Fi: [LOCAL-DEV](../../docs/en/LOCAL-DEV.md#5-test-with-two-or-more-devices).
+> [!TIP]
+> Testing with real phones on the same Wi-Fi? Follow the step-by-step LAN checklist in
+> [`docs/en/LOCAL-DEV.md`](../../docs/en/LOCAL-DEV.md#5-test-with-two-or-more-devices).
+
+---
+
+<table width="100%">
+  <tr>
+    <td align="left" width="33%"><a href="../api/README.md">← Previous: apps/api</a></td>
+    <td align="center" width="34%"><a href="../../README.md">⌂ Repository Home</a> · <a href="#top">↑ Back to top</a></td>
+    <td align="right" width="33%"><a href="../../contracts/README.md">Next: contracts →</a></td>
+  </tr>
+</table>
