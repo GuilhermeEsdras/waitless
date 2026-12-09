@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { sessionChanged } from "@/components/AccountLink";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
+import { CompactCardSkeleton } from "@/components/Skeleton";
 import { ApiError, auth, type InvitePreview, team } from "@/lib/api";
 import { currentOrganization } from "@/lib/storage";
 
@@ -88,9 +89,12 @@ export default function InvitePage() {
             <ErrorNote error={error} />
           </div>
         ) : (
-          <p className="mt-10 text-fg-muted" aria-live="polite">
-            {t("checking")}
-          </p>
+          <>
+            <p className="mt-10 text-fg-muted" aria-live="polite">
+              {t("checking")}
+            </p>
+            <CompactCardSkeleton label={t("checking")} />
+          </>
         )}
       </main>
     </>

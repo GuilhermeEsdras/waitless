@@ -4,6 +4,7 @@ import NumberFlow from "@number-flow/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { LoadingStatus } from "@/components/Skeleton";
 import { api } from "@/lib/api";
 import { useLatest } from "@/lib/useLatest";
 import { useQueueStream } from "@/lib/useQueueStream";
@@ -14,6 +15,7 @@ import { useQueueStream } from "@/lib/useQueueStream";
  */
 export function LiveDemo({ code }: { code: string }) {
   const t = useTranslations("home");
+  const tc = useTranslations("common");
   const root = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
   const load = useCallback(() => api.board(code), [code]);
@@ -29,6 +31,7 @@ export function LiveDemo({ code }: { code: string }) {
   }, [near, refresh]);
   const connected = useQueueStream(near ? board?.queueId : undefined, () => refresh());
 
+  const loading = !board;
   const current = board?.nowServing[0];
   const waiting = board?.waiting ?? [];
   return (
@@ -50,33 +53,40 @@ export function LiveDemo({ code }: { code: string }) {
             </Link>
           </div>
 
-          <div aria-live="polite">
+          <div aria-live="polite" className={loading ? "skeleton-dark" : undefined}>
+            <LoadingStatus loading={loading} label={tc("loading")} />
             <p className="text-sm font-medium uppercase tracking-[0.14em] text-cobalt-lift">{t("liveServing")}</p>
             <div className="h-[clamp(6rem,14vw,9rem)] overflow-hidden">
-              <p key={current?.number ?? "none"} className="ticket-number pop-in text-[clamp(6rem,14vw,9rem)]">
-                {current?.number ?? "···"}
-              </p>
+              {loading ? (
+                <div className="sk mt-2 h-[clamp(4.5rem,11vw,7rem)] w-48" aria-hidden="true" />
+              ) : (
+                <p key={current?.number ?? "none"} className="ticket-number pop-in text-[clamp(6rem,14vw,9rem)]">
+                  {current?.number ?? "···"}
+                </p>
+              )}
             </div>
             <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-white/10 pt-6">
               <div>
                 <dt className="text-sm text-snow/60">{t("liveWaiting")}</dt>
                 <dd className="font-display text-4xl font-bold tabular-nums">
-                  <NumberFlow value={waiting.length} />
+                  {loading ? <span className="sk mt-1 inline-block h-9 w-12" aria-hidden="true" /> : <NumberFlow value={waiting.length} />}
                 </dd>
               </div>
               <div>
                 <dt className="text-sm text-snow/60">{t("liveServed")}</dt>
                 <dd className="font-display text-4xl font-bold tabular-nums">
-                  <NumberFlow value={board?.servedToday ?? 0} />
+                  {loading ? <span className="sk mt-1 inline-block h-9 w-12" aria-hidden="true" /> : <NumberFlow value={board?.servedToday ?? 0} />}
                 </dd>
               </div>
             </dl>
             <ul className="mt-5 flex min-h-8 flex-wrap gap-2" aria-hidden>
-              {waiting.slice(0, 6).map((number) => (
-                <li key={number} className="row-in rounded-full bg-white/10 px-3 py-1 font-mono text-sm">
-                  {number}
-                </li>
-              ))}
+              {loading
+                ? [0, 1, 2].map((i) => <li key={i} className="sk sk-pill h-7 w-14" />)
+                : waiting.slice(0, 6).map((number) => (
+                    <li key={number} className="row-in rounded-full bg-white/10 px-3 py-1 font-mono text-sm">
+                      {number}
+                    </li>
+                  ))}
             </ul>
           </div>
         </div>

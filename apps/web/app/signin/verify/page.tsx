@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { sessionChanged } from "@/components/AccountLink";
 import { Header } from "@/components/Header";
+import { CompactCardSkeleton } from "@/components/Skeleton";
 import { ApiError, auth } from "@/lib/api";
 
 // The email link lands here with its secret in the URL fragment (#token=…), which browsers never
@@ -50,9 +51,12 @@ export default function VerifyPage() {
             </Link>
           </>
         ) : (
-          <p className="mt-10 text-fg-muted" aria-live="polite">
-            {t("verifying")}
-          </p>
+          <>
+            <p className="mt-10 text-fg-muted" aria-live="polite">
+              {t("verifying")}
+            </p>
+            <CompactCardSkeleton label={t("verifying")} />
+          </>
         )}
       </main>
     </>
