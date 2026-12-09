@@ -74,11 +74,11 @@ backups and upgrades without extra work, so effort goes into the product. The we
 server of its own, and a single container image keeps the API portable to any container host.
 **Revisit when:** a real place needs an uptime promise.
 
-## 11. Motion: CSS first, Motion in the app, GSAP only on the landing
+## 11. Motion: CSS first, GSAP only on the landing
 
-**Decision:** CSS transitions and View Transitions by default; Motion (`LazyMotion`) for springs
-and layout animations in the app; GSAP + ScrollTrigger + SplitText only on the landing, loaded
-after first paint.
+**Decision:** CSS keyframes, transitions, `@starting-style` and scroll-driven animations by
+default; the Web Animations API for the one layout-like move in the app (the line stepping
+forward); GSAP + ScrollTrigger only on the landing, loaded after first paint.
 **Why:** the ticket page must stay under 60 KB of JavaScript on a cheap phone, while the landing
 can afford one rich scroll story. See [Experience](EXPERIENCE.md).
 

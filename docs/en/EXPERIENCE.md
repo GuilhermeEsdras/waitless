@@ -13,11 +13,18 @@ Following Emil Kowalski's rule: the more often something happens, the less it an
 |---|---|---|
 | Staff presses "call next" | Hundreds of times a day | **None** beyond a 120 ms press scale. Speed is the feature. |
 | "3 ahead" becomes "2 ahead" | A few times per ticket | Digits roll (NumberFlow), 300 ms ease-out |
-| Someone ahead is served | A few times per ticket | Their row lifts and fades, the line slides up one step (Motion layout animation) |
+| Someone ahead is served | A few times per ticket | The dot row slides one step toward you and the served dot fades out (Web Animations API, 520 ms) |
 | **"You're up"** | **Once per ticket** | **The signature:** cobalt floods out from the number (clip-path circle, 500 ms), phone vibrates, a short chime. The one loud moment. |
-| TV board calls a number | Every few minutes, seen from far away | Vertical roll of the number, 400 ms ease-out, cobalt pulse behind it |
-| Landing hero loads | Once per visit | The demo ticket "prints" out of a slot (clip-path reveal, 600 ms) |
-| Landing scroll story | Once per visit | The logo's dots walk into a line, the line folds into a W, one dot lifts off (GSAP ScrollTrigger on an SVG) |
+| Ticket is served | Once per ticket | A "Served" stamp lands on the ticket |
+| TV board calls a number | Every few minutes, seen from far away | Vertical roll of the number, 400 ms ease-out, cobalt ring pulse behind it |
+| Staff console list changes | Many times a day | Rows fade in with `@starting-style`, nothing else |
+| Landing hero loads | Once per visit | The headline rises word by word, then the demo ticket "prints" (clip-path reveal) and plays a loop: 3, 2, 1 ahead, called, served. It tilts toward the pointer on desktop |
+| Landing scroll story | Once per visit | Six dots in a line fold into the W of the mark and the last one lifts off as the cobalt dot (GSAP ScrollTrigger on an SVG, pinned and scrubbed) |
+| Landing "How it works" | Once per visit | Pinned on desktop: the poster is scanned, the phone prints a ticket and turns cobalt, the TV rolls to the next number, in step with the three steps |
+| Landing live board | Once per visit | The real demo line, connected only when the section is near the viewport |
+
+Ambient touches (aurora, pointer spotlight, the marquee of places, the "live" ping) run only on
+the landing and app headers, are pure CSS and pause or disappear under reduced motion.
 
 Everything is off under `prefers-reduced-motion`, except the "you're up" color change, which
 carries information.
@@ -26,17 +33,21 @@ carries information.
 
 | Need | Tool | Loaded where |
 |---|---|---|
-| Hover, press, enter states, color changes | CSS transitions, `@starting-style` | Everywhere, zero JavaScript |
-| Page-to-page continuity | View Transitions API (Next.js) | App routes |
-| Springs, layout animations (the line moving), exit animations | Motion (`motion/react` with `LazyMotion` + `domAnimation`) | Ticket page, staff console, board |
-| Changing numbers | NumberFlow | Ticket page, board |
-| Scroll story, split headline | GSAP + ScrollTrigger + SplitText (all free since 2025) | **Landing only**, dynamically imported after first paint |
+| Hover, press, enter states, staggers, reveals, color changes | CSS keyframes and transitions, `@starting-style`, scroll-driven animations (`animation-timeline: view()` behind `@supports`) | Everywhere, zero JavaScript. All of it lives in `app/motion.css` |
+| The line moving one step | Web Animations API on the dot row | Ticket page, join page |
+| Changing numbers | NumberFlow | Ticket page, staff console, landing live board |
+| Scroll story, pinned "How it works" | GSAP + ScrollTrigger (`lib/gsap.ts`) | **Landing only**, dynamically imported after first paint. Sections render server side in their final state, so nothing is hidden if the script never loads |
 | Toasts | Sonner | Staff console |
 | Accessible primitives (dialogs, menus, drawers) | Base UI | Staff console, settings |
 
 Rules (from the `emil-design-eng`, `animation-performance` and `gsap-performance` skills):
 
 - Animate `transform`, `opacity` and `clip-path` only. Never `transition: all`.
+- Easing comes from the tokens: `--ease-out` to enter, `--ease-in-out` to move on screen,
+  linear only for constant motion (the marquee).
+- Entrance animations use fill mode `backwards`, so hover and press transforms still work
+  after they end.
+- Hover effects only under `(hover: hover) and (pointer: fine)`.
 - UI motion stays under 300 ms; enter with ease-out `cubic-bezier(0.23, 1, 0.32, 1)`, never ease-in.
 - Never animate from `scale(0)`; start at 0.96 with opacity.
 - Per-frame values go to `ref.current.style` or a GSAP tween, never React state.
