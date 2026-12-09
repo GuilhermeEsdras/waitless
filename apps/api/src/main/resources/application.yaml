@@ -73,6 +73,11 @@ management:
     web:
       exposure:
         include: health,info
+  health:
+    # Production sends mail through Resend's HTTP API and has no SMTP server, so an SMTP check
+    # would keep the service DOWN and block every deploy. A failed send surfaces on its request.
+    mail:
+      enabled: false
   endpoint:
     health:
       probes:
