@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import tech.esdras.waitless.WaitlessProperties;
 import tech.esdras.waitless.queueing.application.QueueCommands;
 import tech.esdras.waitless.queueing.application.QueueReads;
-import tech.esdras.waitless.queueing.domain.DomainException;
+import tech.esdras.waitless.errors.DomainException;
 import tech.esdras.waitless.queueing.domain.QueueCode;
 import tech.esdras.waitless.queueing.domain.QueueStatus;
 import tech.esdras.waitless.queueing.domain.TicketNumber;

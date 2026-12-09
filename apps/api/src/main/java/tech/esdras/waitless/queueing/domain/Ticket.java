@@ -1,5 +1,7 @@
 package tech.esdras.waitless.queueing.domain;
 
+import tech.esdras.waitless.errors.DomainException;
+import tech.esdras.waitless.errors.ErrorCode;
 import java.time.Instant;
 import java.util.UUID;
 

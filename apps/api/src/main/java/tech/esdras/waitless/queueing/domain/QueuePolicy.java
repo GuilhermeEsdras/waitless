@@ -1,5 +1,7 @@
 package tech.esdras.waitless.queueing.domain;
 
+import tech.esdras.waitless.errors.DomainException;
+import tech.esdras.waitless.errors.ErrorCode;
 import java.util.regex.Pattern;
 
 /** Queue rules and limits, written once. API validation and the web forms follow these values. */

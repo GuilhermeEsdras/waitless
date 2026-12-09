@@ -1,10 +1,9 @@
-package tech.esdras.waitless.queueing.adapter.web;
+package tech.esdras.waitless.errors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import tech.esdras.waitless.queueing.domain.DomainException;
 
 /** Errors as RFC 9457 problem details, with a stable {@code code} the web app translates. */
 @RestControllerAdvice

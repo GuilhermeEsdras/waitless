@@ -1,5 +1,6 @@
 package tech.esdras.waitless.queueing.domain;
 
+import tech.esdras.waitless.errors.DomainException;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 

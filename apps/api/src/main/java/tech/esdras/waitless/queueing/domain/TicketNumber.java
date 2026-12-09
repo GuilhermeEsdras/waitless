@@ -1,5 +1,7 @@
 package tech.esdras.waitless.queueing.domain;
 
+import tech.esdras.waitless.errors.DomainException;
+import tech.esdras.waitless.errors.ErrorCode;
 /** A ticket's number as people see it: the queue's prefix plus at least three digits, like {@code A042}. */
 public record TicketNumber(char prefix, int sequence) {
 
