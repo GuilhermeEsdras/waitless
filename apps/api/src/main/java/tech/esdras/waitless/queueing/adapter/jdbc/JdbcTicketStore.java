@@ -116,6 +116,16 @@ class JdbcTicketStore implements TicketStore {
                 .update();
     }
 
+    @Override
+    public int scrubFirstNamesClosedBefore(Instant cutoff) {
+        return jdbc.sql("""
+                update ticket set first_name = null
+                where first_name is not null and closed_at is not null and closed_at < :cutoff
+                """)
+                .param("cutoff", Timestamp.from(cutoff))
+                .update();
+    }
+
     private static Timestamp timestamp(Instant instant) {
         return instant == null ? null : Timestamp.from(instant);
     }

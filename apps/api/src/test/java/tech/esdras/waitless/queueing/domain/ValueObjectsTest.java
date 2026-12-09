@@ -30,7 +30,10 @@ class ValueObjectsTest {
         assertThat(QueuePolicy.name("  Haircut ")).isEqualTo("Haircut");
         assertThat(QueuePolicy.prefix(null)).isEqualTo('A');
         assertThat(QueuePolicy.firstName("  ")).isNull();
+        assertThat(QueuePolicy.desks(java.util.List.of("  Chair 1 ", "chair 1", " ", "Table 2")))
+                .containsExactly("Chair 1", "Table 2");
         assertThatThrownBy(() -> QueuePolicy.prefix("AB")).isInstanceOf(DomainException.class);
         assertThatThrownBy(() -> QueuePolicy.name("x".repeat(61))).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> QueuePolicy.desks(java.util.List.of("x".repeat(21)))).isInstanceOf(DomainException.class);
     }
 }

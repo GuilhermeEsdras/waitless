@@ -41,4 +41,7 @@ public interface QueueStore {
 
     /** Ticket letters already used by queues at this location. */
     List<Character> prefixesAt(UUID locationId);
+
+    /** Replaces the pre-registered desk names for a queue in display order. */
+    void replaceDesks(UUID queueId, List<String> desks);
 }

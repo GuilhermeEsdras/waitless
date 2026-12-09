@@ -1,5 +1,6 @@
 package tech.esdras.waitless.queueing.application;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -12,4 +13,7 @@ public interface IdempotencyStore {
     Optional<UUID> result(String scope, String key);
 
     void complete(String scope, String key, UUID resultId);
+
+    /** Removes old idempotency entries past the retention window. */
+    int deleteOlderThan(Instant cutoff);
 }

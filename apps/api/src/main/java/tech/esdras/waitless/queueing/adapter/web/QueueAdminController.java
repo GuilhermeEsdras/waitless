@@ -37,7 +37,7 @@ class QueueAdminController {
 
     record NewQueueRequest(@Size(max = 60) String name, @Nullable @Size(max = 1) String prefix) {}
 
-    record RenameQueueRequest(@Size(max = 60) String name) {}
+    record UpdateQueueRequest(@Nullable @Size(max = 60) String name, @Nullable @Size(max = 20) List<@Size(max = 20) String> desks) {}
 
     record ClaimRequest(@Size(max = 6) String code, @Size(max = 64) String staffKey, String locationId) {}
 
@@ -50,6 +50,11 @@ class QueueAdminController {
         return admin.queues(me.accountId(), id);
     }
 
+    @GetMapping("/organizations/{id}/activity")
+    List<QueueReads.ActivityItem> activity(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+        return admin.recentActivity(me.accountId(), id);
+    }
+
     @PostMapping("/locations/{id}/queues")
     @ResponseStatus(HttpStatus.CREATED)
     QueueReads.QueueSummary create(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
@@ -59,9 +64,9 @@ class QueueAdminController {
 
     @PatchMapping("/queues/{code}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void rename(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable String code,
-                @RequestBody RenameQueueRequest request) {
-        admin.rename(me.accountId(), QueueCode.parse(code), request.name());
+    void update(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable String code,
+                @RequestBody UpdateQueueRequest request) {
+        admin.update(me.accountId(), QueueCode.parse(code), request.name(), request.desks());
     }
 
     @DeleteMapping("/queues/{code}")

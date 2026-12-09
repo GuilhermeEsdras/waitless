@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tech.esdras.waitless.WaitlessProperties;
 import tech.esdras.waitless.organizations.Organizations;
+import tech.esdras.waitless.queueing.application.DataRetention;
 import tech.esdras.waitless.queueing.application.DisplayStore;
 import tech.esdras.waitless.queueing.application.Displays;
 import tech.esdras.waitless.queueing.application.IdempotencyStore;
@@ -41,5 +42,10 @@ class QueueingConfiguration {
     @Bean
     Displays displays(DisplayStore displays, QueueStore queues, QueueCommands commands, UnitOfWork unitOfWork, Tokens tokens, Clock clock) {
         return new Displays(displays, queues, commands, unitOfWork, tokens, clock);
+    }
+
+    @Bean
+    DataRetention dataRetention(TicketStore tickets, IdempotencyStore idempotency, Clock clock) {
+        return new DataRetention(tickets, idempotency, clock);
     }
 }

@@ -27,6 +27,9 @@ public interface TicketStore {
 
     void update(Ticket ticket);
 
+    /** Removes optional customer first names from tickets closed before the retention cutoff. */
+    int scrubFirstNamesClosedBefore(Instant cutoff);
+
     record NewTicket(UUID id, UUID organizationId, UUID queueId, LocalDate serviceDate, TicketNumber number,
                      byte[] tokenHash, String firstName, Instant issuedAt) {}
 }

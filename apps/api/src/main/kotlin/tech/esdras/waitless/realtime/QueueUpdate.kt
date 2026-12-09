@@ -12,3 +12,9 @@ data class QueueUpdate(
     val desk: String?,
     val occurredAt: Instant,
 )
+
+/** Live viewer count pushed when someone opens or closes a public queue stream. */
+data class ViewerCount(
+    val queueId: UUID,
+    val viewers: Int,
+)
