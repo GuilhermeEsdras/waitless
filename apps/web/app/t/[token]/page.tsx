@@ -89,10 +89,11 @@ export default function TicketPage() {
 
   const called = ticket?.status === "CALLED";
   return (
-    <div className={called ? "text-white" : undefined}>
+    <div className={called ? "on-flood text-white" : undefined}>
       {called && <div className="flood" aria-hidden />}
       <Header
         account={false}
+        menu={false}
         right={
           ticket && (
             <span className="flex items-center gap-2 text-sm opacity-80">

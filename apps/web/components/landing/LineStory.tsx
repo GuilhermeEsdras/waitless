@@ -61,7 +61,7 @@ export function LineStory() {
   }, []);
 
   return (
-    <section ref={root} className="line-story relative" aria-labelledby="story-title">
+    <section ref={root} id="story" className="line-story relative" aria-labelledby="story-title">
       <div className="story-pin mx-auto grid min-h-dvh w-full max-w-5xl items-center gap-10 px-5 py-20 md:grid-cols-[1fr_1fr]">
         <div>
           <p className="font-mono text-sm text-accent">{t("storyEyebrow")}</p>

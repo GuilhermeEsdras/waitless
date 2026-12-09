@@ -65,7 +65,7 @@ export function HowItWorks() {
   }, []);
 
   return (
-    <section ref={root} className="relative" aria-labelledby="how">
+    <section ref={root} id="how-it-works" className="relative" aria-labelledby="how">
       <div className="how-pin mx-auto grid min-h-dvh w-full max-w-5xl items-center gap-12 px-5 py-20 md:grid-cols-[0.9fr_1.1fr]">
         <div>
           <p className="font-mono text-sm text-accent">{t("howEyebrow")}</p>

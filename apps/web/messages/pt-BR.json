@@ -10,7 +10,13 @@
     "offline": "Reconectando",
     "live": "Ao vivo",
     "queueCode": "Código da fila",
-    "ahead": "{count, plural, =0 {Você é o próximo} one {# na sua frente} other {# na sua frente}}"
+    "ahead": "{count, plural, =0 {Você é o próximo} one {# na sua frente} other {# na sua frente}}",
+    "theme": "Tema",
+    "themeSystem": "Sistema",
+    "themeLight": "Claro",
+    "themeDark": "Escuro",
+    "themeToggle": "Tema escuro",
+    "languageLabel": "Idioma"
   },
   "errors": {
     "QUEUE_NOT_FOUND": "Não achamos essa fila. Confira o código no cartaz.",
@@ -68,7 +74,13 @@
     "liveServed": "atendidas hoje",
     "liveConnecting": "Conectando",
     "closingTitle": "Sua próxima fila pode ser um QR code.",
-    "closingBody": "Crie uma fila em segundos. A equipe chama pelo celular e qualquer TV vira o painel."
+    "closingBody": "Crie uma fila em segundos. A equipe chama pelo celular e qualquer TV vira o painel.",
+    "screensEyebrow": "Telas reais",
+    "screensTitle": "Uma fila, três telas, todas ao vivo",
+    "screensBody": "Capturadas do app rodando. O celular do cliente, o console da equipe e a TV da entrada mostram a mesma fila no mesmo instante.",
+    "screensPhone": "O celular do cliente, na hora da vez dele",
+    "screensConsole": "O console da equipe: um toque chama a próxima pessoa",
+    "screensTv": "A TV da entrada, legível do outro lado da sala"
   },
   "engineering": {
     "back": "Voltar ao Waitless",
@@ -211,5 +223,26 @@
     "signInBody": "Toque no botão para entrar. O link funciona uma vez e vale por 15 minutos.",
     "signInButton": "Entrar",
     "signInIgnore": "Não foi você que pediu? Ignore este e-mail. Ninguém entra sem o link."
+  },
+  "nav": {
+    "label": "Menu do site",
+    "open": "Menu",
+    "close": "Fechar",
+    "sections": "Nesta página",
+    "home": "Início",
+    "homeBody": "Volte ao começo: o que é o Waitless e por que ele existe.",
+    "demoBody": "Pegue uma senha de verdade. Um robô atende a fila demo, então você vê ela andar.",
+    "createBody": "Dê um nome, imprima o QR code e comece a chamar as pessoas.",
+    "engineering": "Engenharia",
+    "engineeringBody": "Como é construído: eventos, Kafka, PostgreSQL e os testes que seguram tudo.",
+    "account": "Conta",
+    "accountBody": "Entre com um link no seu email ou com o Google.",
+    "source": "Código-fonte",
+    "sourceBody": "Cada linha está aberta no GitHub.",
+    "story": "A ideia",
+    "how": "Como funciona",
+    "screens": "Telas",
+    "live": "Ao vivo",
+    "start": "Começar"
   }
 }

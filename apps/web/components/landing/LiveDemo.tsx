@@ -32,7 +32,7 @@ export function LiveDemo({ code }: { code: string }) {
   const current = board?.nowServing[0];
   const waiting = board?.waiting ?? [];
   return (
-    <section ref={root} className="reveal relative mx-auto w-full max-w-5xl px-5 py-24" aria-labelledby="live-title">
+    <section ref={root} id="live" className="reveal relative mx-auto w-full max-w-5xl px-5 py-24" aria-labelledby="live-title">
       <div className="relative overflow-hidden rounded-[var(--radius-lg)] bg-ink p-8 text-snow shadow-[var(--shadow-lift)] ring-1 ring-white/10 md:p-12">
         <div className="dot-grid pointer-events-none absolute inset-0 opacity-60 [--fg:#f8f9fb]" aria-hidden />
         <div className="relative grid gap-10 md:grid-cols-[1.1fr_0.9fr] md:items-end">
