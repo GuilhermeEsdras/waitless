@@ -87,7 +87,7 @@ demanda, então o primeiro acesso depois de um tempo parado pode levar cerca de 
 |---|---|---|
 | Notebook | Guichê 1 | Crie uma fila em `/new` e abra o link do atendente |
 | Segundo notebook, tablet ou celular | Guichê 2 | O mesmo link do atendente (mande para você mesmo) |
-| TV, monitor ou um terceiro navegador | Painel | O link da TV, em tela cheia (F11) |
+| TV, monitor ou um terceiro navegador | Painel | `/display`, em tela cheia (F11); digite o código dela em **Telas de TV** no painel |
 | Dois ou mais celulares | Clientes | Leiam o QR Code na tela do notebook |
 
 ### Opção B: sua rede local

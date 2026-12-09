@@ -145,3 +145,19 @@ separate sign-up. Receiving the email proves the address, exactly like a sign-in
 **Alternatives rejected:** shareable invite links (anyone holding one could join and sign in),
 and a separate sign-up before accepting (one more email for no extra proof).
 **Revisit when:** a business needs to invite people who have no email address.
+
+## 17. TVs pair with a code on their own screen
+
+**Decision:** a TV opens `/display`, gets a random token and a 6-character pairing code, and shows
+the code. Staff type the code under "TV screens" in the queue's console. The TV's token then
+reads which queue to show and nothing else; it lives in the TV's local storage, so a reload or a
+power cut brings back the same board. The TV asks every 2 seconds while waiting and checks in once
+a minute once paired, which is how it notices being unpaired. The console lists paired TVs with
+when each was last seen, and unpairs them.
+**Why:** a TV remote is a terrible keyboard, and a staff link on a TV in a waiting room would let
+anyone who walks up to it call tickets. Typing six characters on a phone is fast, and the code is
+shown, not sent, so nothing secret crosses the room.
+**Alternatives rejected:** scanning a QR code on the TV with a phone (needs a camera flow in the
+console for no gain), and opening `/display/{code}` (still works, but someone has to type a URL
+with the remote).
+**Revisit when:** one TV should rotate between several queues.
