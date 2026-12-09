@@ -116,6 +116,19 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Everything drawn over the cobalt flood (header included) turns white, in either theme. */
+  .on-flood {
+    /* The Tailwind colors resolve at :root, so they are overridden here too. */
+    --fg: var(--color-white);
+    --fg-muted: rgb(255 255 255 / 0.8);
+    --hairline: rgb(255 255 255 / 0.3);
+    --accent: var(--color-white);
+    --color-fg: var(--fg);
+    --color-fg-muted: var(--fg-muted);
+    --color-hairline: var(--hairline);
+    --color-accent: var(--accent);
+  }
+
   /* "You're up": cobalt floods out from the number. The one loud moment. */
   .flood {
     position: fixed;
