@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tech.esdras.waitless.WaitlessProperties;
 import tech.esdras.waitless.identity.AccountPrincipal;
+import tech.esdras.waitless.identity.Sessions;
 import tech.esdras.waitless.identity.application.SignIn;
 import tech.esdras.waitless.identity.domain.Account;
 

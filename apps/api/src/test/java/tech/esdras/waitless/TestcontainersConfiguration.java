@@ -24,7 +24,7 @@ public class TestcontainersConfiguration {
         return new KafkaContainer("apache/kafka-native:4.1.1");
     }
 
-    /** Sign-in emails stay in memory. Declared here, not with a mock, so every test shares one context. */
+    /** Emails stay in memory. Declared here, not with a mock, so every test shares one context. */
     @Bean
     @Primary
     CapturedMail capturedMail() {

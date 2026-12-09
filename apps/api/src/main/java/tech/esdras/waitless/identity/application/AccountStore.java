@@ -1,5 +1,7 @@
 package tech.esdras.waitless.identity.application;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -12,4 +14,6 @@ public interface AccountStore {
     Account upsert(Email email, @Nullable String name);
 
     Optional<Account> find(UUID id);
+
+    List<Account> findAll(Collection<UUID> ids);
 }

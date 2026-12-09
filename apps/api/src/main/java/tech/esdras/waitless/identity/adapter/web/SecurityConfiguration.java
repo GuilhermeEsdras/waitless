@@ -24,6 +24,7 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 import tech.esdras.waitless.WaitlessProperties;
 import tech.esdras.waitless.errors.DomainException;
 import tech.esdras.waitless.errors.ErrorCode;
+import tech.esdras.waitless.identity.Sessions;
 import tech.esdras.waitless.identity.application.SignIn;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -38,7 +39,8 @@ class SecurityConfiguration {
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS", "TRACE");
     private static final PathPatternRequestMatcher.Builder PATHS = PathPatternRequestMatcher.withDefaults();
     /** Routes that read or change the signed-in session, and so need CSRF protection. */
-    private static final RequestMatcher SESSION_ROUTES = new OrRequestMatcher(PATHS.matcher("/api/auth/**"), PATHS.matcher("/api/me/**"));
+    private static final RequestMatcher SESSION_ROUTES = new OrRequestMatcher(PATHS.matcher("/api/auth/**"), PATHS.matcher("/api/me/**"),
+            PATHS.matcher("/api/invites/**"));
     private static final String SESSION_COOKIE = "WAITLESS_SESSION";
 
     @Bean
