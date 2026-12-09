@@ -12,6 +12,7 @@
     "start": "next start",
     "typecheck": "pnpm generate && tsc --noEmit",
     "check:messages": "node scripts/check-messages.mjs",
+    "capture:screens": "node scripts/capture-screens.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -21,7 +22,8 @@
     "next-intl": "4.16.3",
     "qrcode.react": "4.2.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
@@ -29,7 +31,9 @@
     "@types/node": "24.10.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
     "openapi-typescript": "7.13.0",
+    "sharp": "0.35.6",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
   }
