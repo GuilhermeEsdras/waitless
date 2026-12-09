@@ -41,8 +41,8 @@ on every `dev` and `build`; don't edit it.
 Three terminals, from the repository root:
 
 ```bash
-# 1. PostgreSQL, Kafka, Schema Registry (add mailpit and lgtm for email and Grafana)
-docker compose -f infra/compose.yaml up -d postgres kafka schema-registry
+# 1. PostgreSQL, Kafka, Schema Registry and Mailpit (add lgtm for Grafana)
+docker compose -f infra/compose.yaml up -d postgres kafka schema-registry mailpit
 
 # 2. API on http://localhost:8080 (first run downloads dependencies, about 2 minutes)
 ./gradlew :apps:api:bootRun
@@ -67,6 +67,10 @@ Open <http://localhost:3000/waitless/join/DEMO42> to try it right away.
    - the **TV link** (`/display/CODE`).
 3. Open the staff link in one window, the TV link in another and the join link in a private window.
 4. Take a ticket, press **Call next** in the console and watch the ticket and the TV change.
+
+To sign in, open <http://localhost:3000/waitless/signin> and ask for a link. Locally the email
+lands in Mailpit at <http://localhost:8025>; open it and click the link. The Google button
+appears only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set.
 
 ## 5. Test with two or more devices
 
@@ -127,7 +131,7 @@ keeping the screen on. Use option A to test those.
 pnpm --dir apps/web check:messages        # every message key exists in en and pt-BR
 pnpm --dir apps/web typecheck
 pnpm --dir apps/web build
-pnpm --dir apps/web test:e2e              # Playwright: staff, TV and two phones on the real stack
+pnpm --dir apps/web test:e2e              # Playwright: staff, TV and two phones, and sign-in, on the real stack
 ```
 
 The API tests start their own PostgreSQL and Kafka containers, so the container runtime must be

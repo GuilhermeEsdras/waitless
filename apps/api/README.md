@@ -12,18 +12,25 @@ apps/api
     ├── main
     │   ├── java/tech/esdras/waitless
     │   │   ├── WaitlessApplication.java     Entry point
-    │   │   ├── WaitlessProperties.java      Typed config: CORS origins, token pepper, demo bot
-    │   │   ├── WebConfiguration.java        Strict CORS allow-list
+    │   │   ├── WaitlessProperties.java      Typed config: CORS origins, web URL, mail, Google, demo bot
+    │   │   ├── WebConfiguration.java        Strict CORS allow-list, credentials for the session cookie
     │   │   ├── KafkaConfiguration.java      SASL_SSL, PEM trust store, Avro serializers
 │   │   ├── OpenApiConfiguration.java    OpenAPI 3.1 document served at /v3/api-docs
 │   │   ├── RecordSchemas.java           Record components required; JSpecify @Nullable ones nullable
     │   │   ├── contracts/                   Classes generated from contracts/events (open module)
+    │   │   ├── errors/                      Error codes and RFC 9457 problem responses (open module)
+    │   │   ├── identity/                    Module: accounts, sign-in by email link and Google
+    │   │   │   ├── domain/                  Pure Java: Email, Account
+    │   │   │   ├── application/             SignIn use case: single-use, hashed, 15-minute links
+    │   │   │   ├── adapter/web/             Auth endpoints, Spring Security, server-side sessions, CSRF
+    │   │   │   ├── adapter/jdbc/            Account and sign-in token stores
+    │   │   │   └── adapter/mail/            Resend over HTTP, or SMTP to Mailpit locally
     │   │   ├── organizations/               Module: who owns a queue
     │   │   │   └── internal/                JDBC adapter, hidden from other modules
     │   │   └── queueing/                    Module: queues and tickets (the core)
     │   │       ├── domain/                  Pure Java: Queue, Ticket state machine, value objects
     │   │       ├── application/             Use cases (QueueCommands, QueueReads) and ports
-    │   │       ├── adapter/web/             REST controller, RFC 9457 problem responses
+    │   │       ├── adapter/web/             REST controller
     │   │       ├── adapter/jdbc/            JdbcClient stores, atomic numbering, SKIP LOCKED
     │   │       ├── adapter/events/          Transaction boundary and outbox publisher
     │   │       ├── adapter/kafka/           Relays outbox events to Kafka as Avro
@@ -32,13 +39,14 @@ apps/api
     │   │   └── realtime/                    Module: Kafka consumer, per-queue SSE fan-out
     │   └── resources
     │       ├── application.yaml             Virtual threads, local defaults, prod profile for the cloud
-    │       └── db/migration/                Flyway: V1 core schema, V2 outbox table
+    │       └── db/migration/                Flyway: V1 core schema, V2 outbox table, V3 accounts and sessions
     └── test/java/tech/esdras/waitless
         ├── ArchitectureTest.java            ArchUnit: the domain stays framework-free
         ├── IntegrationTest.java             One shared context, so the containers start once
         ├── ModularityTest.java              Spring Modulith: no forbidden module access
         ├── OpenApiContractIT.java           contracts/openapi matches the served document
         ├── TestcontainersConfiguration.java Real PostgreSQL and Kafka for tests
+        ├── identity/SignInIT.java           Links work once, CSRF, session cookie, links per email
         └── queueing/
             ├── QueueConcurrencyIT.java      200 tickets at once, 12 desks calling at once
             └── domain/                      Unit tests for the state machine and value objects
@@ -77,13 +85,18 @@ sequenceDiagram
 | `POST` | `/api/queues/{code}/tickets/{number}/{action}` | Recall, served, missed, remove |
 | `POST` | `/api/queues/{code}/{open\|pause\|close}` | Change the queue status |
 | `GET` | `/api/streams/queues/{queueId}` | Server-Sent Events for one queue |
+| `GET` | `/api/auth/session` | Who is signed in, the CSRF token, whether Google is on |
+| `POST` | `/api/auth/magic-link` | Email a sign-in link (always 202) |
+| `POST` | `/api/auth/magic-link/verify` | Trade the link's token for a session |
+| `POST` | `/api/auth/sign-out` | End the session |
+| `GET` | `/oauth2/authorization/google` | Sign in with Google, back to `/account` |
 | `GET` | `/v3/api-docs` | OpenAPI 3.1 document, also in [contracts/openapi](../../contracts/openapi/waitless-api.yaml) |
 | `GET` | `/actuator/health` | Liveness and readiness |
 
 ## Run and test
 
 ```bash
-./gradlew :apps:api:bootRun     # needs scripts/up.sh first (PostgreSQL, Kafka, Schema Registry)
+./gradlew :apps:api:bootRun     # needs scripts/up.sh first (PostgreSQL, Kafka, Schema Registry, Mailpit)
 ./gradlew :apps:api:test        # unit, architecture and Testcontainers integration tests
 ```
 
