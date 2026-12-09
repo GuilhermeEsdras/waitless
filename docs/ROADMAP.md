@@ -37,7 +37,7 @@ Step by step in [Run it locally](en/LOCAL-DEV.md).
 - [x] Playwright test with four devices: staff calls, TV and two phones update
 - [x] Web deployed on Vercel
 - [x] API on Render at `waitless-api.esdras.tech`, with Kafka and PostgreSQL on Aiven
-- [ ] **Demo milestone:** phone, laptop and TV in the same line, live, on the internet
+- [x] **Demo milestone:** phone, laptop and TV in the same line, live, on the internet
 
 ## Phase 3: accounts and places
 
@@ -49,10 +49,10 @@ Step by step in [Run it locally](en/LOCAL-DEV.md).
 
 ## Phase 4: notifications
 
-- [ ] `notifications` (Kotlin): "3 away" and "you're up" over Web Push
-- [ ] Retry topics and dead-letter topic, idempotent consumer
-- [ ] PWA with Serwist: precache, runtime caching, Background Sync, offline page ([Experience](en/EXPERIENCE.md)); sound, vibration and wake lock
-- [ ] Data retention job (first names scrubbed 24 h after close done; push subscriptions remain for Web Push)
+- [x] `notifications` (Kotlin): "3 away" and "you're up" over Web Push
+- [x] Retry topics and dead-letter topic, idempotent consumer
+- [x] PWA with Serwist: precache, runtime caching, Background Sync, offline page ([Experience](en/EXPERIENCE.md)); sound, vibration and wake lock
+- [x] Data retention job (first names and push subscriptions)
 
 ## Phase 5: the public face
 
