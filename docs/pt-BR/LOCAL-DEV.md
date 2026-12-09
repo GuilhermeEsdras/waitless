@@ -69,8 +69,10 @@ A API cria uma fila de demonstração, **DEMO42**, atendida por um robô que cha
 4. Pegue uma senha, aperte **Chamar próximo** no painel e veja a senha e a TV mudarem.
 
 Para entrar na conta, abra <http://localhost:3000/waitless/signin> e peça um link. Localmente o
-e-mail chega no Mailpit em <http://localhost:8025>; abra e clique no link. O botão do Google
-só aparece quando `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` estão definidos.
+e-mail chega no Mailpit em <http://localhost:8025>; abra e clique no link. Você cai em
+<http://localhost:3000/waitless/app>: digite o nome do negócio e toque em **Abrir meu lugar**. As
+filas que você criou em `/new` no mesmo navegador aparecem ali, prontas para entrar no negócio.
+O botão do Google só aparece quando `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` estão definidos.
 
 ## 5. Teste com dois ou mais dispositivos
 

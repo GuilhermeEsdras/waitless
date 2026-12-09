@@ -11,7 +11,8 @@ apps/web
 │   ├── layout.tsx             Fonts, theme, metadata, Open Graph and app icons
 │   ├── page.tsx               Landing page
 │   ├── docs/                  Engineering overview and links to the source
-│   ├── new/                   Create a queue: QR code, staff link, TV link
+│   ├── app/                   The owner's places: onboarding, queues per location, claiming
+│   ├── new/                   Create a queue without an account: QR code, staff link, TV link
 │   ├── join/[code]/           Take a ticket after scanning the QR code
 │   ├── t/[token]/             The customer's live ticket ("your turn" screen)
 │   ├── console/[code]/        Staff console: call next, recall, served, missed, walk-ins
@@ -30,13 +31,16 @@ apps/web
 │   ├── gsap.ts                Loads GSAP and ScrollTrigger on demand (landing only)
 │   ├── theme-script.ts        Inline script that applies the saved theme before first paint
 │   ├── theme.ts               useTheme and setThemePref (with a View Transition reveal)
-│   ├── api.ts                 API client; commands send an Idempotency-Key, session calls a CSRF token
+│   ├── api.ts                 API client; commands send an Idempotency-Key, session calls a CSRF token;
+│   │                          staff calls use a staff key or the session (StaffAuth)
 │   ├── api-schema.ts          Generated from contracts/openapi (not committed)
 │   ├── useQueueStream.ts      SSE hook: snapshot first, then events applied by sequence
 │   ├── useLatest.ts           Loads a snapshot and reloads it on demand
-│   └── storage.ts             Staff keys and the customer's tickets in local storage
+│   └── storage.ts             Staff keys, the customer's tickets and the chosen organization
 ├── e2e/live-queue.spec.ts     Playwright: staff laptop, TV and two phones in one line, live
 ├── e2e/sign-in.spec.ts        Playwright: the link from the email signs in once, then sign out
+├── e2e/places.spec.ts         Playwright: set up a place and run its queue; claim a queue from /new
+├── e2e/mail.ts                Reads links from Mailpit, signs in
 ├── i18n/request.ts            Picks en or pt-BR from the saved choice or the browser
 ├── messages/                  en.json (source) and pt-BR.json, the only place for UI copy
 ├── public/                    Icons, maskable icons, Open Graph images
@@ -56,10 +60,11 @@ apps/web
 |---|---|---|
 | `/waitless` | Anyone | No |
 | `/waitless/docs` | Anyone | No |
-| `/waitless/new` | Owner | No |
+| `/waitless/app` | Owner, manager, staff (signed in) | No |
+| `/waitless/new` | Anyone trying it without an account | No |
 | `/waitless/join/{code}` | Customer, from the QR code | No |
 | `/waitless/t/{token}` | Customer, while waiting | Yes, SSE |
-| `/waitless/console/{code}#key=…` | Staff (the key sits in the URL fragment, which browsers never send to a server) | Yes, SSE |
+| `/waitless/console/{code}` | Staff, signed in; or with a staff link `#key=…` (the key sits in the URL fragment, which browsers never send to a server) | Yes, SSE |
 | `/waitless/display/{code}` | Any TV with a browser | Yes, SSE |
 
 ## Run
