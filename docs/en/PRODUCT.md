@@ -49,7 +49,9 @@ Every flow is designed for **one hand, a weak signal and zero training**.
 - **Invite the team** by email from `/app/team`, with three roles across the whole business:
   owner (everything), manager (places, queues and staff) and staff (runs the queues). The link
   works once, expires in 7 days and signs the person in, so joining takes one tap.
-- **QR poster** per queue, printable on A4, in the brand.
+- **QR poster** per queue at `/poster/{code}`: one sheet on A4 or Letter (picked from the
+  region, switchable), in the queue's language (its location's) with three short "how it works"
+  steps, the code and a typeable address for phones without a camera.
 - **Join** at `/join/{code}`: optional first name, take a ticket (idempotent, one active ticket
   per device per queue).
 - **Live ticket** at `/t/{token}`: number, people ahead, estimated wait, "I'm on my way"

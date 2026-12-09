@@ -18,6 +18,7 @@ apps/web
 │   ├── join/[code]/           Take a ticket after scanning the QR code
 │   ├── t/[token]/             The customer's live ticket ("your turn" screen)
 │   ├── console/[code]/        Staff console: call next, recall, served, missed, walk-ins, TVs
+│   ├── poster/[code]/         Printable QR poster in the queue's language, A4 or Letter
 │   ├── display/               TV pairing: shows a code, then the paired queue's board
 │   ├── display/[code]/        Full-screen TV board by the queue's link
 │   ├── signin/                Sign in with an email link or Google; verify/ opens the link
@@ -73,6 +74,7 @@ apps/web
 | `/waitless/join/{code}` | Customer, from the QR code | No |
 | `/waitless/t/{token}` | Customer, while waiting | Yes, SSE |
 | `/waitless/console/{code}` | Staff, signed in; or with a staff link `#key=…` (the key sits in the URL fragment, which browsers never send to a server) | Yes, SSE |
+| `/waitless/poster/{code}` | Owner or staff printing the queue's QR poster (A4 or Letter) | No |
 | `/waitless/display` | A TV paired with the code it shows; staff type it in the console | Yes, SSE |
 | `/waitless/display/{code}` | Any TV with a browser, by the queue's link | Yes, SSE |
 

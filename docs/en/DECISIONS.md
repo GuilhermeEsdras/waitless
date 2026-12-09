@@ -161,3 +161,15 @@ shown, not sent, so nothing secret crosses the room.
 console for no gain), and opening `/display/{code}` (still works, but someone has to type a URL
 with the remote).
 **Revisit when:** one TV should rotate between several queues.
+
+## 18. The poster speaks the queue's language
+
+**Decision:** `/poster/{code}` prints in the language of the queue's location, whatever language the
+person printing reads; the page's controls stay in their language. A queue made at `/new` has no
+location, so its poster follows whoever prints it. Either can be switched before printing. Paper
+defaults to Letter in the Americas that use it and A4 elsewhere, set through `@page` so the print
+dialog picks it.
+**Why:** the poster is read by the people in line, not by the owner. An English-speaking owner of
+a Brazilian barbershop still needs a poster in Portuguese.
+**Revisit when:** a location serves people in two languages and wants both on one sheet.
+
