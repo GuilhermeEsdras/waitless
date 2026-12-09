@@ -112,7 +112,58 @@
       "Fábio",
       "Gabi",
       "Hugo"
-    ]
+    ],
+    "bizEyebrow": "Para o seu negócio",
+    "bizTitle": "Tudo o que a fila precisa, nada que atrapalhe.",
+    "biz": {
+      "poster": {
+        "title": "Cartaz pronto para imprimir",
+        "body": "O QR code da fila em A4 ou Carta, com três passos para o cliente, no idioma que você escolher."
+      },
+      "tv": {
+        "title": "Qualquer TV vira painel",
+        "body": "Abra o painel no navegador da TV e digite no console o código que aparecer. Sem login na TV."
+      },
+      "team": {
+        "title": "Equipe com funções",
+        "body": "Convide por e-mail. Donos e gerentes configuram lugares, filas e TVs. A equipe toca a fila."
+      },
+      "places": {
+        "title": "Vários lugares, várias filas",
+        "body": "Uma conta para todas as unidades, cada uma com as próprias filas, cartazes e fuso horário."
+      },
+      "noApp": {
+        "title": "Nada para o cliente instalar",
+        "body": "Escaneou, pegou a senha. Sem app e sem cadastro. Quem chega sem celular entra pelo console."
+      },
+      "free": {
+        "title": "Grátis e de código aberto",
+        "body": "Sem plano por atendente e sem anúncio. O código está no GitHub, com licença MIT."
+      }
+    },
+    "faqTitle": "Perguntas de quem vai usar",
+    "faq": {
+      "cost": {
+        "q": "Quanto custa?",
+        "a": "Nada. Não tem plano pago nem limite de senhas por dia."
+      },
+      "install": {
+        "q": "O cliente precisa baixar algum app?",
+        "a": "Não. A senha abre no navegador do celular, direto do QR code do cartaz."
+      },
+      "closed": {
+        "q": "E se o cliente fechar a página?",
+        "a": "O lugar continua guardado. É só abrir o mesmo link de novo. Com a página aberta, a tela fica acesa e o celular vibra e toca quando chega a vez."
+      },
+      "data": {
+        "q": "Que dados vocês guardam dos clientes?",
+        "a": "Só um primeiro nome, e só se a pessoa quiser informar. Nada de telefone, e-mail ou cadastro."
+      },
+      "start": {
+        "q": "Do que eu preciso para começar?",
+        "a": "Um celular ou computador para a equipe e uma impressora para o cartaz. A TV é opcional."
+      }
+    }
   },
   "engineering": {
     "back": "Voltar ao Waitless",
@@ -403,7 +454,8 @@
     "live": "Ao vivo",
     "start": "Começar",
     "places": "Seus lugares",
-    "placesBody": "Configure seu negócio, as filas e a equipe. Entre com um link ou com o Google."
+    "placesBody": "Configure seu negócio, as filas e a equipe. Entre com um link ou com o Google.",
+    "business": "Para negócios"
   },
   "poster": {
     "title": "Imprimir o cartaz",
