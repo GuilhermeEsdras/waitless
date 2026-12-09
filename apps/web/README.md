@@ -32,8 +32,10 @@ apps/web
 │   ├── places/                Onboarding, QueueItem, AddForm (the /app dashboard)
 │   ├── console/               Screens (pair and unpair TVs)
 │   ├── display/               Board (the TV board, shared by both display routes)
-│   └── landing/               HeroTicket, LineStory, HowItWorks, Screens, LiveDemo, Spotlight,
-│                              Magnetic, LandingScene and scene.ts (Three.js hero line)
+│   └── landing/               HeroTicket, LineStory, HowItWorks, Screens and DeviceTrio (the
+│                              three screens as a prototype you can press), LiveDemo,
+│                              ForBusiness (features and FAQ), Spotlight, Magnetic,
+│                              LandingScene and scene.ts (Three.js hero line)
 ├── lib/
 │   ├── gsap.ts                Loads GSAP and ScrollTrigger on demand (landing only)
 │   ├── theme-script.ts        Inline script that applies the saved theme before first paint
@@ -51,11 +53,9 @@ apps/web
 ├── i18n/request.ts            Picks en or pt-BR from the saved choice or the browser
 ├── messages/                  en.json (source) and pt-BR.json, the only place for UI copy
 ├── public/                    Icons, maskable icons, Open Graph images
-│   └── screens/               Real captures for the landing, per language and theme (AVIF, WebP)
 ├── scripts/
 │   ├── tokens.mjs             design/tokens.json → app/tokens.css (runs before dev and build)
-│   ├── check-messages.mjs     Fails when en and pt-BR do not have the same keys
-│   └── capture-screens.mjs    Seeds a line and captures phone, console and TV for public/screens
+│   └── check-messages.mjs     Fails when en and pt-BR do not have the same keys
 ├── next.config.ts             basePath /waitless, dev origins for testing on other devices
 ├── playwright.config.ts       Starts the API and a production build, reuses them if running
 └── .env.example               NEXT_PUBLIC_API_URL, WAITLESS_DEV_HOSTS
@@ -88,7 +88,6 @@ pnpm typecheck
 pnpm check:messages
 pnpm build && pnpm start # production build, as deployed
 pnpm test:e2e            # Playwright, four devices at once (needs scripts/up.sh)
-pnpm capture:screens     # refresh public/screens from the running app (dev server and API up)
 ```
 
 Testing with phones on the same Wi-Fi: [LOCAL-DEV](../../docs/en/LOCAL-DEV.md#5-test-with-two-or-more-devices).

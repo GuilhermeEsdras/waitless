@@ -23,7 +23,7 @@ Following Emil Kowalski's rule: the more often something happens, the less it an
 | Landing "How it works" | Once per visit | Pinned on desktop: the poster is scanned, the phone prints a ticket and turns cobalt, the TV rolls to the next number, in step with the three steps |
 | Landing live board | Once per visit | The real demo line, connected only when the section is near the viewport |
 | Hero line | Once per visit | A WebGL serpentine line of dots behind the hero, one of them you (cobalt). It lives inside the hero and scrolls away with it, so nothing stays fixed on screen. Scrolling through the hero serves the people ahead of you (they lift and fade) until you are at the front, then the line fades out. Dots stay faint behind the hero copy |
-| Landing real screens | Once per visit | Captures of the real phone, console and TV in device frames, each swinging up from a tilt as it scrolls in (scroll-driven, no JavaScript) |
+| Landing device trio | Once per visit, then on demand | A working model of the console, the TV and the phone in CSS 3D (no WebGL). "Call next" moves the same line on all three: the number rolls up, the phone counts down and floods cobalt on its turn. On desktop the trio leans toward the pointer on a spring, can be dragged, spreads out to show what each screen is for and brings one device forward. On phones it shows one device at a time. Left alone and on screen, the line moves every few seconds; it waits after any interaction and never runs under reduced motion |
 | Site menu opens | Occasionally | Full-screen panel wipes down (clip-path, 640 ms), links rise in a short stagger |
 | Theme switch | Rarely | The new theme grows as a circle from the toggle (View Transitions API, 620 ms ease-in-out) |
 
@@ -94,9 +94,9 @@ How:
 - React Server Components by default; client islands only where there is interaction.
 - Fonts self-hosted as WOFF2. Big Shoulders Display subset to `0-9 A-Z` and preloaded; the
   others use `font-display: swap` with metric-matched fallbacks (no layout shift).
-- Images: AVIF/WebP at build time, explicit sizes, lazy below the fold. The landing screens
-  are real captures of the running app (`pnpm capture:screens`), not mockups, and only the
-  variant that matches the current theme and language is downloaded.
+- Images: AVIF/WebP at build time, explicit sizes, lazy below the fold. The landing devices
+  are drawn in HTML and CSS with the app's own copy and tokens, so they follow the theme and
+  language and cost no image bytes.
 - The Three.js chunk (about 130 KB gzip) is never on the critical path: it is requested after
   the load event, only on the landing, and not at all under reduced motion.
 - No analytics script on customer pages. Vercel Speed Insights only on the landing, if at all.
