@@ -16,6 +16,13 @@ export type QueueStatus = Board["status"];
 export type TicketStatus = TicketView["status"];
 export type Session = Schemas["SessionView"];
 export type Account = Schemas["AccountView"];
+export type Membership = Schemas["MembershipView"];
+export type Organization = Schemas["OrganizationView"];
+export type Location = Schemas["LocationView"];
+export type Role = Organization["role"];
+export type QueueSummary = Schemas["QueueSummary"];
+export type QueueCard = Schemas["QueueCard"];
+export type Claimable = Schemas["Claimable"];
 
 // Problem responses carry one of the API's error codes. NETWORK and UNKNOWN are client-side only.
 export type ErrorCode = Schemas["ErrorCode"] | "NETWORK" | "UNKNOWN";
@@ -28,7 +35,16 @@ export class ApiError extends Error {
 
 export const newIdempotencyKey = () => crypto.randomUUID();
 
+/**
+ * How staff prove they may run a queue: the staff link's key, or the signed-in session (which then
+ * sends its cookie and the CSRF token).
+ */
+export type StaffAuth = { staffKey: string } | { csrfToken: string };
+
 type CallInit = RequestInit & { staffKey?: string; idempotencyKey?: string; csrfToken?: string };
+
+const staffInit = (auth: StaffAuth): CallInit =>
+  "staffKey" in auth ? { staffKey: auth.staffKey } : { csrfToken: auth.csrfToken, credentials: "include" };
 
 async function call<T>(path: string, init: CallInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
@@ -60,20 +76,21 @@ export const api = {
   takeTicket: (code: string, idempotencyKey: string, firstName?: string) =>
     call<IssuedTicket>(`/queues/${code}/tickets`, { method: "POST", idempotencyKey, body: JSON.stringify({ firstName }) }),
   leave: (token: string) => call<void>(`/tickets/${token}`, { method: "DELETE" }),
-  console: (code: string, staffKey: string) => call<Console>(`/queues/${code}/console`, { staffKey }),
-  callNext: (code: string, staffKey: string, idempotencyKey: string, desk?: string) =>
+  card: (code: string) => call<QueueCard>(`/queues/${code}/card`),
+  console: (code: string, auth: StaffAuth) => call<Console>(`/queues/${code}/console`, staffInit(auth)),
+  callNext: (code: string, auth: StaffAuth, idempotencyKey: string, desk?: string) =>
     call<Schemas["CallNextResponse"] | undefined>(`/queues/${code}/call-next`, {
+      ...staffInit(auth),
       method: "POST",
-      staffKey,
       idempotencyKey,
       body: JSON.stringify({ desk }),
     }),
-  walkIn: (code: string, staffKey: string, idempotencyKey: string, firstName: string) =>
-    call<IssuedTicket>(`/queues/${code}/walk-ins`, { method: "POST", staffKey, idempotencyKey, body: JSON.stringify({ firstName }) }),
-  ticketAction: (code: string, staffKey: string, number: string, action: "recall" | "serve" | "no-show" | "cancel") =>
-    call<void>(`/queues/${code}/tickets/${number}/${action}`, { method: "POST", staffKey }),
-  queueStatus: (code: string, staffKey: string, action: "open" | "pause" | "close") =>
-    call<void>(`/queues/${code}/${action}`, { method: "POST", staffKey }),
+  walkIn: (code: string, auth: StaffAuth, idempotencyKey: string, firstName: string) =>
+    call<IssuedTicket>(`/queues/${code}/walk-ins`, { ...staffInit(auth), method: "POST", idempotencyKey, body: JSON.stringify({ firstName }) }),
+  ticketAction: (code: string, auth: StaffAuth, number: string, action: "recall" | "serve" | "no-show" | "cancel") =>
+    call<void>(`/queues/${code}/tickets/${number}/${action}`, { ...staffInit(auth), method: "POST" }),
+  queueStatus: (code: string, auth: StaffAuth, action: "open" | "pause" | "close") =>
+    call<void>(`/queues/${code}/${action}`, { ...staffInit(auth), method: "POST" }),
 };
 
 // Accounts for owners and staff. The session lives in an HttpOnly cookie on the API, so the web
@@ -100,4 +117,33 @@ export const auth = {
   signOut: (csrfToken: string) => call<void>("/auth/sign-out", { ...withSession, method: "POST", csrfToken }),
   /** Google sign-in is a full-page trip through the API, which sends the browser back to /account. */
   googleUrl: `${API_URL}/oauth2/authorization/google`,
+};
+
+// The owner's business: organizations, locations and their queues. Every call needs the session.
+const json = (csrfToken: string, method: string, body?: unknown): CallInit => ({
+  ...withSession,
+  method,
+  csrfToken,
+  body: body === undefined ? undefined : JSON.stringify(body),
+});
+
+export const places = {
+  mine: () => call<Membership[]>("/me/organizations", withSession),
+  organization: (id: string) => call<Organization>(`/me/organizations/${id}`, withSession),
+  create: (csrf: string, body: { name: string; locationName?: string; timeZone?: string; language?: string }) =>
+    call<Organization>("/me/organizations", json(csrf, "POST", body)),
+  rename: (csrf: string, id: string, name: string) => call<Organization>(`/me/organizations/${id}`, json(csrf, "PATCH", { name })),
+  addLocation: (csrf: string, organizationId: string, body: { name: string; timeZone?: string; language?: string }) =>
+    call<Location>(`/me/organizations/${organizationId}/locations`, json(csrf, "POST", body)),
+  updateLocation: (csrf: string, id: string, body: { name?: string; timeZone?: string; language?: string }) =>
+    call<Location>(`/me/locations/${id}`, json(csrf, "PATCH", body)),
+  queues: (organizationId: string) => call<QueueSummary[]>(`/me/organizations/${organizationId}/queues`, withSession),
+  createQueue: (csrf: string, locationId: string, name: string, prefix?: string) =>
+    call<QueueSummary>(`/me/locations/${locationId}/queues`, json(csrf, "POST", { name, prefix })),
+  renameQueue: (csrf: string, code: string, name: string) => call<void>(`/me/queues/${code}`, json(csrf, "PATCH", { name })),
+  archiveQueue: (csrf: string, code: string) => call<void>(`/me/queues/${code}`, json(csrf, "DELETE")),
+  claim: (csrf: string, code: string, staffKey: string, locationId: string) =>
+    call<QueueSummary>("/me/queues/claim", json(csrf, "POST", { code, staffKey, locationId })),
+  claimable: (csrf: string, queues: { code: string; staffKey: string }[]) =>
+    call<Claimable[]>("/me/queues/claimable", json(csrf, "POST", { queues })),
 };

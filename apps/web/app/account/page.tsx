@@ -41,9 +41,14 @@ export default function AccountPage() {
           <>
             {account.name && <p className="mt-6 text-xl font-semibold">{account.name}</p>}
             <p className="mt-2 text-fg-muted">{t("signedInAs", { email: account.email })}</p>
-            <button type="button" className="btn btn-quiet mt-8" onClick={signOut}>
-              {t("signOut")}
-            </button>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/app" className="btn btn-primary">
+                {t("headerPlaces")} <span className="arrow" aria-hidden>→</span>
+              </Link>
+              <button type="button" className="btn btn-quiet" onClick={signOut}>
+                {t("signOut")}
+              </button>
+            </div>
           </>
         ) : (
           session && (

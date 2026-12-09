@@ -1,12 +1,13 @@
 "use client";
 
 import NumberFlow from "@number-flow/react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
-import { ApiError, api, newIdempotencyKey } from "@/lib/api";
+import { ApiError, api, auth, newIdempotencyKey, type StaffAuth } from "@/lib/api";
 import { staffKeys } from "@/lib/storage";
 import { useLatest } from "@/lib/useLatest";
 import { useQueueStream } from "@/lib/useQueueStream";
@@ -16,7 +17,9 @@ export default function ConsolePage() {
   const { code: rawCode } = useParams<{ code: string }>();
   const code = rawCode.toUpperCase();
   const t = useTranslations("console");
-  const [staffKey, setStaffKey] = useState<string | null>(null);
+  // undefined while deciding; null when there is neither a staff link nor a session.
+  const [access, setAccess] = useState<StaffAuth | null>();
+  const [signedIn, setSignedIn] = useState(false);
   const [desk, setDesk] = useState("");
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<unknown>();
@@ -24,25 +27,33 @@ export default function ConsolePage() {
   const [walkInName, setWalkInName] = useState("");
   const callKey = useRef(newIdempotencyKey());
 
-  // The staff key arrives in the URL fragment once (never sent to any server), then lives on this device.
+  // A staff link's key arrives in the URL fragment once (never sent to any server), then lives on
+  // this device. Without one, a signed-in member of the queue's business runs it with their session.
   useEffect(() => {
     const fromHash = new URLSearchParams(window.location.hash.slice(1)).get("key");
     if (fromHash) {
       staffKeys.set(code, fromHash);
       history.replaceState(null, "", window.location.pathname);
     }
-    setStaffKey(fromHash ?? staffKeys.get(code));
     setDesk(localStorage.getItem("waitless:desk") ?? "");
+    const key = fromHash ?? staffKeys.get(code);
+    auth.session().then(
+      (session) => {
+        setSignedIn(Boolean(session.account));
+        setAccess(key ? { staffKey: key } : session.account ? { csrfToken: session.csrfToken } : null);
+      },
+      () => setAccess(key ? { staffKey: key } : null),
+    );
   }, [code]);
 
   const load = useCallback(() => {
-    if (!staffKey) return Promise.reject(new ApiError("STAFF_KEY_INVALID"));
-    return api.console(code, staffKey);
-  }, [code, staffKey]);
+    if (!access) return Promise.reject(new ApiError("STAFF_KEY_INVALID"));
+    return api.console(code, access);
+  }, [code, access]);
   const { data, error, refresh } = useLatest(load);
   useEffect(() => {
-    if (staffKey !== null) refresh();
-  }, [staffKey, refresh]);
+    if (access !== undefined) refresh();
+  }, [access, refresh]);
   const connected = useQueueStream(data?.board.queueId, () => refresh());
 
   async function run(action: () => Promise<unknown>) {
@@ -61,11 +72,11 @@ export default function ConsolePage() {
 
   const callNext = () =>
     run(async () => {
-      await api.callNext(code, staffKey!, callKey.current, desk || undefined);
+      await api.callNext(code, access!, callKey.current, desk || undefined);
       callKey.current = newIdempotencyKey();
     });
 
-  if (staffKey === null && !error) return <Header />;
+  if (access === undefined || (access && !data && !error)) return <Header />;
   const board = data?.board;
   const current = board?.nowServing[0];
 
@@ -83,12 +94,34 @@ export default function ConsolePage() {
       />
       <main className="mx-auto grid w-full max-w-3xl gap-6 px-5 pb-20">
         <ErrorNote error={error} onRetry={refresh} />
+        {error instanceof ApiError && error.code === "STAFF_KEY_INVALID" && !signedIn && (
+          <Link href="/signin" className="btn btn-primary w-fit">
+            {t("signIn")} <span className="arrow" aria-hidden>→</span>
+          </Link>
+        )}
         {board && (
           <>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h1 className="text-3xl font-semibold tracking-[-0.03em]">{board.name}</h1>
-              <span className="font-mono text-fg-muted">{board.code}</span>
+              <span className="flex items-baseline gap-4">
+                {signedIn && (
+                  <Link href="/app" className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-fg">
+                    {t("places")}
+                  </Link>
+                )}
+                <span className="font-mono text-fg-muted">{board.code}</span>
+              </span>
             </div>
+
+            {data.guest && (
+              <section className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
+                <h2 className="font-semibold">{t("guestTitle")}</h2>
+                <p className="mt-1 text-sm text-fg-muted">{t("guestBody")}</p>
+                <Link href="/app" className="btn btn-quiet mt-4">
+                  {t("guestAction")}
+                </Link>
+              </section>
+            )}
 
             <section className="grid gap-4 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
               <div className="flex items-center justify-between">
@@ -102,13 +135,13 @@ export default function ConsolePage() {
               </div>
               {current && (
                 <div className="flex flex-wrap gap-2">
-                  <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.ticketAction(code, staffKey!, current.number, "serve"))}>
+                  <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.ticketAction(code, access!, current.number, "serve"))}>
                     {t("served")}
                   </button>
-                  <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.ticketAction(code, staffKey!, current.number, "recall"))}>
+                  <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.ticketAction(code, access!, current.number, "recall"))}>
                     {t("recall")}
                   </button>
-                  <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.ticketAction(code, staffKey!, current.number, "no-show"))}>
+                  <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.ticketAction(code, access!, current.number, "no-show"))}>
                     {t("noShow")}
                   </button>
                 </div>
@@ -151,7 +184,7 @@ export default function ConsolePage() {
                       <button
                         className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
                         disabled={busy}
-                        onClick={() => run(() => api.ticketAction(code, staffKey!, w.number, "cancel"))}
+                        onClick={() => run(() => api.ticketAction(code, access!, w.number, "cancel"))}
                       >
                         {t("remove")}
                       </button>
@@ -166,7 +199,7 @@ export default function ConsolePage() {
               onSubmit={(e) => {
                 e.preventDefault();
                 run(async () => {
-                  const ticket = await api.walkIn(code, staffKey!, newIdempotencyKey(), walkInName);
+                  const ticket = await api.walkIn(code, access!, newIdempotencyKey(), walkInName);
                   setWalkInName("");
                   setNotice(t("walkInAdded", { number: ticket.number }));
                 });
@@ -188,16 +221,16 @@ export default function ConsolePage() {
 
             <div className="flex flex-wrap gap-3 border-t border-hairline pt-6">
               {board.status === "OPEN" ? (
-                <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.queueStatus(code, staffKey!, "pause"))}>
+                <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.queueStatus(code, access!, "pause"))}>
                   {t("pause")}
                 </button>
               ) : (
-                <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.queueStatus(code, staffKey!, "open"))}>
+                <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.queueStatus(code, access!, "open"))}>
                   {t("resume")}
                 </button>
               )}
               {board.status !== "CLOSED" && (
-                <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.queueStatus(code, staffKey!, "close"))}>
+                <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.queueStatus(code, access!, "close"))}>
                   {t("close")}
                 </button>
               )}

@@ -31,7 +31,7 @@ export function SiteMenu({ sections }: { sections?: Section[] }) {
     { href: "/join/DEMO42", label: home("tryDemo"), body: t("demoBody") },
     { href: "/new", label: home("create"), body: t("createBody") },
     { href: "/docs", label: t("engineering"), body: t("engineeringBody") },
-    { href: "/account", label: t("account"), body: t("accountBody") },
+    { href: "/app", label: t("places"), body: t("placesBody") },
     { href: GITHUB, label: t("source"), body: t("sourceBody"), external: true },
   ];
   const number = (i: number) => `A${String(i + 1).padStart(2, "0")}`;
