@@ -1,6 +1,6 @@
 name: e2e
 
-# The whole stack in one job: PostgreSQL, Kafka and Schema Registry from infra/compose.yaml, the API
+# The whole stack in one job: PostgreSQL, Kafka, Schema Registry and Mailpit from infra/compose.yaml, the API
 # from Gradle and a production build of the web, driven by Playwright with four devices at once.
 
 on:
@@ -30,7 +30,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: apps/web/pnpm-lock.yaml
 
-      - run: docker compose -f infra/compose.yaml up -d --wait postgres kafka schema-registry
+      - run: docker compose -f infra/compose.yaml up -d --wait postgres kafka schema-registry mailpit
       - run: ./gradlew :apps:api:classes --no-configuration-cache
       - run: pnpm install --frozen-lockfile
         working-directory: apps/web
