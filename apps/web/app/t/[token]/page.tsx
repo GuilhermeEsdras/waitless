@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
 import { LineDots } from "@/components/LineDots";
+import { PushToggle } from "@/components/PushToggle";
 import { TicketSkeleton } from "@/components/Skeleton";
 import { Ticket, type TicketState } from "@/components/Ticket";
 import { ApiError, api, type TicketStatus, type TicketView } from "@/lib/api";
@@ -170,6 +171,7 @@ export default function TicketPage() {
                   <p className="mt-4 text-sm font-medium text-fg-muted tabular-nums">{t("estimatedWait", { minutes: estimatedMinutes })}</p>
                 )}
                 {active.queueStatus === "PAUSED" && <p className="mt-4 font-medium">{t("paused")}</p>}
+                {!showingOfflineCache && <PushToggle token={token} />}
                 <p className="mt-6 text-fg-muted">{t("waiting")}</p>
                 <p className="mt-2 text-sm text-fg-muted">{t("saveLink")}</p>
                 <ErrorNote error={leaveError} />

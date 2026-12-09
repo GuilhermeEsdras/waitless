@@ -31,6 +31,7 @@ export type DisplayState = Schemas["DisplayStateResponse"];
 export type PairedDisplay = Schemas["DisplayView"];
 export type RecentTicket = Schemas["RecentTicket"];
 export type ActivityItem = Schemas["ActivityItem"];
+export type PushConfig = Schemas["PushConfigResponse"];
 
 // Problem responses carry one of the API's error codes. NETWORK and UNKNOWN are client-side only.
 export type ErrorCode = Schemas["ErrorCode"] | "NETWORK" | "UNKNOWN";
@@ -99,6 +100,11 @@ export const api = {
     call<void>(`/queues/${code}/tickets/${number}/${action}`, { ...staffInit(auth), method: "POST" }),
   queueStatus: (code: string, auth: StaffAuth, action: "open" | "pause" | "close") =>
     call<void>(`/queues/${code}/${action}`, { ...staffInit(auth), method: "POST" }),
+  pushConfig: () => call<PushConfig>("/push/config"),
+  subscribePush: (token: string, body: { endpoint: string; p256dh: string; auth: string; locale: string | null }) =>
+    call<void>(`/tickets/${token}/push`, { method: "POST", body: JSON.stringify(body) }),
+  unsubscribePush: (token: string, endpoint: string) =>
+    call<void>(`/tickets/${token}/push`, { method: "DELETE", body: JSON.stringify({ endpoint }) }),
 };
 
 // TV boards. The TV holds a token that only says which queue to show; staff bind it from the

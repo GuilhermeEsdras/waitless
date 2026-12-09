@@ -59,7 +59,12 @@ export const ticketCache = {
   get: <T,>(token: string) =>
     safe(() => JSON.parse(localStorage.getItem(`waitless:ticket-cache:${token}`) ?? "null") as T | null, null),
   set: <T,>(token: string, view: T) =>
-    safe(() => localStorage.setItem(`waitless:ticket-cache:${token}`, JSON.stringify(view)), undefined),
+    safe(() => {
+      localStorage.setItem(`waitless:ticket-cache:${token}`, JSON.stringify(view));
+      localStorage.setItem("waitless:ticket-latest", JSON.stringify({ token, view }));
+    }, undefined),
+  latest: <T,>() =>
+    safe(() => JSON.parse(localStorage.getItem("waitless:ticket-latest") ?? "null") as { token: string; view: T } | null, null),
 };
 
 /** Absolute link inside this app, including the /waitless base path. */

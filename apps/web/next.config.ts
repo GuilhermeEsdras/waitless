@@ -13,6 +13,14 @@ const config: NextConfig = {
   experimental: { agentUpgrade: false },
   // LAN testing from other devices: WAITLESS_DEV_HOSTS=192.168.0.10 (comma-separated).
   allowedDevOrigins: process.env.WAITLESS_DEV_HOSTS?.split(",").filter(Boolean) ?? [],
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+      },
+    ];
+  },
 };
 
 export default withNextIntl(config);
