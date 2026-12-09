@@ -21,7 +21,10 @@ public enum ErrorCode {
     INVITE_INVALID(400),
     ALREADY_MEMBER(409),
     LAST_OWNER(409),
-    MEMBER_NOT_FOUND(404);
+    MEMBER_NOT_FOUND(404),
+    DISPLAY_NOT_FOUND(404),
+    PAIRING_CODE_INVALID(400),
+    DISPLAY_LIMIT_REACHED(409);
 
     private final int httpStatus;
 

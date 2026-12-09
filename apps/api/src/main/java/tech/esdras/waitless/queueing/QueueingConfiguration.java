@@ -5,6 +5,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tech.esdras.waitless.WaitlessProperties;
 import tech.esdras.waitless.organizations.Organizations;
+import tech.esdras.waitless.queueing.application.DisplayStore;
+import tech.esdras.waitless.queueing.application.Displays;
 import tech.esdras.waitless.queueing.application.IdempotencyStore;
 import tech.esdras.waitless.queueing.application.QueueAdmin;
 import tech.esdras.waitless.queueing.application.QueueChangePublisher;
@@ -34,5 +36,10 @@ class QueueingConfiguration {
     QueueAdmin queueAdmin(QueueStore queues, QueueReads reads, QueueChangePublisher publisher, Organizations organizations,
                           UnitOfWork unitOfWork, Clock clock) {
         return new QueueAdmin(queues, reads, publisher, organizations, unitOfWork, clock);
+    }
+
+    @Bean
+    Displays displays(DisplayStore displays, QueueStore queues, QueueCommands commands, UnitOfWork unitOfWork, Tokens tokens, Clock clock) {
+        return new Displays(displays, queues, commands, unitOfWork, tokens, clock);
     }
 }
