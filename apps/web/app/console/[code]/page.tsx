@@ -110,6 +110,9 @@ export default function ConsolePage() {
                     {t("places")}
                   </Link>
                 )}
+                <Link href={`/poster/${board.code}`} className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-fg">
+                  {t("poster")}
+                </Link>
                 <span className="font-mono text-fg-muted">{board.code}</span>
               </span>
             </div>

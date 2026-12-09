@@ -217,7 +217,8 @@
     "tvSince": "Paired {date}",
     "tvSeen": "Last seen {time}",
     "tvUnpair": "Unpair",
-    "tvUnpairConfirm": "Unpair this TV? It goes back to showing a code."
+    "tvUnpairConfirm": "Unpair this TV? It goes back to showing a code.",
+    "poster": "Poster"
   },
   "display": {
     "nowServing": "Now serving",
@@ -311,7 +312,8 @@
     "claimed": "{name} is now part of {location}.",
     "account": "Account and sign out",
     "tryWithout": "Just trying it out? Make a queue without an account.",
-    "team": "Team"
+    "team": "Team",
+    "poster": "Poster"
   },
   "team": {
     "title": "Team",
@@ -383,5 +385,25 @@
     "start": "Start",
     "places": "Your places",
     "placesBody": "Set up your business, its queues and your team. Sign in with a link or Google."
+  },
+  "poster": {
+    "title": "Print the poster",
+    "lead": "Put it where people line up. Scanning it takes a ticket for {queue}.",
+    "paper": "Paper",
+    "a4": "A4",
+    "letter": "Letter",
+    "language": "Poster language",
+    "print": "Print",
+    "back": "Back",
+    "tip": "Print at 100% scale, without headers and footers.",
+    "headline": "Leave the line. Keep your place.",
+    "scan": "Scan to take a ticket",
+    "noCamera": "No camera? Type this address:",
+    "step1Title": "Scan",
+    "step1": "Take a ticket on your phone. No app, no sign-up.",
+    "step2Title": "Wait anywhere",
+    "step2": "Your phone shows how many people are ahead of you.",
+    "step3Title": "Come back",
+    "step3": "When it's your turn, your phone tells you. Keep the page open."
   }
 }

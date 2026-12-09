@@ -173,4 +173,11 @@
     background: white !important;
     color: black !important;
   }
+  /* The poster prints as exactly one sheet, edge to edge (its own padding is the margin). */
+  .poster-sheet {
+    margin: 0 !important;
+    break-after: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }

@@ -56,9 +56,9 @@ export default function NewQueuePage() {
             <p className="mt-2 text-sm text-fg-muted">{joinUrl.replace(/^https?:\/\//, "")}</p>
           </section>
           <p className="no-print mt-3 text-sm text-fg-muted">{t("posterBody")}</p>
-          <button type="button" className="no-print btn btn-quiet mt-3" onClick={() => window.print()}>
+          <Link href={`/poster/${created.code}`} className="no-print btn btn-quiet mt-3">
             {t("print")}
-          </button>
+          </Link>
 
           <section className="no-print stagger mt-10" style={{ "--delay": "500ms" } as React.CSSProperties}>
             <h2 className="text-xl font-semibold">{t("staffTitle")}</h2>

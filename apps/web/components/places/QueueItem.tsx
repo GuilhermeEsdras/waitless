@@ -54,6 +54,9 @@ export function QueueItem({
         <Link href={`/console/${queue.code}`} className="btn btn-primary">
           {t("openConsole")}
         </Link>
+        <Link href={`/poster/${queue.code}`} className="btn btn-quiet">
+          {t("poster")}
+        </Link>
         <Link href={`/display/${queue.code}`} className="btn btn-quiet">
           {t("tv")}
         </Link>
