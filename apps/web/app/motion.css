@@ -641,191 +641,758 @@
   }
 }
 
-/* ---------- Real screens in device frames (components/landing/Screens.tsx) ---------- */
+/* ---------- One line on three screens, as a prototype (components/landing/DeviceTrio.tsx) ---------- */
 @layer components {
-  .shot,
-  .shot img {
+  .trio {
+    margin-top: 3.5rem;
+  }
+  .trio-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .trio-tabs {
+    display: inline-flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+  .trio-tab {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--fg-muted);
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      transform 160ms var(--ease-out);
+  }
+  .trio-tab:hover {
+    color: var(--fg);
+  }
+  .trio-tab[aria-pressed="true"] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .trio-tab:active,
+  .cu-call:active {
+    transform: scale(0.97);
+  }
+  /* A plus that turns into an x while the devices are spread out. */
+  .trio-plus {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    transition: transform 300ms var(--ease-out);
+  }
+  .trio-plus::before,
+  .trio-plus::after {
+    content: "";
+    position: absolute;
+    inset: 4px 0;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .trio-plus::after {
+    transform: rotate(90deg);
+  }
+  [aria-pressed="true"] > .trio-plus {
+    transform: rotate(135deg);
+  }
+  .trio-hint {
+    margin-top: 1.25rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--fg-muted);
+  }
+
+  /* Stage: a perspective box. Devices are sized in cqw so the whole scene scales as one. */
+  .trio-stage {
+    container-type: inline-size;
+    margin-top: 2.5rem;
+    perspective: 1800px;
+    perspective-origin: 50% 30%;
+  }
+  .trio-group {
+    position: relative;
+    display: grid;
+    place-items: center;
+    transform-style: preserve-3d;
+  }
+  .trio-dev {
+    container-type: inline-size;
+    grid-area: 1 / 1;
+    margin: 0;
+    transition:
+      transform 700ms var(--ease-spring),
+      opacity 400ms ease;
+  }
+  .trio-screen {
+    container-type: inline-size;
+    position: relative;
+    overflow: hidden;
+  }
+  .trio-glare {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(115deg, rgb(255 255 255 / 0.09), transparent 38%);
+  }
+
+  /* Laptop running the staff console. */
+  .trio-console {
+    width: 100%;
+  }
+  .trio-lid {
+    position: relative;
+    padding: 2.2cqi 2.2cqi 3cqi;
+    border-radius: 3cqi 3cqi 0.6cqi 0.6cqi;
+    background: #0b0f1c;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.08),
+      0 40px 70px -30px rgb(14 21 37 / 0.5);
+  }
+  .trio-lid .trio-screen {
+    aspect-ratio: 16 / 10;
+    border-radius: 0.8cqi;
+  }
+  .trio-base {
+    position: relative;
+    display: block;
+    width: 112%;
+    height: 2.6cqi;
+    margin-left: -6%;
+    border-radius: 0.4cqi 0.4cqi 3cqi 3cqi;
+    background: linear-gradient(#d9dee8, #a7afbf);
+    box-shadow: 0 20px 30px -18px rgb(14 21 37 / 0.45);
+  }
+  .trio-base::after {
+    content: "";
+    position: absolute;
+    left: 42%;
+    right: 42%;
+    top: 0;
+    height: 0.9cqi;
+    border-radius: 0 0 1cqi 1cqi;
+    background: rgb(14 21 37 / 0.18);
+  }
+  :root[data-theme="dark"] .trio-base {
+    background: linear-gradient(#5b6479, #323a4f);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .trio-base {
+      background: linear-gradient(#5b6479, #323a4f);
+    }
+  }
+
+  /* TV on a stand. */
+  .trio-tv {
+    width: 100%;
+  }
+  .trio-bezel {
+    position: relative;
+    padding: 1.2cqi;
+    border-radius: 1.4cqi;
+    background: #05080f;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.07),
+      0 40px 80px -36px rgb(14 21 37 / 0.55);
+  }
+  .trio-bezel .trio-screen {
+    aspect-ratio: 16 / 9;
+    border-radius: 0.5cqi;
+  }
+  .trio-stand {
+    display: block;
+    width: 26%;
+    height: 5cqi;
+    margin: 0 auto;
+    background: linear-gradient(#2a3247, #121828);
+    clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  }
+
+  /* Phone. */
+  .trio-phone {
+    width: 46%;
+  }
+  .trio-handset {
+    padding: 3cqi;
+    border-radius: 15cqi;
+    background: #0b0f1c;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.1),
+      0 40px 60px -26px rgb(14 21 37 / 0.6);
+  }
+  .trio-handset .trio-screen {
+    aspect-ratio: 9 / 19.5;
+    border-radius: 12cqi;
+  }
+  .trio-handset .trio-screen::before {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: 3.2cqi;
+    left: 50%;
+    width: 30cqi;
+    height: 8cqi;
+    margin-left: -15cqi;
+    border-radius: 99px;
+    background: #05080f;
+  }
+
+  /* What each screen is for: hidden until spread out on wide screens, always shown on phones. */
+  .trio-spec {
+    display: grid;
+    gap: 0.125rem;
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .trio-spec small {
+    font-size: 0.8125rem;
+    color: var(--fg-muted);
+  }
+
+  /* --- Phones: one device at a time, picked with the buttons. --- */
+  @media (max-width: 767px) {
+    .trio .trio-split-toggle {
+      display: none;
+    }
+    .trio-tabs {
+      width: 100%;
+    }
+    .trio-tab {
+      flex: 1;
+      justify-content: center;
+      padding: 0 0.5rem;
+    }
+    .trio-call {
+      width: 100%;
+      justify-content: center;
+    }
+    .trio-controls > div:last-child {
+      width: 100%;
+    }
+    .trio-dev:not([data-device="phone"]) {
+      align-self: center;
+    }
+    .trio-dev {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(16px) scale(0.97);
+      transition:
+        transform 450ms var(--ease-out),
+        opacity 250ms ease,
+        visibility 0s 450ms;
+    }
+    .trio[data-focus="console"] .trio-console,
+    .trio[data-focus="tv"] .trio-tv,
+    .trio[data-focus="phone"] .trio-phone {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition:
+        transform 450ms var(--ease-out),
+        opacity 250ms ease;
+    }
+    .trio-phone {
+      width: 62%;
+    }
+  }
+
+  /* --- Wide screens: one composition in depth. TV behind, laptop left, phone right. --- */
+  @media (min-width: 768px) {
+    .trio-stage {
+      padding: 4.5rem 0 5.5rem;
+      cursor: grab;
+    }
+    .trio-stage:active {
+      cursor: grabbing;
+    }
+    .trio-group {
+      display: block;
+      height: 56cqw;
+    }
+    .trio-floor {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: -3cqw;
+      height: 9cqw;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, rgb(14 21 37 / 0.22), transparent);
+      transform: translateZ(-120px);
+    }
+    .trio-dev {
+      --x: 0px;
+      --y: 0px;
+      --z: 0px;
+      --ry: 0deg;
+      --s: 1;
+      position: absolute;
+      transform: translate3d(var(--x), var(--y), var(--z)) rotateY(var(--ry)) scale(var(--s));
+    }
+    .trio-tv {
+      --z: -90px;
+      left: 21cqw;
+      top: 0;
+      width: 58cqw;
+    }
+    .trio-console {
+      --z: 30px;
+      --ry: 9deg;
+      left: 2.5cqw;
+      top: 22cqw;
+      width: 47cqw;
+      transform-origin: 0 50%;
+    }
+    .trio-phone {
+      --z: 110px;
+      --ry: -12deg;
+      right: 3cqw;
+      top: 20cqw;
+      width: 15.5cqw;
+      transform-origin: 100% 50%;
+    }
+
+    /* Spread out: the devices step apart so each one, and what it is for, reads on its own. */
+    .trio[data-split] .trio-tv {
+      --y: -4cqw;
+      --z: -160px;
+      --s: 0.9;
+    }
+    .trio[data-split] .trio-console {
+      --x: 1cqw;
+      --y: 5cqw;
+      --z: 0px;
+      --ry: 14deg;
+      --s: 0.86;
+    }
+    .trio[data-split] .trio-phone {
+      --x: -1cqw;
+      --y: 5cqw;
+      --z: 40px;
+      --ry: -16deg;
+      --s: 0.9;
+    }
+    .trio-spec {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      opacity: 0;
+      transform: translateY(6px);
+      transition:
+        opacity 250ms ease,
+        transform 400ms var(--ease-out);
+    }
+    .trio-tv .trio-spec {
+      top: auto;
+      bottom: 100%;
+      margin: 0 0 1rem;
+    }
+    .trio[data-split] .trio-spec {
+      opacity: 1;
+      transform: none;
+      transition-delay: 250ms;
+    }
+
+    /* A device in focus comes forward; the other two step back and fade. */
+    .trio[data-focus] .trio-dev {
+      opacity: 0.28;
+    }
+    .trio[data-focus="console"] .trio-console,
+    .trio[data-focus="tv"] .trio-tv,
+    .trio[data-focus="phone"] .trio-phone {
+      opacity: 1;
+      z-index: 2;
+    }
+    .trio[data-focus="tv"] .trio-tv {
+      --z: 160px;
+      --y: 4cqw;
+      --s: 1.04;
+    }
+    .trio[data-focus="console"] .trio-console {
+      --x: 12cqw;
+      --y: -6cqw;
+      --z: 160px;
+      --ry: 0deg;
+      --s: 1.08;
+    }
+    .trio[data-focus="phone"] .trio-phone {
+      --x: -26cqw;
+      --y: -8cqw;
+      --z: 180px;
+      --ry: 0deg;
+      --s: 1.16;
+    }
+  }
+
+  /* --- Screen contents. Sizes in cqi of each screen, so text scales with the device. --- */
+
+  /* Staff console: follows the page theme. */
+  .console-ui {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 2.4cqi;
+    padding: 0 3cqi 3cqi;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 2.3cqi;
+  }
+  .cu-top {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2.6cqi 0 0;
+    font-size: 2.6cqi;
+  }
+  .cu-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 1cqi;
+    padding: 0.6cqi 1.8cqi;
+    border-radius: 99px;
+    background: color-mix(in srgb, #16a34a 14%, transparent);
+    color: #15803d;
+    font-size: 2cqi;
+    font-weight: 600;
+  }
+  .cu-open i {
+    width: 1.2cqi;
+    height: 1.2cqi;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  :root[data-theme="dark"] .cu-open {
+    color: #4ade80;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .cu-open {
+      color: #4ade80;
+    }
+  }
+  .cu-card {
+    display: flex;
+    flex-direction: column;
+    padding: 2.6cqi;
+    border-radius: 2cqi;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+  .cu-row {
+    display: flex;
+    justify-content: space-between;
+    color: var(--fg-muted);
+    font-size: 1.9cqi;
+  }
+  .cu-num {
+    overflow: hidden;
+    margin: 0.6cqi 0 1.4cqi;
+    font-family: var(--font-display);
+    font-size: 9.5cqi;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+  .cu-num > span,
+  .tv-num > span {
+    display: inline-block;
+  }
+  .cu-chips {
+    display: flex;
+    gap: 1cqi;
+    font-size: 1.8cqi;
+  }
+  .cu-chips span {
+    padding: 0.7cqi 1.6cqi;
+    border-radius: 99px;
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    color: var(--fg-muted);
+  }
+  .cu-call {
+    margin-top: auto;
+    padding: 2cqi;
+    border-radius: 1.6cqi;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 2.4cqi;
+    font-weight: 600;
+    transition:
+      transform 160ms var(--ease-out),
+      filter 200ms ease;
+  }
+  .cu-call:hover {
+    filter: brightness(1.08);
+  }
+  .cu-call:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .cu-list {
+    padding: 2.2cqi 2.6cqi;
+    border-radius: 2cqi;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+  .cu-list > p {
+    margin-bottom: 1.2cqi;
+    font-family: var(--font-mono);
+    font-size: 1.8cqi;
+    color: var(--fg-muted);
+  }
+  .cu-item {
+    display: flex;
+    gap: 2cqi;
+    padding: 1.3cqi 0;
+    border-top: 1px solid var(--hairline);
+    font-size: 2.2cqi;
+  }
+  .cu-item b {
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+  .cu-item span {
+    color: var(--fg-muted);
+  }
+
+  /* TV: always dark, as on a real wall. */
+  .tv-ui {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    height: 100%;
+    background: #0e1525;
+    color: #f8f9fb;
+  }
+  .tv-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 5cqi;
+  }
+  .tv-label {
+    font-family: var(--font-mono);
+    font-size: 2cqi;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9aa3b5;
+  }
+  .tv-num {
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: 15cqi;
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+  .tv-desk {
+    font-size: 3cqi;
+    font-weight: 600;
+    color: #7b8fff;
+  }
+  .tv-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1cqi;
+    padding: 4cqi 3.5cqi;
+    border-left: 1px solid #232c44;
+  }
+  .tv-next {
+    font-family: var(--font-mono);
+    font-size: 3.6cqi;
+    font-weight: 600;
+    color: #cfd5e0;
+  }
+  .tv-join {
+    display: flex;
+    align-items: center;
+    gap: 1.8cqi;
+    margin-top: auto;
+    font-size: 1.6cqi;
+    line-height: 1.3;
+    color: #9aa3b5;
+  }
+  .tv-qr {
+    flex: none;
+    width: 10cqi;
+    padding: 0.8cqi;
+    border-radius: 0.8cqi;
+    background: #fff;
+  }
+  .tv-qr svg {
     display: block;
     width: 100%;
     height: auto;
   }
-  .shot-dark,
-  :root[data-theme="dark"] .shot-light {
-    display: none;
-  }
-  :root[data-theme="dark"] .shot-dark {
-    display: block;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) .shot-light {
-      display: none;
-    }
-    :root:not([data-theme]) .shot-dark {
-      display: block;
-    }
-  }
 
-  /* Phones: a swipeable row. Wide screens: one composition, TV behind, phone in front. */
-  .screens-stage {
-    display: flex;
-    gap: 1rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding: 1rem 1.25rem 2rem;
-    margin-inline: -1.25rem;
-    scrollbar-width: none;
+  /* Customer phone: follows the page theme until it's their turn. */
+  .phone-ui {
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 4.6cqi;
   }
-  .screens-stage {
-    align-items: center;
-  }
-  .device {
-    flex: 0 0 84%;
-    scroll-snap-align: center;
-    margin: 0;
-  }
-  /* Narrow and first in the row on phones, so the row is not as tall as a phone. */
-  .device-phone {
-    flex-basis: 42%;
-    order: -1;
-  }
-  .device figcaption {
-    margin-top: 1rem;
-    font-size: 0.875rem;
+  .pu-queue {
+    padding: 17cqi 7cqi 0;
+    font-size: 4.2cqi;
     color: var(--fg-muted);
   }
-  .window {
-    overflow: hidden;
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    box-shadow: inset 0 0 0 1px var(--hairline), 0 40px 80px -40px rgb(14 21 37 / 0.45);
+  .pu-queue b {
+    color: var(--fg);
   }
-  .window-bar {
+  .pu-ticket {
+    position: relative;
     display: flex;
-    gap: 6px;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--hairline);
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 6cqi 5cqi 0;
+    padding: 7cqi 7cqi 8cqi;
+    border-radius: 7cqi;
+    background: var(--surface);
+    box-shadow:
+      inset 0 0 0 1px var(--hairline),
+      0 12px 30px -18px rgb(14 21 37 / 0.35);
   }
-  .window-bar > span {
-    width: 9px;
-    height: 9px;
+  .pu-ticket > span {
+    font-size: 4.2cqi;
+    color: var(--fg-muted);
+  }
+  .pu-ticket > b {
+    font-family: var(--font-display);
+    font-size: 19cqi;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+  .pu-ticket > i {
+    align-self: stretch;
+    margin: 6cqi 0 5cqi;
+    border-top: 2px dashed var(--hairline);
+  }
+  .pu-ticket > p {
+    display: flex;
+    align-items: baseline;
+    gap: 2cqi;
+    font-size: 4.6cqi;
+    color: var(--fg-muted);
+  }
+  .pu-ticket > p strong {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 12cqi;
+    color: var(--fg);
+  }
+  .pu-dots {
+    display: flex;
+    gap: 2.4cqi;
+    margin-top: 5cqi;
+  }
+  .pu-dots span {
+    width: 4.4cqi;
+    height: 4.4cqi;
     border-radius: 50%;
     background: var(--hairline);
+    transition: background-color 300ms ease;
   }
-  .tv {
-    overflow: hidden;
-    padding: 0.45rem;
-    border-radius: 10px;
-    background: #05080f;
-    box-shadow: 0 40px 80px -40px rgb(14 21 37 / 0.6);
+  .pu-dots span[data-on] {
+    background: var(--fg-muted);
   }
-  .tv .shot img {
-    border-radius: 4px;
+  .pu-dots span[data-you] {
+    background: var(--accent);
   }
-  .tv-stand {
-    width: 22%;
-    height: 0.6rem;
-    margin: 0 auto;
-    border-radius: 0 0 6px 6px;
-    background: color-mix(in oklab, var(--fg) 22%, transparent);
+  .pu-note {
+    margin: 6cqi 8cqi 0;
+    font-size: 3.8cqi;
+    line-height: 1.4;
+    color: var(--fg-muted);
   }
-  .phone {
-    overflow: hidden;
-    padding: 0.5rem;
-    border-radius: 2.3rem;
-    background: #05080f;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 50px 90px -40px rgb(14 21 37 / 0.65);
+  .pu-served > em {
+    margin-top: 5cqi;
+    padding: 1.2cqi 4cqi;
+    border: 2px solid var(--accent);
+    border-radius: 2cqi;
+    color: var(--accent);
+    font-style: normal;
+    font-weight: 700;
+    font-size: 4.4cqi;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transform: rotate(-6deg);
   }
-  .phone .shot img {
-    border-radius: 1.85rem;
+  .pu-served > p {
+    margin-top: 6cqi;
+    font-size: 4cqi;
   }
-
-  @media (min-width: 768px) {
-    .screens-stage {
-      position: relative;
-      display: block;
-      overflow: visible;
-      aspect-ratio: 16 / 10;
-      padding: 0;
-      margin: 3.5rem 0 0;
-      perspective: 1600px;
-    }
-    .device {
-      position: absolute;
-      order: 0;
-    }
-    .device figcaption {
-      position: absolute;
-      max-width: 18rem;
-      padding: 0.4rem 0.8rem;
-      border-radius: var(--radius-pill);
-      background: color-mix(in oklab, var(--surface) 88%, transparent);
-      box-shadow: inset 0 0 0 1px var(--hairline);
-      backdrop-filter: blur(8px);
-      font-size: 0.8125rem;
-    }
-    .device-tv {
-      top: 0;
-      right: 0;
-      width: 50%;
-    }
-    .device-tv figcaption {
-      top: -2.75rem;
-      right: 0;
-    }
-    .device-console {
-      top: 12%;
-      left: 0;
-      width: 64%;
-      z-index: 1;
-    }
-    .device-console figcaption {
-      bottom: -3rem;
-      left: 0;
-    }
-    .device-phone {
-      right: 7%;
-      bottom: -6%;
-      width: 21%;
-      z-index: 2;
-    }
-    .device-phone figcaption {
-      right: 105%;
-      bottom: 12%;
-      width: max-content;
-    }
+  .pu-called {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2cqi;
+    padding: 8cqi;
+    background: #2f4ae0;
+    color: #fff;
+    text-align: center;
+  }
+  .pu-called > span {
+    font-size: 8cqi;
+    font-weight: 600;
+  }
+  .pu-called > b {
+    font-family: var(--font-display);
+    font-size: 26cqi;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .pu-called > p {
+    font-size: 5.4cqi;
+    opacity: 0.9;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .device-body {
-    transition: transform 500ms var(--ease-out);
+  /* A new number rolls up into place (keyed on the number, so it replays on every call). */
+  .trio-roll {
+    animation: trio-roll 480ms var(--ease-out);
   }
-  @media (hover: hover) and (pointer: fine) {
-    .device:hover .device-body {
-      transform: translateY(-10px);
+  @keyframes trio-roll {
+    from {
+      opacity: 0;
+      transform: translateY(55%);
+      filter: blur(3px);
     }
   }
-  @supports (animation-timeline: view()) {
-    @media (min-width: 768px) {
-      /* Each device swings up from a tilt as it scrolls in, the back one later: parallax depth. */
-      .device {
-        animation: device-rise linear both;
-        animation-timeline: view();
-        animation-range: entry 5% cover 42%;
-        transform-origin: 50% 100%;
-      }
-      .device-tv {
-        animation-range: entry 15% cover 50%;
-      }
-      .device-phone {
-        animation-range: entry 0% cover 36%;
-      }
-      @keyframes device-rise {
-        from {
-          opacity: 0;
-          transform: translateY(16%) rotateX(24deg) scale(0.9);
-        }
-      }
+  /* Their turn: cobalt floods the phone from where the ticket was. */
+  .pu-called {
+    animation: trio-flood 650ms var(--ease-out);
+  }
+  @keyframes trio-flood {
+    from {
+      clip-path: circle(0% at 50% 38%);
     }
+    to {
+      clip-path: circle(150% at 50% 38%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trio-dev,
+  .trio-spec {
+    transition-duration: 0s !important;
   }
 }
