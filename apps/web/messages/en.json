@@ -248,7 +248,11 @@
     "stamp": "Served",
     "lineLabel": "Your place in line",
     "offlineCached": "Showing your last saved ticket. Check your signal and try again.",
-    "estimatedWait": "Estimated wait: about {minutes} min"
+    "estimatedWait": "Estimated wait: about {minutes} min",
+    "copyLink": "Copy ticket link",
+    "linkCopied": "Ticket link copied",
+    "shareLink": "Share",
+    "shareText": "My Waitless ticket {number} for {queue}"
   },
   "console": {
     "title": "Staff console",
@@ -553,5 +557,17 @@
     "emptyBody": "Check your signal and try again when you're back online.",
     "retry": "Try again",
     "backHome": "Back to Waitless"
+  },
+  "activeTicket": {
+    "region": "Your active ticket",
+    "waitingLabel": "Active ticket",
+    "calledLabel": "Your turn now",
+    "open": "Return to ticket",
+    "openCalled": "Open ticket",
+    "dismiss": "Hide active ticket banner",
+    "more": "{count, plural, one {+# more ticket} other {+# more tickets}}",
+    "hideMore": "Show less",
+    "offline": "Saved on this device",
+    "pillLabel": "Return to ticket {number} for {queue}"
   }
 }

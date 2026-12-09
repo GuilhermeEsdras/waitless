@@ -11,7 +11,7 @@ import { PushToggle } from "@/components/PushToggle";
 import { TicketSkeleton } from "@/components/Skeleton";
 import { Ticket, type TicketState } from "@/components/Ticket";
 import { ApiError, api, type TicketStatus, type TicketView } from "@/lib/api";
-import { myTickets, ticketCache } from "@/lib/storage";
+import { appUrl, myTickets, ticketCache } from "@/lib/storage";
 import { useLatest } from "@/lib/useLatest";
 import { useQueueStream } from "@/lib/useQueueStream";
 
@@ -51,7 +51,13 @@ export default function TicketPage() {
   const [cached, setCached] = useState<TicketView | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [leaveError, setLeaveError] = useState<unknown>();
+  const [copied, setCopied] = useState(false);
+  const [canShare, setCanShare] = useState(false);
   const previous = useRef<TicketStatus | undefined>(undefined);
+
+  useEffect(() => {
+    setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
+  }, []);
 
   useEffect(() => {
     setCached(ticketCache.get<TicketView>(token));
@@ -59,9 +65,18 @@ export default function TicketPage() {
   }, [token, refresh]);
 
   useEffect(() => {
-    if (ticket) {
+    if (!ticket) return;
+    if (ticket.status === "WAITING" || ticket.status === "CALLED") {
       ticketCache.set(token, ticket);
       setCached(ticket);
+      const existing = myTickets.get(ticket.queueCode);
+      if (!existing || existing.token !== token || existing.number !== ticket.number) {
+        myTickets.set(ticket.queueCode, { token, number: ticket.number });
+      }
+    } else {
+      myTickets.clear(ticket.queueCode);
+      ticketCache.clear(token);
+      setCached(null);
     }
   }, [token, ticket]);
 
@@ -92,11 +107,35 @@ export default function TicketPage() {
     try {
       await api.leave(token);
       myTickets.clear(active.queueCode);
+      ticketCache.clear(token);
       await refresh();
     } catch (e) {
       setLeaveError(e);
     } finally {
       setLeaving(false);
+    }
+  }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(appUrl(`/t/${token}`));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Clipboard may be blocked on insecure origins.
+    }
+  }
+
+  async function shareLink() {
+    if (!active || !canShare) return;
+    try {
+      await navigator.share({
+        title: active.queueName,
+        text: t("shareText", { number: active.number, queue: active.queueName }),
+        url: appUrl(`/t/${token}`),
+      });
+    } catch {
+      // Ignore cancelled share sheet.
     }
   }
 
@@ -174,6 +213,17 @@ export default function TicketPage() {
                 {!showingOfflineCache && <PushToggle token={token} />}
                 <p className="mt-6 text-fg-muted">{t("waiting")}</p>
                 <p className="mt-2 text-sm text-fg-muted">{t("saveLink")}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <button type="button" className="btn btn-quiet min-h-10 px-4 text-sm" onClick={copyLink}>
+                    {copied ? t("linkCopied") : t("copyLink")}
+                  </button>
+                  {canShare && (
+                    <button type="button" className="btn btn-quiet min-h-10 px-4 text-sm" onClick={shareLink}>
+                      {t("shareLink")}
+                    </button>
+                  )}
+                </div>
+                <span className="sr-only" aria-live="polite">{copied ? t("linkCopied") : ""}</span>
                 <ErrorNote error={leaveError} />
                 <button type="button" className="btn btn-quiet mt-6 w-full" disabled={leaving || showingOfflineCache} onClick={leave}>
                   {leaving ? t("leaving") : t("leave")}
