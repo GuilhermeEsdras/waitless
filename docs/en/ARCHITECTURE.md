@@ -181,9 +181,13 @@ instance (consistent hashing at the load balancer) so instances don't all read e
 PostgreSQL, one schema per module that owns data (`core`, `notifications`); no module reads
 another module's tables.
 
-`core` tables (simplified): `account`, `organization`, `membership(role)`, `location`,
-`queue(status, prefix, public_code, settings)`, `service_day_counter`, `ticket`, `display`,
-`idempotency_key`, and Spring Modulith's `event_publication`.
+`core` tables (simplified): `account`, `organization`, `membership(role)`,
+`location(time_zone, language)`, `queue(location_id, status, prefix, public_code, staff_key_hash)`,
+`service_day_counter`, `ticket`, `idempotency_key`, and Spring Modulith's `event_publication`.
+
+Modules keep to their own tables even inside one database: `queueing` asks `organizations`
+through its public API (`Organizations.roleOf`, `Organizations.location`) instead of joining
+`membership` or `location`, and `organizations` never reads queues. The dependency goes one way.
 
 Every business table has `organization_id`, so the model is multi-tenant from the first
 migration. Row Level Security can be switched on later without changing queries.
@@ -193,6 +197,10 @@ migration. Row Level Security can be switched on later without changing queries.
 - **Business users**: Spring Security with **one-time-token (magic link) login** and **Google
   OAuth2**. Server-side sessions (Spring Session JDBC) in an `HttpOnly`, `Secure`,
   `SameSite=Lax` cookie, with CSRF protection.
+- **Staff**: a staff command (call next, served, walk-in, pause) passes when the caller is a
+  member of the queue's organization, by session, or holds the queue's staff key. Any request
+  that sends the session cookie must also carry the CSRF token, whatever its path; requests with
+  a staff key or no credentials at all send no cookie and need none.
 - **Customers**: no account. The ticket link holds a 128-bit random token. Only its SHA-256 hash
   is stored.
 - **TV boards**: paired with a short code typed by staff, then hold a long-lived display token

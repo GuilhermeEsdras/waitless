@@ -101,3 +101,35 @@ keeps it in local storage.
 secret we could leak. Ticket links use the same scheme, derived from the request's idempotency
 key with an HMAC so a retry returns the same link.
 **Revisit when:** accounts, roles and invites ship; the staff key then becomes a fallback or goes.
+**Update:** with accounts (decision 14), a staff link is a fallback for queues made at `/new`. Queues
+made by a signed-in owner have none; their team signs in.
+
+## 14. Organizations, locations and roles that cover the whole organization
+
+**Decision:** a signed-in owner creates an **organization** (the business) with a first
+**location** in one step: the business name, plus an optional first queue. The location is named
+after the business, and its language and time zone come from the browser, all editable later.
+Queues belong to a location and take its time zone (when the day resets) and language (the
+poster's words). A **membership** gives an account one role in the whole organization, every
+location included. Staff commands accept either the queue's staff key or a session whose account
+is a member; someone who is not a member gets "not found" for the organization's routes, never
+"forbidden", so nobody learns which businesses exist.
+**Why:** onboarding has to fit in two minutes, and a barbershop has one place and three people.
+Per-location roles would add a screen nobody asked for yet.
+**Revisit when:** a business with several locations needs staff limited to one of them.
+
+## 15. Claiming a queue made before signing in
+
+**Decision:** a queue made at `/new` lives in a guest organization (one with no members). An
+owner claims it into one of their locations by presenting its **staff key**, the same secret that
+already proves who runs it. The dashboard does this in one tap: it sends the staff keys this
+device holds (`POST /api/me/queues/claimable`) and offers the ones no business has claimed. The
+queue keeps its code, its tickets and their links; the staff key keeps working, so phones already
+running the line don't stop on a busy day. The empty guest organization is deleted.
+**Why:** the person who tried Waitless at `/new` and liked it should not lose their poster or
+their line by signing up. A key the device already holds needs no email, code or support ticket.
+**Alternatives rejected:** claiming by email (`/new` never asks for one), and copying the queue
+into a new one (the printed poster would stop working).
+**Revisit when:** someone needs to claim a queue from a device that never held its key; the
+staff link (`/console/CODE#key=...`) opened on the new device covers that today.
+
