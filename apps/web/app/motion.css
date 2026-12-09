@@ -1,0 +1,426 @@
+/*
+ * Motion that needs no JavaScript: entrances, scroll reveals, the glass header, ambient light.
+ * Rules (docs/en/EXPERIENCE.md): transform, opacity and clip-path only; ease-out to enter;
+ * frequent actions stay quiet. Everything that moves sits behind prefers-reduced-motion.
+ */
+
+@layer components {
+  /* Glass header that firms up once the page scrolls. */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .site-header-bar {
+    background: color-mix(in oklab, var(--bg) 0%, transparent);
+    box-shadow: inset 0 0 0 1px transparent;
+    backdrop-filter: blur(0px);
+    transition: background-color 280ms var(--ease-out), box-shadow 280ms var(--ease-out);
+  }
+  .site-header[data-scrolled="true"] .site-header-bar {
+    background: color-mix(in oklab, var(--bg) 72%, transparent);
+    box-shadow: inset 0 0 0 1px var(--hairline), 0 12px 32px -20px rgb(14 21 37 / 0.35);
+    backdrop-filter: blur(14px) saturate(1.4);
+  }
+
+  /* Ambient cobalt light behind a section. Static blur, moving transform: composited. */
+  .aurora {
+    position: absolute;
+    inset: -20% -10% auto;
+    height: 120%;
+    pointer-events: none;
+    z-index: -1;
+    overflow: hidden;
+    contain: strict;
+  }
+  .aurora::before,
+  .aurora::after {
+    content: "";
+    position: absolute;
+    width: 60vmax;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.55;
+    will-change: transform;
+  }
+  .aurora::before {
+    top: -10%;
+    right: -12%;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--color-cobalt) 55%, transparent), transparent);
+  }
+  .aurora::after {
+    top: 30%;
+    left: -20%;
+    width: 45vmax;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--color-cobalt-lift) 35%, transparent), transparent);
+  }
+  @media (prefers-color-scheme: light) {
+    .aurora::before,
+    .aurora::after {
+      opacity: 0.28;
+    }
+  }
+
+  /* A pointer-following glow; --mx and --my are set by a tiny script on the host element. */
+  .spotlight {
+    background: radial-gradient(
+      600px circle at var(--mx, 70%) var(--my, 30%),
+      color-mix(in oklab, var(--color-cobalt) 18%, transparent),
+      transparent 60%
+    );
+  }
+
+  /* Dot grid: the line of people, as texture. */
+  .dot-grid {
+    background-image: radial-gradient(color-mix(in oklab, var(--fg) 14%, transparent) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 70%);
+  }
+
+  /* Primary button: a light sweep on hover, a press on touch. */
+  .btn-primary {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--color-cobalt) 70%, transparent);
+  }
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+    transform: translateX(-120%);
+  }
+  .btn .arrow {
+    transition: transform 200ms var(--ease-out);
+  }
+
+  /* Live indicator. */
+  .live-dot {
+    position: relative;
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .live-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+  }
+
+  /* The "served" stamp on a finished ticket. */
+  .stamp {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border: 2px solid currentColor;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transform: rotate(-6deg);
+  }
+
+  /* People ahead in line, as dots. The last one is you. */
+  .line-dots {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .line-dots > li {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--hairline);
+    transition: transform 400ms var(--ease-out), opacity 300ms var(--ease-out), background-color 300ms;
+  }
+  .line-dots > li[data-me] {
+    width: 1rem;
+    height: 1rem;
+    background: var(--accent);
+  }
+
+  /* Infinite band of words. */
+  .marquee {
+    display: flex;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    flex-shrink: 0;
+    gap: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover::after {
+    transform: translateX(120%);
+    transition: transform 700ms var(--ease-out);
+  }
+  .btn:hover .arrow {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Words rise out of their own line box, one after the other. */
+  .rise-words .w {
+    display: inline-block;
+    overflow: clip;
+    overflow-clip-margin: 0.12em;
+    vertical-align: top;
+    padding-bottom: 0.06em;
+  }
+  .rise-words .w > span {
+    display: inline-block;
+    animation: word-rise 900ms var(--ease-out) backwards;
+    animation-delay: calc(80ms + var(--i, 0) * 55ms);
+  }
+  @keyframes word-rise {
+    from {
+      transform: translateY(105%) rotate(4deg);
+    }
+  }
+
+  /* Children fade up in order: set --i on each child. */
+  .stagger > * {
+    animation: fade-up 700ms var(--ease-out) backwards;
+    animation-delay: calc(var(--delay, 0ms) + var(--i, 0) * 70ms);
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  /* A ticket printing out of a slot: revealed from the top while it slides down. */
+  .print-in {
+    animation: print-in 820ms var(--ease-out) backwards;
+    animation-delay: var(--delay, 0ms);
+  }
+  @keyframes print-in {
+    from {
+      clip-path: inset(0 0 100% 0 round var(--radius-ticket));
+      transform: translateY(-28px);
+    }
+    to {
+      clip-path: inset(-40px -40px -40px -40px round var(--radius-ticket));
+    }
+  }
+
+  .aurora::before {
+    animation: drift-a 22s var(--ease-in-out) infinite alternate;
+  }
+  .aurora::after {
+    animation: drift-b 28s var(--ease-in-out) infinite alternate;
+  }
+  @keyframes drift-a {
+    to {
+      transform: translate(-12vmax, 8vmax) scale(1.15);
+    }
+  }
+  @keyframes drift-b {
+    to {
+      transform: translate(14vmax, -6vmax) scale(0.9);
+    }
+  }
+
+  .live-dot::after {
+    animation: ping 1.8s var(--ease-out) infinite;
+  }
+  @keyframes ping {
+    to {
+      transform: scale(2.8);
+      opacity: 0;
+    }
+  }
+
+  .stamp-in {
+    animation: stamp 520ms var(--ease-spring) backwards;
+  }
+  @keyframes stamp {
+    from {
+      transform: rotate(-14deg) scale(1.8);
+      opacity: 0;
+    }
+  }
+
+  /* Gentle breathing glow when you are next. */
+  .breathe {
+    animation: breathe 2.4s var(--ease-in-out) infinite alternate;
+  }
+  @keyframes breathe {
+    from {
+      box-shadow: var(--shadow-ticket), 0 0 0 0 color-mix(in oklab, var(--accent) 0%, transparent);
+    }
+    to {
+      box-shadow: var(--shadow-ticket), 0 0 0 10px color-mix(in oklab, var(--accent) 18%, transparent);
+    }
+  }
+
+  /* A called number pops in on the ticket, then settles. */
+  .pop-in {
+    animation: pop-in 620ms var(--ease-spring) backwards;
+  }
+  @keyframes pop-in {
+    from {
+      transform: scale(0.82);
+      opacity: 0;
+    }
+  }
+
+  /* Ring pulse behind a freshly called number on the TV. */
+  .pulse-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--color-cobalt) 60%, transparent), transparent);
+    animation: pulse-ring 1600ms var(--ease-out) both;
+    pointer-events: none;
+  }
+  @keyframes pulse-ring {
+    from {
+      transform: scale(0.4);
+      opacity: 1;
+    }
+    to {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+
+  /* New rows slide in (lists that change live: console, TV). */
+  .row-in {
+    transition: transform 360ms var(--ease-out), opacity 360ms var(--ease-out);
+    @starting-style {
+      transform: translateY(10px);
+      opacity: 0;
+    }
+  }
+
+  .marquee-track {
+    animation: marquee 38s linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  /* Sections reveal as they enter the viewport. Browsers without scroll timelines show them as is. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 28%;
+    }
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(40px) scale(0.98);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The mark draws itself once: the line of people forms the W, then the last one lifts off. */
+  .mark-draw path {
+    stroke-dasharray: 1;
+    animation: mark-line 900ms var(--ease-in-out) 120ms both;
+  }
+  .mark-draw circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mark-dot 600ms var(--ease-spring) 820ms both;
+  }
+  @keyframes mark-line {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes mark-dot {
+    from {
+      transform: translate(-8px, 30px) scale(0.6);
+      opacity: 0;
+    }
+  }
+}
+
+@layer components {
+  .ticket-flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at 30% 38%, rgb(255 255 255 / 0.55), transparent 55%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticket-flash {
+    animation: ticket-flash 1100ms var(--ease-out) both;
+  }
+  @keyframes ticket-flash {
+    0% {
+      opacity: 1;
+      clip-path: circle(0% at 30% 38%);
+    }
+    60% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      clip-path: circle(140% at 30% 38%);
+    }
+  }
+}
+
+@layer components {
+  .story-captions {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .line-story[data-animated] .story-caption {
+    grid-area: 1 / 1;
+  }
+}
+
+@layer components {
+  .line-dot-ghost {
+    position: absolute;
+    left: 0;
+    top: 0.125rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--hairline);
+  }
+}
+
+@layer components {
+  .card-lift {
+    transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent), 0 18px 40px -24px color-mix(in oklab, var(--color-cobalt) 60%, transparent);
+  }
+}

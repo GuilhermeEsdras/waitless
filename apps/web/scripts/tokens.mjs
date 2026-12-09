@@ -23,7 +23,7 @@ for (const [name, { value }] of Object.entries(tokens.color)) theme.push(`--colo
 for (const [name, { family }] of Object.entries(tokens.font)) theme.push(`--font-${name}: var(--font-${name}-face), ${name === "mono" ? "ui-monospace" : "system-ui"}, sans-serif;`);
 for (const [name, value] of Object.entries(tokens.radius)) theme.push(`--radius-${name}: ${value};`);
 for (const [name, value] of Object.entries(tokens.shadow)) theme.push(`--shadow-${name}: ${value};`);
-theme.push(`--ease-out: ${tokens.motion.easeOut};`, `--ease-spring: ${tokens.motion.easeSpring};`);
+theme.push(`--ease-out: ${tokens.motion.easeOut};`, `--ease-spring: ${tokens.motion.easeSpring};`, `--ease-in-out: ${tokens.motion.easeInOut};`);
 
 const semantic = (mode) => {
   const scope = tokens.semantic[mode];
