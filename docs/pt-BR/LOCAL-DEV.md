@@ -72,6 +72,8 @@ Para entrar na conta, abra <http://localhost:3000/waitless/signin> e peça um li
 e-mail chega no Mailpit em <http://localhost:8025>; abra e clique no link. Você cai em
 <http://localhost:3000/waitless/app>: digite o nome do negócio e toque em **Abrir meu lugar**. As
 filas que você criou em `/new` no mesmo navegador aparecem ali, prontas para entrar no negócio.
+Convites enviados em **Equipe** também chegam no Mailpit; abra o link numa janela anônima para
+entrar como essa pessoa.
 O botão do Google só aparece quando `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` estão definidos.
 
 ## 5. Teste com dois ou mais dispositivos

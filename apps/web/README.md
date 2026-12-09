@@ -61,6 +61,8 @@ apps/web
 | `/waitless` | Anyone | No |
 | `/waitless/docs` | Anyone | No |
 | `/waitless/app` | Owner, manager, staff (signed in) | No |
+| `/waitless/app/team` | Everyone on the team; owners and managers invite | No |
+| `/waitless/invite` | Someone invited by email (`#token=…`) | No |
 | `/waitless/new` | Anyone trying it without an account | No |
 | `/waitless/join/{code}` | Customer, from the QR code | No |
 | `/waitless/t/{token}` | Customer, while waiting | Yes, SSE |

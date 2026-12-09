@@ -133,3 +133,15 @@ into a new one (the printed poster would stop working).
 **Revisit when:** someone needs to claim a queue from a device that never held its key; the
 staff link (`/console/CODE#key=...`) opened on the new device covers that today.
 
+## 16. Invites by email that sign the person in
+
+**Decision:** owners and managers invite people by email. The invite carries a single-use secret
+in the link's URL fragment and expires in 7 days; a new invite to the same address replaces the
+old one. Opening the link shows the business and the role, and "Join" adds the membership and
+signs that email's account in (creating it if needed). Managers can only bring in or remove
+staff; only owners change roles; the last owner can't be removed or demoted.
+**Why:** a barber added on a busy morning should be running the line in one tap, without a
+separate sign-up. Receiving the email proves the address, exactly like a sign-in link does.
+**Alternatives rejected:** shareable invite links (anyone holding one could join and sign in),
+and a separate sign-up before accepting (one more email for no extra proof).
+**Revisit when:** a business needs to invite people who have no email address.

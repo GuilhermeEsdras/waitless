@@ -46,7 +46,9 @@ Every flow is designed for **one hand, a weak signal and zero training**.
   time zone come with sensible defaults. Add more queues (for example "A: Haircut" and
   "B: Beard") and more locations from the dashboard at `/app`. A queue made at `/new` before
   signing in joins the business in one tap, keeping its code and poster.
-- **Invite staff** by email, with two roles: owner and staff.
+- **Invite the team** by email from `/app/team`, with three roles across the whole business:
+  owner (everything), manager (places, queues and staff) and staff (runs the queues). The link
+  works once, expires in 7 days and signs the person in, so joining takes one tap.
 - **QR poster** per queue, printable on A4, in the brand.
 - **Join** at `/join/{code}`: optional first name, take a ticket (idempotent, one active ticket
   per device per queue).
