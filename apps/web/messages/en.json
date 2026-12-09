@@ -4,15 +4,13 @@
     "description": "Leave the line. Keep your place. A virtual queue that runs on the phones and TVs you already have."
   },
   "common": {
-    "brand": "waitless",
     "language": "Português",
     "loading": "Loading",
     "retry": "Try again",
     "offline": "Reconnecting",
     "live": "Live",
     "queueCode": "Queue code",
-    "ahead": "{count, plural, =0 {You're next} one {# ahead of you} other {# ahead of you}}",
-    "waitingCount": "{count, plural, =0 {Nobody waiting} one {# waiting} other {# waiting}}"
+    "ahead": "{count, plural, =0 {You're next} one {# ahead of you} other {# ahead of you}}"
   },
   "errors": {
     "QUEUE_NOT_FOUND": "We couldn't find that queue. Check the code on the poster.",
@@ -108,7 +106,6 @@
     "submit": "Create queue",
     "submitting": "Creating",
     "doneTitle": "Your queue is ready",
-    "posterTitle": "Poster",
     "posterBody": "Print it or show it on a screen. Scanning it opens the queue.",
     "print": "Print poster",
     "staffTitle": "Staff link",

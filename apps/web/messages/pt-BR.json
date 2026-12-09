@@ -4,15 +4,13 @@
     "description": "Saia da fila. Sem perder a vez. Uma fila virtual que roda nos celulares e TVs que você já tem."
   },
   "common": {
-    "brand": "waitless",
     "language": "English",
     "loading": "Carregando",
     "retry": "Tentar de novo",
     "offline": "Reconectando",
     "live": "Ao vivo",
     "queueCode": "Código da fila",
-    "ahead": "{count, plural, =0 {Você é o próximo} one {# na sua frente} other {# na sua frente}}",
-    "waitingCount": "{count, plural, =0 {Ninguém esperando} one {# esperando} other {# esperando}}"
+    "ahead": "{count, plural, =0 {Você é o próximo} one {# na sua frente} other {# na sua frente}}"
   },
   "errors": {
     "QUEUE_NOT_FOUND": "Não achamos essa fila. Confira o código no cartaz.",
@@ -108,7 +106,6 @@
     "submit": "Criar fila",
     "submitting": "Criando",
     "doneTitle": "Sua fila está pronta",
-    "posterTitle": "Cartaz",
     "posterBody": "Imprima ou mostre numa tela. Quem escanear entra na fila.",
     "print": "Imprimir cartaz",
     "staffTitle": "Link da equipe",
