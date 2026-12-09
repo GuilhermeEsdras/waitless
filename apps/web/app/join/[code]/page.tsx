@@ -47,7 +47,7 @@ export default function JoinPage() {
 
   return (
     <>
-      <Header />
+      <Header account={false} />
       <main className="relative isolate mx-auto w-full max-w-md px-5 pb-20">
         <div className="aurora opacity-60" aria-hidden />
         <ErrorNote error={error} onRetry={refresh} />

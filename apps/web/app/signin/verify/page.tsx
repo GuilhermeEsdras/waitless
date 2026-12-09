@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
+import { sessionChanged } from "@/components/AccountLink";
 import { Header } from "@/components/Header";
 import { ApiError, auth } from "@/lib/api";
 
@@ -28,7 +29,10 @@ export default function VerifyPage() {
     auth
       .session()
       .then((session) => auth.verifyLink(session.csrfToken, token))
-      .then(() => router.replace("/account"), setError);
+      .then(() => {
+        sessionChanged();
+        router.replace("/account");
+      }, setError);
   }, [router]);
 
   return (

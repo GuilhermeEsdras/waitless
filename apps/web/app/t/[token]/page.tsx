@@ -92,6 +92,7 @@ export default function TicketPage() {
     <div className={called ? "text-white" : undefined}>
       {called && <div className="flood" aria-hidden />}
       <Header
+        account={false}
         right={
           ticket && (
             <span className="flex items-center gap-2 text-sm opacity-80">

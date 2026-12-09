@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { sessionChanged } from "@/components/AccountLink";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
 import { auth, type Session } from "@/lib/api";
@@ -22,6 +23,7 @@ export default function AccountPage() {
     try {
       await auth.signOut(session.csrfToken);
       setSignedOut(true);
+      sessionChanged();
       setSession(await auth.session());
     } catch (e) {
       setError(e);
