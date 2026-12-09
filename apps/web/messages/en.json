@@ -22,6 +22,9 @@
     "ILLEGAL_TRANSITION": "That ticket already moved on. The list is up to date now.",
     "INVALID_INPUT": "Check the fields and try again.",
     "STAFF_KEY_INVALID": "This staff link isn't valid. Open the link you saved when you created the queue.",
+    "SIGN_IN_LINK_INVALID": "This sign-in link was already used or has expired. Ask for a new one.",
+    "NOT_SIGNED_IN": "Sign in to continue.",
+    "REQUEST_FORBIDDEN": "Your session changed. Refresh the page and try again.",
     "NETWORK": "No connection. Check your signal and try again.",
     "UNKNOWN": "Something went wrong. Try again."
   },
@@ -180,5 +183,36 @@
     "next": "Next",
     "join": "Scan to join the line",
     "empty": "Nobody waiting"
+  },
+  "auth": {
+    "headerSignIn": "Sign in",
+    "headerAccount": "Account",
+    "title": "Sign in",
+    "lead": "For owners and staff. Customers never need an account.",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "send": "Email me a link",
+    "sending": "Sending",
+    "or": "or",
+    "google": "Continue with Google",
+    "googleError": "Google sign-in didn't work. Try again or use your email.",
+    "sentTitle": "Check your email",
+    "sentBody": "We sent a sign-in link to {email}. It works once and expires in 15 minutes.",
+    "sentHint": "Nothing there? Look in spam, or ask again in a minute.",
+    "otherEmail": "Use another email",
+    "verifying": "Signing you in",
+    "newLink": "Get a new link",
+    "accountTitle": "Your account",
+    "signedInAs": "Signed in as {email}",
+    "signOut": "Sign out",
+    "signedOut": "You're signed out.",
+    "notSignedIn": "You're not signed in."
+  },
+  "email": {
+    "signInSubject": "Your Waitless sign-in link",
+    "signInTitle": "Sign in to Waitless",
+    "signInBody": "Tap the button to sign in. The link works once and expires in 15 minutes.",
+    "signInButton": "Sign in",
+    "signInIgnore": "Didn't ask for this? Ignore this email. Nobody can sign in without the link."
   }
 }
