@@ -33,11 +33,16 @@ export type RecentTicket = Schemas["RecentTicket"];
 export type ActivityItem = Schemas["ActivityItem"];
 export type PushConfig = Schemas["PushConfigResponse"];
 export type AdminOverview = Schemas["AdminOverview"];
+export type AdminDemoStatus = Schemas["DemoStatus"];
 export type AdminTotals = Schemas["Totals"];
 export type AdminDailyPoint = Schemas["DailyPoint"];
 export type AdminTopPath = Schemas["TopPath"];
 export type AdminOrgSnapshot = Schemas["OrgSnapshot"];
 export type AdminQueueSnapshot = Schemas["QueueSnapshot"];
+export type AdminQueueItem = Schemas["AdminQueueItem"];
+export type AdminOrgItem = Schemas["AdminOrgItem"];
+export type AdminAccountItem = Schemas["AdminAccountItem"];
+export type AuditEventView = Schemas["AuditEventView"];
 
 // Problem responses carry one of the API's error codes. NETWORK and UNKNOWN are client-side only.
 export type ErrorCode = Schemas["ErrorCode"] | "NETWORK" | "UNKNOWN";
@@ -216,5 +221,43 @@ export const analytics = {
 };
 
 export const admin = {
-  overview: (days = 14) => call<AdminOverview>(`/admin/overview?days=${days}`, withSession),
+  overview: (days = 14, includeDemo = false) =>
+    call<AdminOverview>(`/admin/overview?days=${days}&includeDemo=${includeDemo}`, withSession),
+  pauseDemo: (csrf: string) => call<AdminDemoStatus>("/admin/demo/pause", json(csrf, "POST")),
+  resumeDemo: (csrf: string) => call<AdminDemoStatus>("/admin/demo/resume", json(csrf, "POST")),
+  resetDemo: (csrf: string) => call<AdminDemoStatus>("/admin/demo/reset", json(csrf, "POST")),
+  queues: (filter = "all", q = "") => {
+    const params = new URLSearchParams({ filter });
+    if (q.trim()) params.set("q", q.trim());
+    return call<AdminQueueItem[]>(`/admin/queues?${params}`, withSession);
+  },
+  queueStatus: (csrf: string, code: string, action: "open" | "pause" | "close") =>
+    call<void>(`/admin/queues/${encodeURIComponent(code)}/${action}`, json(csrf, "POST")),
+  archiveQueue: (csrf: string, code: string) =>
+    call<void>(`/admin/queues/${encodeURIComponent(code)}/archive`, json(csrf, "POST")),
+  deleteQueue: (csrf: string, code: string) =>
+    call<void>(`/admin/queues/${encodeURIComponent(code)}`, json(csrf, "DELETE")),
+  organizations: (filter = "real", q = "") => {
+    const params = new URLSearchParams({ filter });
+    if (q.trim()) params.set("q", q.trim());
+    return call<AdminOrgItem[]>(`/admin/organizations?${params}`, withSession);
+  },
+  renameOrganization: (csrf: string, id: string, name: string) =>
+    call<void>(`/admin/organizations/${encodeURIComponent(id)}`, json(csrf, "PATCH", { name })),
+  deleteOrganization: (csrf: string, id: string) =>
+    call<void>(`/admin/organizations/${encodeURIComponent(id)}`, json(csrf, "DELETE")),
+  accounts: (q = "") => {
+    const params = new URLSearchParams();
+    if (q.trim()) params.set("q", q.trim());
+    const qs = params.toString();
+    return call<AdminAccountItem[]>(`/admin/accounts${qs ? `?${qs}` : ""}`, withSession);
+  },
+  suspendAccount: (csrf: string, id: string) =>
+    call<void>(`/admin/accounts/${encodeURIComponent(id)}/suspend`, json(csrf, "POST")),
+  unsuspendAccount: (csrf: string, id: string) =>
+    call<void>(`/admin/accounts/${encodeURIComponent(id)}/unsuspend`, json(csrf, "POST")),
+  revokeSessions: (csrf: string, id: string) =>
+    call<{ revoked: number }>(`/admin/accounts/${encodeURIComponent(id)}/revoke-sessions`, json(csrf, "POST")),
+  audit: (type = "all", limit = 100) =>
+    call<AuditEventView[]>(`/admin/audit?type=${encodeURIComponent(type)}&limit=${limit}`, withSession),
 };

@@ -1,6 +1,7 @@
 package tech.esdras.waitless.queueing.adapter.web;
 
 import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Size;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,9 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tech.esdras.waitless.WaitlessProperties;
+import tech.esdras.waitless.audit.AuditTrail;
+import tech.esdras.waitless.audit.RateLimiter;
 import tech.esdras.waitless.identity.AccountPrincipal;
 import tech.esdras.waitless.queueing.application.QueueAdmin;
 import tech.esdras.waitless.queueing.application.QueueCommands;
@@ -34,11 +38,18 @@ class QueueController {
     private final QueueCommands commands;
     private final QueueReads reads;
     private final QueueAdmin admin;
+    private final WaitlessProperties properties;
+    private final AuditTrail audit;
+    private final RateLimiter rateLimiter;
 
-    QueueController(QueueCommands commands, QueueReads reads, QueueAdmin admin) {
+    QueueController(QueueCommands commands, QueueReads reads, QueueAdmin admin,
+                    WaitlessProperties properties, AuditTrail audit, RateLimiter rateLimiter) {
         this.commands = commands;
         this.reads = reads;
         this.admin = admin;
+        this.properties = properties;
+        this.audit = audit;
+        this.rateLimiter = rateLimiter;
     }
 
     record CreateQueueRequest(@Nullable @Size(max = 60) String name, @Nullable @Size(max = 1) String prefix) {}
@@ -57,8 +68,15 @@ class QueueController {
 
     @PostMapping("/queues")
     @ResponseStatus(HttpStatus.CREATED)
-    CreateQueueResponse create(@RequestBody CreateQueueRequest request) {
+    CreateQueueResponse create(@RequestBody CreateQueueRequest request,
+                               @Parameter(hidden = true) @AuthenticationPrincipal @Nullable AccountPrincipal me,
+                               HttpServletRequest httpRequest) {
+        if (me == null) {
+            rateLimiter.checkQueueCreate(httpRequest);
+        }
         var created = commands.createQueue(request.name(), request.prefix());
+        audit.record("QUEUE_CREATED", me == null ? "anonymous" : me.email(), "web:/new",
+                "QUEUE", created.code().value(), created.name(), null, httpRequest);
         return new CreateQueueResponse(created.queueId().toString(), created.code().value(), created.name(), created.staffKey());
     }
 
@@ -76,7 +94,8 @@ class QueueController {
     @PostMapping("/queues/{code}/tickets")
     @ResponseStatus(HttpStatus.CREATED)
     TicketResponse take(@PathVariable String code, @RequestHeader(name = "Idempotency-Key", required = false) String key,
-                        @RequestBody(required = false) TakeTicketRequest request) {
+                        @RequestBody(required = false) TakeTicketRequest request, HttpServletRequest httpRequest) {
+        rateLimiter.checkTicketTake(httpRequest);
         var issued = commands.takeTicket(QueueCode.parse(code), key, request == null ? null : request.firstName());
         return new TicketResponse(issued.token(), issued.number().label(), issued.queueCode().value());
     }
@@ -153,7 +172,8 @@ class QueueController {
 
     private QueueCode staff(String code, @Nullable String staffKey, @Nullable AccountPrincipal me) {
         var queueCode = QueueCode.parse(code);
-        commands.requireStaff(queueCode, new Staff(staffKey, me == null ? null : me.accountId()));
+        boolean isSuperadmin = me != null && properties.isAdmin(me.email());
+        commands.requireStaff(queueCode, new Staff(staffKey, me == null ? null : me.accountId(), isSuperadmin));
         return queueCode;
     }
 

@@ -108,6 +108,10 @@ waitless:
     retry-delay-ms: ${NOTIFICATIONS_RETRY_DELAY_MS:5000}
   admin:
     emails: ${WAITLESS_ADMIN_EMAILS:guilherme.esdras.dev@gmail.com}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:false}
+    queues-per-hour: ${RATE_LIMIT_QUEUES_PER_HOUR:10}
+    tickets-per-minute: ${RATE_LIMIT_TICKETS_PER_MINUTE:30}
 
 ---
 spring:
@@ -137,3 +141,5 @@ server:
 
 waitless:
   web-url: ${WEB_URL:https://lab.esdras.tech/waitless}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}

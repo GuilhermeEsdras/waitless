@@ -1,6 +1,7 @@
 package tech.esdras.waitless.queueing.adapter.web;
 
 import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Size;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tech.esdras.waitless.audit.AuditTrail;
 import tech.esdras.waitless.errors.DomainException;
 import tech.esdras.waitless.errors.ErrorCode;
 import tech.esdras.waitless.identity.AccountPrincipal;
@@ -30,9 +32,11 @@ import tech.esdras.waitless.queueing.domain.QueueCode;
 class QueueAdminController {
 
     private final QueueAdmin admin;
+    private final AuditTrail audit;
 
-    QueueAdminController(QueueAdmin admin) {
+    QueueAdminController(QueueAdmin admin, AuditTrail audit) {
         this.admin = admin;
+        this.audit = audit;
     }
 
     record NewQueueRequest(@Size(max = 60) String name, @Nullable @Size(max = 1) String prefix) {}
@@ -58,8 +62,11 @@ class QueueAdminController {
     @PostMapping("/locations/{id}/queues")
     @ResponseStatus(HttpStatus.CREATED)
     QueueReads.QueueSummary create(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
-                                   @RequestBody NewQueueRequest request) {
-        return admin.create(me.accountId(), id, request.name(), request.prefix());
+                                   @RequestBody NewQueueRequest request, HttpServletRequest httpRequest) {
+        var created = admin.create(me.accountId(), id, request.name(), request.prefix());
+        audit.record("QUEUE_CREATED", me.email(), "web:/app",
+                "QUEUE", created.code(), created.name(), "location=" + id, httpRequest);
+        return created;
     }
 
     @PatchMapping("/queues/{code}")
@@ -71,8 +78,11 @@ class QueueAdminController {
 
     @DeleteMapping("/queues/{code}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void archive(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable String code) {
+    void archive(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable String code,
+                 HttpServletRequest httpRequest) {
         admin.archive(me.accountId(), QueueCode.parse(code));
+        audit.record("QUEUE_ARCHIVED", me.email(), "web:/app",
+                "QUEUE", QueueCode.parse(code).value(), null, null, httpRequest);
     }
 
     /** Moves a queue made at /new into one of the caller's locations. The staff key proves it is theirs. */

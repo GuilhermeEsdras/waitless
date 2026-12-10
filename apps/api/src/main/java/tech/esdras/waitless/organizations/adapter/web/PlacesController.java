@@ -1,6 +1,7 @@
 package tech.esdras.waitless.organizations.adapter.web;
 
 import io.swagger.v3.oas.annotations.Parameter;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.UUID;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tech.esdras.waitless.audit.AuditTrail;
 import tech.esdras.waitless.identity.AccountPrincipal;
 import tech.esdras.waitless.organizations.Role;
 import tech.esdras.waitless.organizations.application.Places;
@@ -26,9 +28,11 @@ import tech.esdras.waitless.organizations.domain.Location;
 class PlacesController {
 
     private final Places places;
+    private final AuditTrail audit;
 
-    PlacesController(Places places) {
+    PlacesController(Places places, AuditTrail audit) {
         this.places = places;
+        this.audit = audit;
     }
 
     record CreateOrganizationRequest(@Size(max = 60) String name, @Nullable @Size(max = 60) String locationName,
@@ -55,8 +59,11 @@ class PlacesController {
     @PostMapping("/organizations")
     @ResponseStatus(HttpStatus.CREATED)
     OrganizationView create(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me,
-                            @RequestBody CreateOrganizationRequest request) {
-        return view(places.create(me.accountId(), request.name(), request.locationName(), request.timeZone(), request.language()));
+                            @RequestBody CreateOrganizationRequest request, HttpServletRequest httpRequest) {
+        var created = view(places.create(me.accountId(), request.name(), request.locationName(), request.timeZone(), request.language()));
+        audit.record("ORG_CREATED", me.email(), "web:/app",
+                "ORGANIZATION", created.id(), created.name(), null, httpRequest);
+        return created;
     }
 
     @GetMapping("/organizations/{id}")

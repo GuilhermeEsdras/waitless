@@ -19,7 +19,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties("waitless")
 public record WaitlessProperties(List<String> webOrigins, String webUrl, String tokenPepper, Demo demo, Mail mail, Google google,
-                                 @Nullable Push push, @Nullable Admin admin) {
+                                 @Nullable Push push, @Nullable Admin admin, @Nullable RateLimit rateLimit) {
 
     public boolean isAdmin(@Nullable String email) {
         return admin != null && admin.isAdmin(email);
@@ -58,4 +58,6 @@ public record WaitlessProperties(List<String> webOrigins, String webUrl, String 
                     .anyMatch(normalized::equals);
         }
     }
+
+    public record RateLimit(boolean enabled, int queuesPerHour, int ticketsPerMinute) {}
 }

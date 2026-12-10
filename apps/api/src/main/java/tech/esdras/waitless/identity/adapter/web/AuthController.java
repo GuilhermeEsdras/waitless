@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tech.esdras.waitless.WaitlessProperties;
+import tech.esdras.waitless.audit.AuditTrail;
 import tech.esdras.waitless.identity.AccountPrincipal;
 import tech.esdras.waitless.identity.Sessions;
 import tech.esdras.waitless.identity.application.SignIn;
@@ -30,12 +31,14 @@ class AuthController {
     private final SignIn signIn;
     private final Sessions sessions;
     private final WaitlessProperties properties;
+    private final AuditTrail audit;
     private final boolean google;
 
-    AuthController(SignIn signIn, Sessions sessions, WaitlessProperties properties) {
+    AuthController(SignIn signIn, Sessions sessions, WaitlessProperties properties, AuditTrail audit) {
         this.signIn = signIn;
         this.sessions = sessions;
         this.properties = properties;
+        this.audit = audit;
         this.google = properties.google().enabled();
     }
 
@@ -68,6 +71,8 @@ class AuthController {
                        HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
         var account = signIn.verifyLink(request.token());
         sessions.signIn(account, httpRequest, httpResponse);
+        audit.record("ACCOUNT_SIGN_IN", account.email().value(), "magic-link",
+                "ACCOUNT", account.id().toString(), account.email().value(), null, httpRequest);
         return new SessionView(view(account), csrf.getToken(), google);
     }
 

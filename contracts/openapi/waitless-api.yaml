@@ -10,6 +10,270 @@ info:
 servers:
 - url: https://waitless-api.esdras.tech
 paths:
+  /api/admin/accounts:
+    get:
+      operationId: accounts
+      parameters:
+      - in: query
+        name: q
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminAccountItem"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/accounts/{id}/revoke-sessions:
+    post:
+      operationId: revokeSessions
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevokedResponse"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/accounts/{id}/suspend:
+    post:
+      operationId: suspendAccount
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/accounts/{id}/unsuspend:
+    post:
+      operationId: unsuspendAccount
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/audit:
+    get:
+      operationId: auditLog
+      parameters:
+      - in: query
+        name: type
+        required: false
+        schema:
+          type: string
+          default: all
+      - in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 100
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditEventView"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/demo/pause:
+    post:
+      operationId: pauseDemo
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoStatus"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/demo/reset:
+    post:
+      operationId: resetDemo
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoStatus"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/demo/resume:
+    post:
+      operationId: resumeDemo
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoStatus"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/organizations:
+    get:
+      operationId: organizations
+      parameters:
+      - in: query
+        name: filter
+        required: false
+        schema:
+          type: string
+          default: real
+      - in: query
+        name: q
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminOrgItem"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/organizations/{id}:
+    delete:
+      operationId: deleteOrganization
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+    patch:
+      operationId: renameOrganization
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameOrgRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
   /api/admin/overview:
     get:
       operationId: overview
@@ -21,6 +285,12 @@ paths:
           type: integer
           format: int32
           default: 14
+      - in: query
+        name: includeDemo
+        required: false
+        schema:
+          type: boolean
+          default: false
       responses:
         "200":
           content:
@@ -28,6 +298,105 @@ paths:
               schema:
                 $ref: "#/components/schemas/AdminOverview"
           description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/queues:
+    get:
+      operationId: queues_1
+      parameters:
+      - in: query
+        name: filter
+        required: false
+        schema:
+          type: string
+          default: all
+      - in: query
+        name: q
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminQueueItem"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/queues/{code}:
+    delete:
+      operationId: deleteQueue
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/queues/{code}/archive:
+    post:
+      operationId: archiveQueue
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/queues/{code}/{status}:
+    post:
+      operationId: queueStatus
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: status
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
         "4XX":
           content:
             application/problem+json:
@@ -1293,6 +1662,85 @@ components:
       - queueCode
       - queueName
       - status
+    AdminAccountItem:
+      type: object
+      properties:
+        activeSessions:
+          type: integer
+          format: int64
+        admin:
+          type: boolean
+        createdAt:
+          type: string
+        email:
+          type: string
+        id:
+          type: string
+        name:
+          type:
+          - string
+          - "null"
+        organizations:
+          type: integer
+          format: int64
+        suspended:
+          type: boolean
+        suspendedAt:
+          type:
+          - string
+          - "null"
+      required:
+      - activeSessions
+      - admin
+      - createdAt
+      - email
+      - id
+      - organizations
+      - suspended
+    AdminOrgItem:
+      type: object
+      properties:
+        activeQueues:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+        demo:
+          type: boolean
+        guest:
+          type: boolean
+        id:
+          type: string
+        locations:
+          type: integer
+          format: int64
+        members:
+          type: integer
+          format: int64
+        name:
+          type: string
+        ownerEmails:
+          type: array
+          items:
+            type: string
+        queues:
+          type: integer
+          format: int64
+        ticketsTotal:
+          type: integer
+          format: int64
+      required:
+      - activeQueues
+      - createdAt
+      - demo
+      - guest
+      - id
+      - locations
+      - members
+      - name
+      - ownerEmails
+      - queues
+      - ticketsTotal
     AdminOverview:
       type: object
       properties:
@@ -1303,6 +1751,10 @@ components:
         days:
           type: integer
           format: int32
+        demo:
+          $ref: "#/components/schemas/DemoStatus"
+        includeDemo:
+          type: boolean
         recentOrganizations:
           type: array
           items:
@@ -1320,10 +1772,108 @@ components:
       required:
       - daily
       - days
+      - demo
+      - includeDemo
       - recentOrganizations
       - recentQueues
       - topPaths
       - totals
+    AdminQueueItem:
+      type: object
+      properties:
+        archived:
+          type: boolean
+        code:
+          type: string
+        createdAt:
+          type: string
+        demo:
+          type: boolean
+        guest:
+          type: boolean
+        name:
+          type: string
+        organizationId:
+          type: string
+        organizationName:
+          type: string
+        ownerEmail:
+          type:
+          - string
+          - "null"
+        servedTotal:
+          type: integer
+          format: int64
+        status:
+          type: string
+        ticketsTotal:
+          type: integer
+          format: int64
+        waiting:
+          type: integer
+          format: int64
+      required:
+      - archived
+      - code
+      - createdAt
+      - demo
+      - guest
+      - name
+      - organizationId
+      - organizationName
+      - servedTotal
+      - status
+      - ticketsTotal
+      - waiting
+    AuditEventView:
+      type: object
+      properties:
+        actorEmail:
+          type:
+          - string
+          - "null"
+        createdAt:
+          type: string
+        details:
+          type:
+          - string
+          - "null"
+        eventType:
+          type: string
+        id:
+          type: integer
+          format: int64
+        ipMasked:
+          type:
+          - string
+          - "null"
+        origin:
+          type:
+          - string
+          - "null"
+        source:
+          type: string
+        targetId:
+          type:
+          - string
+          - "null"
+        targetLabel:
+          type:
+          - string
+          - "null"
+        targetType:
+          type:
+          - string
+          - "null"
+        userAgent:
+          type:
+          - string
+          - "null"
+      required:
+      - createdAt
+      - eventType
+      - id
+      - source
     Board:
       type: object
       properties:
@@ -1562,6 +2112,34 @@ components:
       - ticketsIssued
       - ticketsServed
       - uniqueVisitors
+    DemoStatus:
+      type: object
+      properties:
+        autoResetThreshold:
+          type: integer
+          format: int32
+        botRunning:
+          type: boolean
+        code:
+          type: string
+        enabled:
+          type: boolean
+        queueStatus:
+          type: string
+        totalTickets:
+          type: integer
+          format: int64
+        waiting:
+          type: integer
+          format: int64
+      required:
+      - autoResetThreshold
+      - botRunning
+      - code
+      - enabled
+      - queueStatus
+      - totalTickets
+      - waiting
     DeviceQueue:
       type: object
       properties:
@@ -1625,6 +2203,8 @@ components:
       - REQUEST_FORBIDDEN
       - NO_QUEUE_ACCESS
       - ROLE_FORBIDDEN
+      - ACCOUNT_SUSPENDED
+      - RATE_LIMITED
       - ORGANIZATION_NOT_FOUND
       - LOCATION_NOT_FOUND
       - QUEUE_ALREADY_CLAIMED
@@ -2056,6 +2636,15 @@ components:
       - issuedAt
       - number
       - status
+    RenameOrgRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+          minLength: 0
+      required:
+      - name
     RenameRequest:
       type: object
       properties:
@@ -2065,6 +2654,14 @@ components:
           minLength: 0
       required:
       - name
+    RevokedResponse:
+      type: object
+      properties:
+        revoked:
+          type: integer
+          format: int32
+      required:
+      - revoked
     RoleRequest:
       type: object
       properties:
