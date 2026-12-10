@@ -7,11 +7,12 @@ import { HowItWorks } from "@/components/landing/HowItWorks";
 import { LandingScene } from "@/components/landing/LandingScene";
 import { LineStory } from "@/components/landing/LineStory";
 import { LiveDemo } from "@/components/landing/LiveDemo";
-import { ForBusiness } from "@/components/landing/ForBusiness";
+import { ForBusiness, HOME_FAQ_KEYS } from "@/components/landing/ForBusiness";
 import { Magnetic } from "@/components/landing/Magnetic";
 import { Screens } from "@/components/landing/Screens";
 import { Spotlight } from "@/components/landing/Spotlight";
 import { Mark } from "@/components/Mark";
+import { absoluteUrl, faqJsonLd, safeJsonLd } from "@/lib/seo";
 
 const DEMO_CODE = "DEMO42";
 
@@ -28,8 +29,30 @@ function RisingWords({ text, offset = 0 }: { text: string; offset?: number }) {
 
 export default async function Home() {
   const t = await getTranslations("home");
+  const meta = await getTranslations("meta");
   const nav = await getTranslations("nav");
   const places = t.raw("places") as string[];
+  const faqItems = HOME_FAQ_KEYS.map((key) => ({ q: t(`faq.${key}.q`), a: t(`faq.${key}.a`) }));
+  const jsonLd = safeJsonLd({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        name: "Waitless",
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web, iOS, Android",
+        description: meta("description"),
+        url: absoluteUrl("/"),
+        inLanguage: ["en", "pt-BR"],
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+        },
+      },
+      faqJsonLd(faqItems),
+    ],
+  });
   const sections = [
     { id: "story", label: nav("story") },
     { id: "how-it-works", label: nav("how") },
@@ -42,6 +65,7 @@ export default async function Home() {
   return (
     <HomeGate>
       <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
         <Header sections={sections} />
       <main className="overflow-x-clip">
         <section id="top" className="relative isolate">
@@ -127,6 +151,9 @@ export default async function Home() {
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-x-5 text-sm text-fg-muted">
           <p>{t("footer")}</p>
+          <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/for">
+            {t("useCasesLink")}
+          </Link>
           <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/docs">
             {t("engineering")}
           </Link>

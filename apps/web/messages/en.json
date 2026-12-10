@@ -117,6 +117,9 @@
     ],
     "bizEyebrow": "For your business",
     "bizTitle": "Everything a line needs, nothing in the way.",
+    "useCasesEyebrow": "By venue",
+    "useCasesTitle": "See how Waitless runs in real places",
+    "useCasesLink": "Use cases",
     "biz": {
       "poster": {
         "title": "A poster ready to print",
@@ -513,7 +516,9 @@
     "start": "Start",
     "places": "Your places",
     "placesBody": "Set up your business, its queues and your team. Sign in with a link or Google.",
-    "business": "For business"
+    "business": "For business",
+    "useCases": "Use cases",
+    "useCasesBody": "How barbershops, clinics, food trucks and events run virtual queues."
   },
   "poster": {
     "title": "Print the poster",
@@ -777,5 +782,241 @@
     "memberRemoveConfirm": "Remove {email} from this business?",
     "memberRemovedNotice": "Removed {email} from this business.",
     "inviteRevokedNotice": "Revoked invite for {email}."
+  },
+  "newMeta": {
+    "title": "Create a queue in seconds",
+    "description": "Open a virtual queue without signing up. Share a QR poster, call from any phone, and pair an optional TV board."
+  },
+  "useCases": {
+    "metaTitle": "Virtual queue use cases",
+    "metaDescription": "How barbershops, health clinics, food trucks and community events use Waitless to turn standing lines into QR tickets.",
+    "eyebrow": "Use cases",
+    "title": "Built for lines in the real world.",
+    "lead": "Different places have different rhythms. Waitless runs with one QR poster, a phone behind the counter, and any TV screen by the door.",
+    "backHome": "Back to Waitless",
+    "allLink": "All use cases",
+    "readGuide": "Read guide",
+    "howTitle": "How it runs here",
+    "featuresTitle": "Built for this workflow",
+    "faqTitle": "Common questions",
+    "otherTitle": "Other places using Waitless",
+    "ctaTitle": "Open a queue in thirty seconds.",
+    "ctaBody": "Try the instant queue without signing up, or take a ticket in the public demo line.",
+    "ctaCreate": "Create a queue",
+    "ctaDemo": "Try the demo line",
+    "sampleDeskLabel": "Called to",
+    "sampleWaiting": "{count} ahead",
+    "barbershops": {
+      "name": "Barbershops & salons",
+      "metaTitle": "Virtual queue for barbershops and salons",
+      "metaDescription": "Stop losing walk-in customers on busy Saturdays. Run a barber queue with QR check-in, pre-registered chairs and TV board.",
+      "eyebrow": "Barbershops & salons",
+      "title": "Full chairs, zero crowded waiting benches.",
+      "lead": "Walk-in clients scan the poster by the door, grab a coffee next door, and come back right when their chair opens up.",
+      "cardSummary": "Keep Saturday walk-ins moving with separate lines per service, pre-registered barber chairs, and live phone alerts.",
+      "sampleQueue": "Haircut & beard",
+      "sampleDesk": "Chair 2 (Leo)",
+      "steps": {
+        "1": {
+          "title": "Tape the QR poster on the mirror or window",
+          "body": "Run one line for cuts or separate queues per barber with clean letter prefixes like A001 and B001."
+        },
+        "2": {
+          "title": "Clients wait anywhere nearby",
+          "body": "They see live progress on their phone and get a buzz when they are 3 away so nobody misses their slot."
+        },
+        "3": {
+          "title": "Pre-register chairs and call in one tap",
+          "body": "Each barber taps their chair pill in the staff console, and PostgreSQL row locking keeps two chairs from calling the same client."
+        }
+      },
+      "features": {
+        "1": {
+          "title": "Walk-in friendly",
+          "body": "Regulars without a phone get added straight from the staff console with a single name."
+        },
+        "2": {
+          "title": "Zero missed calls",
+          "body": "Sound, vibration, wake lock and Web Push ping the client's pocket even when the browser is tucked away."
+        },
+        "3": {
+          "title": "Multi-chair safe",
+          "body": "Multiple barbers call at the exact same moment without double-calling anyone."
+        }
+      },
+      "faq": {
+        "1": {
+          "q": "Can each barber have their own line?",
+          "a": "Yes. Add up to 26 queues per shop with unique letter prefixes, or share one queue across pre-registered chairs."
+        },
+        "2": {
+          "q": "What if a client steps out for a coffee?",
+          "a": "Their ticket stays saved in the browser and triggers Web Push alerts 3 places before their turn."
+        },
+        "3": {
+          "q": "Do I need to buy tablet hardware?",
+          "a": "No. Barbers run everything from their own phones, and any smart TV browser works as the waiting room board."
+        }
+      }
+    },
+    "clinics": {
+      "name": "Clinics & labs",
+      "metaTitle": "Virtual waiting room for health clinics and labs",
+      "metaDescription": "Replace crowded dawn waiting rooms with calm QR check-in, room call pills, privacy-first names and optional TV boards.",
+      "eyebrow": "Clinics & labs",
+      "title": "Calmer waiting rooms without shouting names.",
+      "lead": "Patients check in on arrival, wait in the car or outside seating, and walk straight to the exam room when called.",
+      "cardSummary": "Protect patient privacy, reduce lobby crowding at 7 a.m., and call tickets cleanly to exam rooms.",
+      "sampleQueue": "Triage & labs",
+      "sampleDesk": "Room 4",
+      "steps": {
+        "1": {
+          "title": "Separate triage, blood draw and consultations",
+          "body": "Give each desk its own queue prefix so patients always know which room number is calling them."
+        },
+        "2": {
+          "title": "Privacy by design from day one",
+          "body": "No phone numbers or emails collected. Optional first names are automatically wiped 24 hours after closing."
+        },
+        "3": {
+          "title": "Lobby TV board without extra logins",
+          "body": "Pair a reception TV using a 6-character code and display big high-contrast numbers readable across the room."
+        }
+      },
+      "features": {
+        "1": {
+          "title": "Elderly walk-ins supported",
+          "body": "Receptionists issue tickets on the counter for patients without smartphones in one tap."
+        },
+        "2": {
+          "title": "Recall and pause anytime",
+          "body": "Hold a line during shift changes with Pause without dropping anyone's spot, or Recall when someone walks slowly."
+        },
+        "3": {
+          "title": "LGPD & GDPR friendly",
+          "body": "Customer tickets use unguessable links with automatic daily cleanup of first names and push tokens."
+        }
+      },
+      "faq": {
+        "1": {
+          "q": "Do patients have to install an app?",
+          "a": "Never. Everything opens directly in Chrome or Safari on their phone."
+        },
+        "2": {
+          "q": "How does reception add someone without a phone?",
+          "a": "Type an optional name into the walk-in box on the staff console and hand them their number."
+        },
+        "3": {
+          "q": "Is patient data stored permanently?",
+          "a": "No. Only an optional first name is saved, and an automated daily job erases it after the ticket closes."
+        }
+      }
+    },
+    "food-trucks": {
+      "name": "Food trucks & bakeries",
+      "metaTitle": "Virtual order pickup queue for food trucks and counters",
+      "metaDescription": "Clear crowded sidewalks around your truck. Customers scan once, keep chatting with friends, and pick up hot food on alert.",
+      "eyebrow": "Food trucks & counters",
+      "title": "Clear the sidewalk while orders cook.",
+      "lead": "Instead of twenty hungry guests hovering in front of the window, call order tickets directly to their phones.",
+      "cardSummary": "Stop customers from blocking the sidewalk while food cooks and replace paper buzzers that run out of battery.",
+      "sampleQueue": "Smash burgers",
+      "sampleDesk": "Pickup window",
+      "steps": {
+        "1": {
+          "title": "Issue tickets at order time or by QR",
+          "body": "Add walk-up orders fast at the register or let guests scan the counter poster during peak hours."
+        },
+        "2": {
+          "title": "Keep guests near tables, not blocking the counter",
+          "body": "The live screen stays awake and shows the exact number currently ready for pickup."
+        },
+        "3": {
+          "title": "Buzz their phone the moment the tray is ready",
+          "body": "Tap Next order in the console and move smoothly through evening rushes without shouting over music."
+        }
+      },
+      "features": {
+        "1": {
+          "title": "Zero hardware buzzers to sanitize or lose",
+          "body": "Every customer brings their own screen, saving cost and plastic coaster maintenance."
+        },
+        "2": {
+          "title": "Works on shaky street signal",
+          "body": "Lightweight SSE snapshots and a resilient PWA service worker recover fast when mobile data dips."
+        },
+        "3": {
+          "title": "Two clicks to set up",
+          "body": "Launch a quick queue at waitless/new right before opening the truck window."
+        }
+      },
+      "faq": {
+        "1": {
+          "q": "What if we already take orders face to face?",
+          "a": "Use the staff console walk-in input to generate a ticket when they pay, or show the QR code beside the menu."
+        },
+        "2": {
+          "q": "Can we pause new orders when ingredients run low?",
+          "a": "Yes. Hit Pause in one tap while continuing to serve everyone already holding a number."
+        },
+        "3": {
+          "q": "Does it work on an outdoor tablet?",
+          "a": "Yes, in dark or light mode with high contrast for bright sunlight."
+        }
+      }
+    },
+    "events": {
+      "name": "Community events & food banks",
+      "metaTitle": "Free virtual queue for community events and food banks",
+      "metaDescription": "Run dignified, calm lines for community fairs, church drives and registration desks with zero budget and zero apps.",
+      "eyebrow": "Events & community",
+      "title": "Dignified lines under the shade, not under the sun.",
+      "lead": "Give families and attendees a clear number on their phone or printed sheet so nobody has to stand in the heat for hours.",
+      "cardSummary": "Coordinate volunteers across check-in tables and serve people fairly with zero software license cost.",
+      "sampleQueue": "Basket pickup",
+      "sampleDesk": "Table 3",
+      "steps": {
+        "1": {
+          "title": "Launch in under two minutes with volunteers",
+          "body": "Invite helpers by email with staff permissions, or share one temporary staff console link for the morning."
+        },
+        "2": {
+          "title": "Print QR signs at home in English or Portuguese",
+          "body": "Automatic bilingual posters include clear fallback instructions for attendees without cameras."
+        },
+        "3": {
+          "title": "Coordinate multiple distribution tables",
+          "body": "Volunteers work side by side from their phones while attendees track real progress."
+        }
+      },
+      "features": {
+        "1": {
+          "title": "Free and open source (MIT)",
+          "body": "Zero per-seat charges or monthly subscriptions for nonprofits, church drives and local fairs."
+        },
+        "2": {
+          "title": "Bilingual out of the box",
+          "body": "Posters and ticket screens switch cleanly between English and Brazilian Portuguese."
+        },
+        "3": {
+          "title": "Handles peak rushes reliably",
+          "body": "Atomic numbering prevents duplicate numbers and keeps volunteers synchronized across tables."
+        }
+      },
+      "faq": {
+        "1": {
+          "q": "How many volunteers can call numbers together?",
+          "a": "As many as your event needs. Pre-register tables or counters so everyone sees who called which number."
+        },
+        "2": {
+          "q": "What if attendees arrive without smartphones?",
+          "a": "Volunteers register them at the welcome table via the walk-in field and write their number on a card."
+        },
+        "3": {
+          "q": "Is there a ticket cost for charities or events?",
+          "a": "No. Waitless is open source under MIT and free to use."
+        }
+      }
+    }
   }
 }

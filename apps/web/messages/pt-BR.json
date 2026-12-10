@@ -117,6 +117,9 @@
     ],
     "bizEyebrow": "Para o seu negócio",
     "bizTitle": "Tudo o que a fila precisa, nada que atrapalhe.",
+    "useCasesEyebrow": "Por tipo de lugar",
+    "useCasesTitle": "Veja como o Waitless funciona na prática",
+    "useCasesLink": "Casos de uso",
     "biz": {
       "poster": {
         "title": "Cartaz pronto para imprimir",
@@ -513,7 +516,9 @@
     "start": "Começar",
     "places": "Seus lugares",
     "placesBody": "Configure seu negócio, as filas e a equipe. Entre com um link ou com o Google.",
-    "business": "Para negócios"
+    "business": "Para negócios",
+    "useCases": "Casos de uso",
+    "useCasesBody": "Como barbearias, clínicas, food trucks e eventos organizam filas digitais."
   },
   "poster": {
     "title": "Imprimir o cartaz",
@@ -777,5 +782,241 @@
     "memberRemoveConfirm": "Remover {email} deste negócio?",
     "memberRemovedNotice": "{email} removido do negócio.",
     "inviteRevokedNotice": "Convite de {email} revogado."
+  },
+  "newMeta": {
+    "title": "Criar fila em segundos",
+    "description": "Abra uma fila virtual sem cadastro. Gere o cartaz com QR code, chame pelo celular e conecte uma TV opcional."
+  },
+  "useCases": {
+    "metaTitle": "Casos de uso de fila virtual",
+    "metaDescription": "Como barbearias, clínicas, food trucks e eventos usam o Waitless para trocar filas em pé por senhas no celular.",
+    "eyebrow": "Casos de uso",
+    "title": "Feito para filas do mundo real.",
+    "lead": "Cada lugar tem um ritmo. O Waitless funciona com um cartaz de QR code, o celular da equipe e qualquer TV na entrada.",
+    "backHome": "Voltar ao Waitless",
+    "allLink": "Todos os casos de uso",
+    "readGuide": "Ver guia",
+    "howTitle": "Como funciona na prática",
+    "featuresTitle": "Pensado para esse fluxo",
+    "faqTitle": "Dúvidas comuns",
+    "otherTitle": "Outros lugares que usam Waitless",
+    "ctaTitle": "Abra uma fila em trinta segundos.",
+    "ctaBody": "Crie uma fila avulsa sem precisar de conta ou pegue uma senha na fila pública de demonstração.",
+    "ctaCreate": "Criar uma fila",
+    "ctaDemo": "Testar fila demo",
+    "sampleDeskLabel": "Chamado para",
+    "sampleWaiting": "{count} na frente",
+    "barbershops": {
+      "name": "Barbearias e salões",
+      "metaTitle": "Fila virtual para barbearias e salões",
+      "metaDescription": "Pare de perder clientes aos sábados por causa do sofá lotado. Organize atendimento com QR code, cadeiras e painel na TV.",
+      "eyebrow": "Barbearias e salões",
+      "title": "Cadeiras cheias, banco da entrada livre.",
+      "lead": "Quem chega por ordem de chegada escaneia o cartaz da porta, toma um café ao lado e volta na hora exata do corte.",
+      "cardSummary": "Atenda melhor aos sábados com filas por serviço, cadeiras pré-cadastradas e aviso direto no celular do cliente.",
+      "sampleQueue": "Corte e barba",
+      "sampleDesk": "Cadeira 2 (Leo)",
+      "steps": {
+        "1": {
+          "title": "Cole o cartaz com QR code no espelho ou vitrine",
+          "body": "Crie uma fila geral ou filas separadas por serviço com letras como A001 e B001 para nunca misturar senhas."
+        },
+        "2": {
+          "title": "O cliente espera onde preferir",
+          "body": "A tela mostra a fila em tempo real e o celular avisa quando faltam 3 pessoas para ninguém perder a vez."
+        },
+        "3": {
+          "title": "Cadastre as cadeiras e chame em um toque",
+          "body": "Cada barbeiro seleciona a própria cadeira no console, e o bloqueio atômico do banco evita chamar o mesmo cliente duas vezes."
+        }
+      },
+      "features": {
+        "1": {
+          "title": "Bom para clientes sem celular",
+          "body": "Clientes antigos sem celular na hora entram direto pelo balcão informando só o primeiro nome."
+        },
+        "2": {
+          "title": "Aviso sonoro, vibração e Web Push",
+          "body": "Mesmo com o celular no bolso, a notificação chega quando a vez se aproxima."
+        },
+        "3": {
+          "title": "Vários barbeiros ao mesmo tempo",
+          "body": "Duas cadeiras podem chamar juntas sem risco de conflito ou duplicidade."
+        }
+      },
+      "faq": {
+        "1": {
+          "q": "Cada barbeiro pode ter uma fila própria?",
+          "a": "Sim. Você pode ter até 26 filas na mesma unidade com letras diferentes, ou uma fila única para várias cadeiras."
+        },
+        "2": {
+          "q": "E se o cliente sair para tomar um café na esquina?",
+          "a": "A senha fica salva no navegador e envia aviso automático 3 posições antes da chamada."
+        },
+        "3": {
+          "q": "Precisa comprar totem ou tablet?",
+          "a": "Não. A equipe usa o próprio celular e qualquer TV com navegador exibe o painel."
+        }
+      }
+    },
+    "clinics": {
+      "name": "Clínicas e laboratórios",
+      "metaTitle": "Sala de espera virtual para clínicas e laboratórios",
+      "metaDescription": "Reduza aglomeração logo cedo com check-in por QR code, chamada por consultório, foco em privacidade e painel em TV.",
+      "eyebrow": "Clínicas e laboratórios",
+      "title": "Recepção tranquila sem gritar nomes na sala.",
+      "lead": "Pacientes escaneiam na chegada, aguardam no carro ou no jardim e seguem direto para a sala ou coleta na hora certa.",
+      "cardSummary": "Mais privacidade na recepção, menos lotação às 7h da manhã e chamada organizada por consultório ou guichê.",
+      "sampleQueue": "Triagem e coleta",
+      "sampleDesk": "Sala 4",
+      "steps": {
+        "1": {
+          "title": "Separe triagem, coleta e recepção",
+          "body": "Cada etapa ou sala recebe um prefixo próprio, deixando claro para onde o paciente deve ir."
+        },
+        "2": {
+          "title": "Privacidade desde o primeiro minuto",
+          "body": "Sem pedir CPF, telefone ou e-mail. O primeiro nome opcional é apagado automaticamente 24h após o encerramento."
+        },
+        "3": {
+          "title": "Painel na TV sem login ou senha exposta",
+          "body": "Pareie a TV da recepção com um código de 6 caracteres e mostre números grandes visíveis de longe."
+        }
+      },
+      "features": {
+        "1": {
+          "title": "Inclusão para idosos sem celular",
+          "body": "A recepção gera a senha pelo console em segundos para quem preferir papel ou acompanhamento presencial."
+        },
+        "2": {
+          "title": "Pausar e rechamar com calma",
+          "body": "Pause a fila na troca de turno sem perder as senhas e use Rechamar quando um paciente precisar de mais tempo."
+        },
+        "3": {
+          "title": "Alinhado com a LGPD",
+          "body": "Links aleatórios sem conta de paciente e limpeza diária automática de nomes e assinaturas de push."
+        }
+      },
+      "faq": {
+        "1": {
+          "q": "O paciente precisa baixar aplicativo?",
+          "a": "Nunca. A senha funciona direto no navegador do celular assim que ele aponta a câmera para o QR code."
+        },
+        "2": {
+          "q": "Como atender quem chega sem celular?",
+          "a": "A equipe adiciona o nome no campo de atendimento presencial do console e informa o número gerado."
+        },
+        "3": {
+          "q": "Os dados dos pacientes ficam guardados para sempre?",
+          "a": "Não. Só guardamos um primeiro nome opcional, que é apagado automaticamente depois de 24 horas do atendimento."
+        }
+      }
+    },
+    "food-trucks": {
+      "name": "Food trucks e balcões",
+      "metaTitle": "Fila de retirada de pedidos para food trucks e lanchonetes",
+      "metaDescription": "Desocupe a calçada enquanto o pedido sai. O cliente escaneia uma vez, acompanha no celular e retira na hora certa.",
+      "eyebrow": "Food trucks e balcões",
+      "title": "Calçada livre enquanto o pedido vai à chapa.",
+      "lead": "Em vez de vinte pessoas paradas na frente da janela, chame cada pedido direto no celular de quem comprou.",
+      "cardSummary": "Substitua os pagers caros e evite aglomeração na frente do balcão em horários de pico.",
+      "sampleQueue": "Lanches e combos",
+      "sampleDesk": "Balcão de entrega",
+      "steps": {
+        "1": {
+          "title": "Gere a senha no caixa ou via QR no balcão",
+          "body": "Lance o pedido na hora pelo console ou deixe o QR code visível ao lado do cardápio."
+        },
+        "2": {
+          "title": "Clientes aguardam nas mesas sem travar o fluxo",
+          "body": "A tela mostra em tempo real quantos pedidos estão na frente sem precisar perguntar ao chapeiro."
+        },
+        "3": {
+          "title": "Vibre o celular assim que o lanche sair",
+          "body": "Com um toque no console, a senha muda de cor e chama o cliente sem precisar gritar por cima da música."
+        }
+      },
+      "features": {
+        "1": {
+          "title": "Zero custo com pagers eletrônicos",
+          "body": "Sem aparelhos para carregar, higienizar ou cobrar se o cliente esquecer no bolso."
+        },
+        "2": {
+          "title": "Resiliente a sinal de rua instável",
+          "body": "Atualizações leves em SSE e PWA reconectam rápido mesmo quando o 4G oscila na feira."
+        },
+        "3": {
+          "title": "Pronto antes de abrir a janela",
+          "body": "Abra uma fila avulsa em waitless/new em dois cliques mesmo antes de criar conta."
+        }
+      },
+      "faq": {
+        "1": {
+          "q": "Funciona para retirada de pedido já pago no caixa?",
+          "a": "Sim. Basta adicionar o primeiro nome no modo presencial e entregar o número ao cliente."
+        },
+        "2": {
+          "q": "Dá para pausar novos pedidos quando acabar algum ingrediente?",
+          "a": "Sim. Um toque em Pausar fecha novas entradas mantendo quem já está aguardando."
+        },
+        "3": {
+          "q": "Funciona sob sol forte ou à noite?",
+          "a": "Sim, o visual oferece modo claro e escuro com alto contraste para leitura em ambientes externos."
+        }
+      }
+    },
+    "events": {
+      "name": "Eventos e ações comunitárias",
+      "metaTitle": "Fila virtual gratuita para eventos, mutirões e ações sociais",
+      "metaDescription": "Organize filas com respeito e transparência em feiras, mutirões e distribuição de doações sem custo de licença.",
+      "eyebrow": "Eventos e comunidade",
+      "title": "Espera com dignidade na sombra, não debaixo do sol.",
+      "lead": "Entregue um número claro para famílias e participantes acompanharem a vez sem precisar ficar horas em pé.",
+      "cardSummary": "Coordene voluntários em várias mesas ao mesmo tempo com custo zero e cartazes prontos em português e inglês.",
+      "sampleQueue": "Entrega de cestas",
+      "sampleDesk": "Mesa 3",
+      "steps": {
+        "1": {
+          "title": "Prepare a equipe de voluntários em dois minutos",
+          "body": "Convide voluntários por e-mail com perfil de atendimento ou compartilhe o link rápido do console."
+        },
+        "2": {
+          "title": "Imprima cartazes em português ou inglês",
+          "body": "Os cartazes já incluem orientações em 3 passos e endereço curto para quem não tem leitor de QR."
+        },
+        "3": {
+          "title": "Várias mesas atendendo na mesma fila",
+          "body": "Cada mesa chama o próximo da vez sem atropelar outras bancadas durante horários de pico."
+        }
+      },
+      "features": {
+        "1": {
+          "title": "Gratuito e código aberto (MIT)",
+          "body": "Sem cobrança por usuário ou limite comercial para projetos sociais, igrejas e feiras."
+        },
+        "2": {
+          "title": "Bilíngue pronto para imprimir",
+          "body": "Cartazes em A4 ou Carta e telas para participantes em PT-BR ou Inglês."
+        },
+        "3": {
+          "title": "Numeração atômica em horários de pico",
+          "body": "Mesmo quando dezenas de pessoas chegam juntas, nenhuma senha é repetida."
+        }
+      },
+      "faq": {
+        "1": {
+          "q": "Quantos voluntários podem chamar senhas juntos?",
+          "a": "Quantos o evento precisar. Cada mesa ou guichê aparece na chamada."
+        },
+        "2": {
+          "q": "E se muitas pessoas estiverem sem celular ou internet?",
+          "a": "Um voluntário na triagem registra a entrada presencial no console e entrega o número anotado."
+        },
+        "3": {
+          "q": "Existe alguma taxa para ONGs ou ações sociais?",
+          "a": "Não. O Waitless tem código aberto sob licença MIT e é gratuito."
+        }
+      }
+    }
   }
 }

@@ -92,9 +92,9 @@ export function AdminOrgDetailPanel({
     setBusyKey(key);
     try {
       await fn();
-      onNotice(noticeMsg);
       await load();
       onOrgChanged();
+      onNotice(noticeMsg);
     } catch (err) {
       onError(err);
     } finally {

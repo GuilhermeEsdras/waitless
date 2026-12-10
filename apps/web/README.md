@@ -161,7 +161,9 @@ renders incoming Web Push alerts:
 | Route (under `/waitless`) | Audience | Live updates | Source |
 |---|---|---|---|
 | `/` | Marketing landing (logged-out) or tailored Customer / Signed-In / Business hub | Yes (demo / tickets) | [`app/page.tsx`](app/page.tsx) |
+| `/for` & `/for/{slug}` | SEO use-case guides (`barbershops`, `clinics`, `food-trucks`, `events`) | No | [`app/for/page.tsx`](app/for/page.tsx) |
 | `/docs` | Public engineering overview | No | [`app/docs/page.tsx`](app/docs/page.tsx) |
+| `/robots.txt` & `/sitemap.xml` | Dynamic crawler rules and canonical URL index under `/waitless` | No | [`app/sitemap.ts`](app/sitemap.ts) |
 | `/app` | Owner/manager dashboard: onboarding, rename, locations, recent activity | No | [`app/app/page.tsx`](app/app/page.tsx) |
 | `/app/team` | Team directory, roles, invites | No | [`app/app/team/page.tsx`](app/app/team/page.tsx) |
 | `/admin` | Superadmin platform telemetry, demo control, full business/queue/account governance, audit | No | [`app/admin/page.tsx`](app/admin/page.tsx) |
@@ -184,8 +186,8 @@ renders incoming Web Push alerts:
 
 ```text
 apps/web
-├── app/                       App Router pages, globals.css, motion.css, manifest.ts,
-│                              not-found.tsx, error.tsx, global-error.tsx, tokens.css (generated)
+├── app/                       App Router pages (incl. /for, /for/[slug], robots.ts, sitemap.ts),
+│                              globals.css, motion.css, manifest.ts, not-found.tsx, error.tsx
 ├── components/
 │   ├── Header.tsx, HeaderShell.tsx, SiteMenu.tsx, SectionNav.tsx, AccountLink.tsx
 │   ├── ActiveTicketDock.tsx   Floating pill & resume dock for active device tickets
@@ -211,6 +213,7 @@ apps/web
 │   ├── useLatest.ts           Snapshot fetcher
 │   ├── useSession.ts          Shared session state hook for menus and home hubs
 │   ├── useActiveTickets.ts    Live revalidating store of active customer tickets
+│   ├── seo.ts & useCases.ts   Canonical URLs, JSON-LD schemas, and venue use-case registry
 │   ├── gsap.ts                Lazy-loaded GSAP + ScrollTrigger (landing only)
 │   ├── theme.ts & theme-script.ts Dark/light theme state + zero-flash boot script
 │   └── storage.ts             Staff keys, saved tickets, active org selection
@@ -234,6 +237,7 @@ apps/web
 | Sign-In | Magic-link email read via Mailpit API, single-use check, sign-out | [`sign-in.spec.ts`](e2e/sign-in.spec.ts) |
 | Places & Home Hub | Organization onboarding, location creation, queue claiming, tailored home hubs | [`places.spec.ts`](e2e/places.spec.ts) |
 | Admin Governance | Role guard, `DEMO42` controls, business/location/queue/team governance, audit trail | [`admin.spec.ts`](e2e/admin.spec.ts) |
+| SEO & Use Cases | `robots.txt`, `sitemap.xml`, JSON-LD schemas, `/for` guides, `noindex` headers | [`seo.spec.ts`](e2e/seo.spec.ts) |
 | Team | Role-based invites, acceptance flow, role updates, member removal | [`team.spec.ts`](e2e/team.spec.ts) |
 | Display Pairing | TV pairing code issuance, console binding, live update, unpairing reset | [`display-pairing.spec.ts`](e2e/display-pairing.spec.ts) |
 | Poster | Printable QR poster rendering across A4 and Letter layouts | [`poster.spec.ts`](e2e/poster.spec.ts) |

@@ -1,11 +1,14 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { USE_CASES } from "@/lib/useCases";
 
 const FEATURES = ["poster", "tv", "team", "places", "noApp", "openSource"] as const;
-const QUESTIONS = ["install", "closed", "pause", "data", "start"] as const;
+export const HOME_FAQ_KEYS = ["install", "closed", "pause", "data", "start"] as const;
 
 /** What a business gets, in concrete terms, and the questions owners actually ask. */
 export async function ForBusiness() {
   const t = await getTranslations("home");
+  const tu = await getTranslations("useCases");
   return (
     <section id="business" className="relative mx-auto w-full max-w-5xl px-5 py-24" aria-labelledby="business-title">
       <div className="reveal max-w-2xl">
@@ -24,10 +27,29 @@ export async function ForBusiness() {
         ))}
       </ol>
 
+      <div className="reveal mt-12 rounded-[var(--radius-lg)] bg-surface p-6 shadow-[inset_0_0_0_1px_var(--hairline)]">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent">{t("useCasesEyebrow")}</p>
+            <p className="mt-1 text-lg font-semibold tracking-[-0.02em]">{t("useCasesTitle")}</p>
+          </div>
+          <Link href="/for" className="text-sm font-semibold text-accent underline underline-offset-4">
+            {t("useCasesLink")} →
+          </Link>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {USE_CASES.map((item) => (
+            <Link key={item.slug} href={`/for/${item.slug}`} className="btn btn-quiet min-h-10 px-4 text-sm">
+              {tu(`${item.slug}.name`)}
+            </Link>
+          ))}
+        </div>
+      </div>
+
       <div className="mt-24 grid gap-10 md:grid-cols-[0.8fr_1.2fr]">
         <h2 className="reveal text-[clamp(1.75rem,3.5vw,2.5rem)] font-semibold leading-[1.08] tracking-[-0.03em]">{t("faqTitle")}</h2>
         <div className="reveal divide-y divide-hairline border-y border-hairline">
-          {QUESTIONS.map((key) => (
+          {HOME_FAQ_KEYS.map((key) => (
             <details key={key} className="faq group">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-4 text-lg font-medium">
                 {t(`faq.${key}.q`)}
