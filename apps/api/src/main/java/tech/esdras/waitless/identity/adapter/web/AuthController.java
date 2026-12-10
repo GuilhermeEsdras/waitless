@@ -29,11 +29,13 @@ class AuthController {
 
     private final SignIn signIn;
     private final Sessions sessions;
+    private final WaitlessProperties properties;
     private final boolean google;
 
     AuthController(SignIn signIn, Sessions sessions, WaitlessProperties properties) {
         this.signIn = signIn;
         this.sessions = sessions;
+        this.properties = properties;
         this.google = properties.google().enabled();
     }
 
@@ -41,7 +43,7 @@ class AuthController {
 
     record VerifyRequest(String token) {}
 
-    record AccountView(String id, String email, @Nullable String name) {}
+    record AccountView(String id, String email, @Nullable String name, boolean admin) {}
 
     /** The current session: who is signed in (if anyone), the CSRF token, and the sign-in methods on offer. */
     record SessionView(@Nullable AccountView account, String csrfToken, boolean google) {}
@@ -49,7 +51,7 @@ class AuthController {
     @GetMapping("/session")
     SessionView session(@Parameter(hidden = true) @Nullable Authentication authentication, @Parameter(hidden = true) CsrfToken csrf) {
         var account = authentication != null && authentication.getPrincipal() instanceof AccountPrincipal principal
-                ? signIn.account(principal.accountId()).map(AuthController::view).orElse(null)
+                ? signIn.account(principal.accountId()).map(this::view).orElse(null)
                 : null;
         return new SessionView(account, csrf.getToken(), google);
     }
@@ -76,7 +78,8 @@ class AuthController {
         sessions.signOut(httpRequest, httpResponse, authentication);
     }
 
-    private static AccountView view(Account account) {
-        return new AccountView(account.id().toString(), account.email().value(), account.name());
+    private AccountView view(Account account) {
+        return new AccountView(account.id().toString(), account.email().value(), account.name(),
+                properties.isAdmin(account.email().value()));
     }
 }

@@ -3,6 +3,7 @@ import { Big_Shoulders, Geist_Mono, Instrument_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ActiveTicketDock } from "@/components/ActiveTicketDock";
+import { PageVisitTracker } from "@/components/PageVisitTracker";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { themeScript } from "@/lib/theme-script";
 import "./globals.css";
@@ -68,6 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <NextIntlClientProvider>
           {children}
           <ActiveTicketDock />
+          <PageVisitTracker />
           <ServiceWorker />
         </NextIntlClientProvider>
       </body>

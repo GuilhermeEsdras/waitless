@@ -106,6 +106,8 @@ waitless:
   notifications:
     retry-attempts: ${NOTIFICATIONS_RETRY_ATTEMPTS:3}
     retry-delay-ms: ${NOTIFICATIONS_RETRY_DELAY_MS:5000}
+  admin:
+    emails: ${WAITLESS_ADMIN_EMAILS:guilherme.esdras.dev@gmail.com}
 
 ---
 spring:

@@ -156,6 +156,11 @@ export function SiteMenu({ sections }: { sections?: Section[] }) {
                 <Link href="/account" onClick={close} className="text-fg-muted underline underline-offset-4 hover:text-fg">
                   {th("menuAccount")}
                 </Link>
+                {account.admin && (
+                  <Link href="/admin" onClick={close} className="font-semibold text-accent underline underline-offset-4">
+                    {th("menuAdmin")}
+                  </Link>
+                )}
               </div>
             ) : (
               <div className="flex items-center gap-3 text-sm">

@@ -10,6 +10,52 @@ info:
 servers:
 - url: https://waitless-api.esdras.tech
 paths:
+  /api/admin/overview:
+    get:
+      operationId: overview
+      parameters:
+      - in: query
+        name: days
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 14
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOverview"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/analytics/visit:
+    post:
+      operationId: recordVisit
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VisitRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - analytics-controller
   /api/auth/magic-link:
     post:
       operationId: requestLink
@@ -1189,6 +1235,8 @@ components:
     AccountView:
       type: object
       properties:
+        admin:
+          type: boolean
         email:
           type: string
         id:
@@ -1198,6 +1246,7 @@ components:
           - string
           - "null"
       required:
+      - admin
       - email
       - id
     ActivityItem:
@@ -1244,6 +1293,37 @@ components:
       - queueCode
       - queueName
       - status
+    AdminOverview:
+      type: object
+      properties:
+        daily:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyPoint"
+        days:
+          type: integer
+          format: int32
+        recentOrganizations:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrgSnapshot"
+        recentQueues:
+          type: array
+          items:
+            $ref: "#/components/schemas/QueueSnapshot"
+        topPaths:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopPath"
+        totals:
+          $ref: "#/components/schemas/Totals"
+      required:
+      - daily
+      - days
+      - recentOrganizations
+      - recentQueues
+      - topPaths
+      - totals
     Board:
       type: object
       properties:
@@ -1447,6 +1527,41 @@ components:
       - name
       - queueId
       - staffKey
+    DailyPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        newAccounts:
+          type: integer
+          format: int64
+        newOrganizations:
+          type: integer
+          format: int64
+        newQueues:
+          type: integer
+          format: int64
+        pageViews:
+          type: integer
+          format: int64
+        ticketsIssued:
+          type: integer
+          format: int64
+        ticketsServed:
+          type: integer
+          format: int64
+        uniqueVisitors:
+          type: integer
+          format: int64
+      required:
+      - date
+      - newAccounts
+      - newOrganizations
+      - newQueues
+      - pageViews
+      - ticketsIssued
+      - ticketsServed
+      - uniqueVisitors
     DeviceQueue:
       type: object
       properties:
@@ -1702,6 +1817,35 @@ components:
           minLength: 0
       required:
       - name
+    OrgSnapshot:
+      type: object
+      properties:
+        createdAt:
+          type: string
+        id:
+          type: string
+        locations:
+          type: integer
+          format: int64
+        members:
+          type: integer
+          format: int64
+        name:
+          type: string
+        queues:
+          type: integer
+          format: int64
+        ticketsTotal:
+          type: integer
+          format: int64
+      required:
+      - createdAt
+      - id
+      - locations
+      - members
+      - name
+      - queues
+      - ticketsTotal
     OrganizationView:
       type: object
       properties:
@@ -1794,6 +1938,37 @@ components:
       - code
       - name
       - prefix
+    QueueSnapshot:
+      type: object
+      properties:
+        code:
+          type: string
+        createdAt:
+          type: string
+        name:
+          type: string
+        organizationName:
+          type: string
+        servedTotal:
+          type: integer
+          format: int64
+        status:
+          type: string
+        ticketsTotal:
+          type: integer
+          format: int64
+        waiting:
+          type: integer
+          format: int64
+      required:
+      - code
+      - createdAt
+      - name
+      - organizationName
+      - servedTotal
+      - status
+      - ticketsTotal
+      - waiting
     QueueSummary:
       type: object
       properties:
@@ -2044,6 +2219,93 @@ components:
       - queueName
       - queueStatus
       - status
+    TopPath:
+      type: object
+      properties:
+        path:
+          type: string
+        uniqueVisitors:
+          type: integer
+          format: int64
+        views:
+          type: integer
+          format: int64
+      required:
+      - path
+      - uniqueVisitors
+      - views
+    Totals:
+      type: object
+      properties:
+        accountsLast7Days:
+          type: integer
+          format: int64
+        activePushSubscriptions:
+          type: integer
+          format: int64
+        activeQueues:
+          type: integer
+          format: int64
+        openQueues:
+          type: integer
+          format: int64
+        pageViewsLast7Days:
+          type: integer
+          format: int64
+        pairedDisplays:
+          type: integer
+          format: int64
+        realOrganizations:
+          type: integer
+          format: int64
+        servedTickets:
+          type: integer
+          format: int64
+        ticketsToday:
+          type: integer
+          format: int64
+        totalAccounts:
+          type: integer
+          format: int64
+        totalLocations:
+          type: integer
+          format: int64
+        totalOrganizations:
+          type: integer
+          format: int64
+        totalPageViews:
+          type: integer
+          format: int64
+        totalQueues:
+          type: integer
+          format: int64
+        totalTickets:
+          type: integer
+          format: int64
+        uniqueVisitors:
+          type: integer
+          format: int64
+        uniqueVisitorsLast7Days:
+          type: integer
+          format: int64
+      required:
+      - accountsLast7Days
+      - activePushSubscriptions
+      - activeQueues
+      - openQueues
+      - pageViewsLast7Days
+      - pairedDisplays
+      - realOrganizations
+      - servedTickets
+      - ticketsToday
+      - totalAccounts
+      - totalLocations
+      - totalOrganizations
+      - totalPageViews
+      - totalQueues
+      - totalTickets
+      - uniqueVisitors
+      - uniqueVisitorsLast7Days
     UnsubscribePushRequest:
       type: object
       properties:
@@ -2079,6 +2341,17 @@ components:
           type: string
       required:
       - token
+    VisitRequest:
+      type: object
+      properties:
+        locale:
+          type:
+          - string
+          - "null"
+        path:
+          type: string
+      required:
+      - path
     Waiting:
       type: object
       properties:

@@ -40,7 +40,7 @@ class SecurityConfiguration {
     private static final PathPatternRequestMatcher.Builder PATHS = PathPatternRequestMatcher.withDefaults();
     /** Routes that read or change the signed-in session, and so need CSRF protection. */
     private static final RequestMatcher SESSION_ROUTES = new OrRequestMatcher(PATHS.matcher("/api/auth/**"), PATHS.matcher("/api/me/**"),
-            PATHS.matcher("/api/invites/**"));
+            PATHS.matcher("/api/invites/**"), PATHS.matcher("/api/admin/**"));
     private static final String SESSION_COOKIE = "WAITLESS_SESSION";
 
     @Bean
@@ -56,7 +56,7 @@ class SecurityConfiguration {
                         .requireCsrfProtectionMatcher(request -> !SAFE_METHODS.contains(request.getMethod())
                                 && (SESSION_ROUTES.matches(request) || sendsSessionCookie(request))))
                 .authorizeHttpRequests(routes -> routes
-                        .requestMatchers(PATHS.matcher("/api/me/**")).authenticated()
+                        .requestMatchers(PATHS.matcher("/api/me/**"), PATHS.matcher("/api/admin/**")).authenticated()
                         .anyRequest().permitAll())
                 .securityContext(context -> context.securityContextRepository(sessions.repository()))
                 // Nothing is saved for a later redirect: anonymous visits never create a session.
