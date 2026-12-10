@@ -166,6 +166,10 @@ public final class QueueCommands {
      * wrong key answer differently, but neither tells a stranger anything about the organization.
      */
     public void requireStaff(QueueCode code, Staff staff) {
+        if (staff.superadmin()) {
+            queue(code);
+            return;
+        }
         if (staff.hasKey() && queues.staffKeyMatches(code, Tokens.hash(staff.staffKey().strip()))) {
             return;
         }

@@ -3,12 +3,18 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { AdminAccountsTab } from "@/components/admin/AdminAccountsTab";
+import { AdminAuditTab } from "@/components/admin/AdminAuditTab";
+import { AdminOrgsTab } from "@/components/admin/AdminOrgsTab";
+import { AdminQueuesTab } from "@/components/admin/AdminQueuesTab";
+import { DemoControlCard } from "@/components/admin/DemoControlCard";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
 import { DashboardSkeleton } from "@/components/Skeleton";
 import { admin, type AdminOverview, ApiError, type QueueStatus } from "@/lib/api";
 import { useSession } from "@/lib/useSession";
 
+type MainTab = "overview" | "queues" | "orgs" | "accounts" | "audit";
 type ChartTab = "traffic" | "tickets" | "growth";
 
 const STATUS_STYLE: Record<QueueStatus, string> = {
@@ -24,30 +30,33 @@ export default function AdminPage() {
   const locale = useLocale();
   const { session, loading: sessionLoading } = useSession();
 
+  const [mainTab, setMainTab] = useState<MainTab>("overview");
   const [days, setDays] = useState<7 | 14 | 30>(14);
-  const [tab, setTab] = useState<ChartTab>("traffic");
+  const [includeDemo, setIncludeDemo] = useState(false);
+  const [chartTab, setChartTab] = useState<ChartTab>("traffic");
   const [overview, setOverview] = useState<AdminOverview>();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<unknown>();
+  const [notice, setNotice] = useState("");
 
-  const load = useCallback(async (selectedDays: number) => {
+  const load = useCallback(async (selectedDays = days, withDemo = includeDemo) => {
     setLoading(true);
     setError(undefined);
     try {
-      const data = await admin.overview(selectedDays);
+      const data = await admin.overview(selectedDays, withDemo);
       setOverview(data);
     } catch (e) {
       setError(e);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [days, includeDemo]);
 
   useEffect(() => {
     if (session?.account?.admin) {
-      void load(days);
+      void load(days, includeDemo);
     }
-  }, [session?.account?.admin, days, load]);
+  }, [session?.account?.admin, days, includeDemo, load]);
 
   const formatDate = (iso: string) =>
     new Date(iso).toLocaleDateString(locale, { day: "2-digit", month: "short" });
@@ -61,7 +70,7 @@ export default function AdminPage() {
     return (
       <>
         <Header />
-        <main className="mx-auto w-full max-w-4xl px-5 pb-24">
+        <main className="mx-auto w-full max-w-5xl px-5 pb-24">
           <DashboardSkeleton label={tc("loading")} />
         </main>
       </>
@@ -109,6 +118,7 @@ export default function AdminPage() {
     );
   }
 
+  const csrf = session.csrfToken;
   const totals = overview?.totals;
   const daily = overview?.daily ?? [];
   const topPaths = overview?.topPaths ?? [];
@@ -118,8 +128,8 @@ export default function AdminPage() {
   const maxChartValue = Math.max(
     1,
     ...daily.map((d) => {
-      if (tab === "traffic") return Math.max(d.pageViews, d.uniqueVisitors);
-      if (tab === "tickets") return Math.max(d.ticketsIssued, d.ticketsServed);
+      if (chartTab === "traffic") return Math.max(d.pageViews, d.uniqueVisitors);
+      if (chartTab === "tickets") return Math.max(d.ticketsIssued, d.ticketsServed);
       return Math.max(d.newAccounts, d.newOrganizations, d.newQueues);
     }),
   );
@@ -139,24 +149,37 @@ export default function AdminPage() {
               <span className="font-mono text-xs text-fg-muted">{session.account.email}</span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex rounded-full bg-surface p-1 shadow-[inset_0_0_0_1px_var(--hairline)]" role="group" aria-label={t("periodLabel")}>
-                {([7, 14, 30] as const).map((option) => (
+              {mainTab === "overview" && (
+                <>
                   <button
-                    key={option}
                     type="button"
-                    aria-pressed={days === option}
-                    onClick={() => setDays(option)}
-                    className={`min-h-8 rounded-full px-3 text-xs font-semibold transition-colors ${
-                      days === option ? "bg-fg text-bg" : "text-fg-muted hover:text-fg"
+                    aria-pressed={includeDemo}
+                    onClick={() => setIncludeDemo((v) => !v)}
+                    className={`min-h-9 rounded-full px-3.5 text-xs font-semibold transition-colors ${
+                      includeDemo
+                        ? "bg-accent text-on-accent"
+                        : "bg-surface text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)] hover:text-fg"
                     }`}
                   >
-                    {t("daysOption", { days: option })}
+                    {includeDemo ? t("demoIncluded") : t("demoExcluded")}
                   </button>
-                ))}
-              </div>
-              <button type="button" className="btn btn-quiet min-h-9 px-3.5 text-xs" onClick={() => load(days)} disabled={loading}>
-                {loading ? tc("loading") : t("refresh")}
-              </button>
+                  <div className="flex rounded-full bg-surface p-1 shadow-[inset_0_0_0_1px_var(--hairline)]" role="group" aria-label={t("periodLabel")}>
+                    {([7, 14, 30] as const).map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={days === option}
+                        onClick={() => setDays(option)}
+                        className={`min-h-8 rounded-full px-3 text-xs font-semibold transition-colors ${
+                          days === option ? "bg-fg text-bg" : "text-fg-muted hover:text-fg"
+                        }`}
+                      >
+                        {t("daysOption", { days: option })}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
               <Link href="/app" className="btn btn-quiet min-h-9 px-3.5 text-xs">
                 {t("backToPlaces")}
               </Link>
@@ -164,14 +187,58 @@ export default function AdminPage() {
           </div>
 
           <h1 className="mt-4 text-4xl font-semibold tracking-[-0.03em]">{t("title")}</h1>
-          <p className="mt-2 max-w-[62ch] text-fg-muted">{t("lead")}</p>
+          <p className="mt-2 max-w-[64ch] text-fg-muted">{t("lead")}</p>
+
+          <nav className="mt-6 flex flex-wrap gap-1.5 border-b border-hairline pb-3" aria-label={t("navLabel")}>
+            {(
+              [
+                ["overview", "tabOverview"],
+                ["queues", "tabQueues"],
+                ["orgs", "tabOrgs"],
+                ["accounts", "tabAccounts"],
+                ["audit", "tabAudit"],
+              ] as const
+            ).map(([id, key]) => (
+              <button
+                key={id}
+                type="button"
+                aria-current={mainTab === id ? "page" : undefined}
+                onClick={() => {
+                  setMainTab(id);
+                  setNotice("");
+                  setError(undefined);
+                }}
+                className={`min-h-10 rounded-full px-4 text-sm font-semibold transition-colors ${
+                  mainTab === id
+                    ? "bg-fg text-bg"
+                    : "bg-surface text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)] hover:text-fg"
+                }`}
+              >
+                {t(key)}
+              </button>
+            ))}
+          </nav>
         </div>
 
-        <ErrorNote error={error} onRetry={() => load(days)} />
+        <ErrorNote error={error} onRetry={() => load(days, includeDemo)} />
 
-        {totals && (
+        {notice && (
+          <p role="status" className="mt-4 rounded-md bg-surface px-4 py-3 text-sm font-medium text-accent shadow-[inset_0_0_0_1px_var(--hairline)]">
+            {notice}
+          </p>
+        )}
+
+        {mainTab === "overview" && totals && overview && (
           <>
-            <section aria-label={t("kpiSection")} className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <DemoControlCard
+              demo={overview.demo}
+              csrf={csrf}
+              onUpdated={() => load(days, includeDemo)}
+              onError={setError}
+              onNotice={setNotice}
+            />
+
+            <section aria-label={t("kpiSection")} className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <div className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
                 <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">{t("kpiUniqueVisitors")}</p>
                 <p className="mt-2 text-3xl font-semibold tabular-nums">{totals.uniqueVisitors}</p>
@@ -237,10 +304,10 @@ export default function AdminPage() {
                     <button
                       key={option}
                       type="button"
-                      aria-pressed={tab === option}
-                      onClick={() => setTab(option)}
+                      aria-pressed={chartTab === option}
+                      onClick={() => setChartTab(option)}
                       className={`min-h-8 rounded-full px-3 text-xs font-semibold transition-colors ${
-                        tab === option ? "bg-fg text-bg" : "text-fg-muted hover:text-fg"
+                        chartTab === option ? "bg-fg text-bg" : "text-fg-muted hover:text-fg"
                       }`}
                     >
                       {t(`tab_${option}`)}
@@ -252,15 +319,15 @@ export default function AdminPage() {
               <div className="mt-6 flex h-44 items-end gap-1.5 overflow-x-auto pb-1">
                 {daily.map((point) => {
                   const primary =
-                    tab === "traffic"
+                    chartTab === "traffic"
                       ? point.pageViews
-                      : tab === "tickets"
+                      : chartTab === "tickets"
                         ? point.ticketsIssued
                         : point.newAccounts;
                   const secondary =
-                    tab === "traffic"
+                    chartTab === "traffic"
                       ? point.uniqueVisitors
-                      : tab === "tickets"
+                      : chartTab === "tickets"
                         ? point.ticketsServed
                         : point.newQueues;
                   const h1 = Math.max(primary > 0 ? 6 : 2, Math.round((primary / maxChartValue) * 128));
@@ -282,11 +349,11 @@ export default function AdminPage() {
               <div className="mt-4 flex flex-wrap gap-4 text-xs text-fg-muted">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="size-2.5 rounded-sm bg-accent/85" aria-hidden />
-                  {t(`legendPrimary_${tab}`)}
+                  {t(`legendPrimary_${chartTab}`)}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="size-2.5 rounded-sm bg-fg/30" aria-hidden />
-                  {t(`legendSecondary_${tab}`)}
+                  {t(`legendSecondary_${chartTab}`)}
                 </span>
               </div>
             </section>
@@ -352,9 +419,18 @@ export default function AdminPage() {
             </div>
 
             <section className="mt-6 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]" aria-labelledby="recent-queues-title">
-              <h2 id="recent-queues-title" className="text-lg font-semibold tracking-[-0.02em]">
-                {t("recentQueuesTitle")}
-              </h2>
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 id="recent-queues-title" className="text-lg font-semibold tracking-[-0.02em]">
+                  {t("recentQueuesTitle")}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setMainTab("queues")}
+                  className="text-xs font-semibold text-accent underline underline-offset-4"
+                >
+                  {t("manageAllQueues")} →
+                </button>
+              </div>
               {recentQueues.length === 0 ? (
                 <p className="mt-3 text-sm text-fg-muted">{t("empty")}</p>
               ) : (
@@ -362,30 +438,33 @@ export default function AdminPage() {
                   {recentQueues.map((q) => {
                     const queueStatus = (["OPEN", "PAUSED", "CLOSED"].includes(q.status) ? q.status : "CLOSED") as QueueStatus;
                     return (
-                    <li key={q.code} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm first:pt-0 last:pb-0">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold">{q.name}</span>
-                          <span className="rounded bg-bg px-2 py-0.5 font-mono text-xs text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
-                            {q.code}
-                          </span>
-                          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[queueStatus]}`}>
-                            {tp(`status${queueStatus}`)}
-                          </span>
+                      <li key={q.code} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm first:pt-0 last:pb-0">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-semibold">{q.name}</span>
+                            <span className="rounded bg-bg px-2 py-0.5 font-mono text-xs text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
+                              {q.code}
+                            </span>
+                            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[queueStatus]}`}>
+                              {tp(`status${queueStatus}`)}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs text-fg-muted tabular-nums">
+                            {q.organizationName} · {t("queueStats", { waiting: q.waiting, served: q.servedTotal, total: q.ticketsTotal })}
+                          </p>
                         </div>
-                        <p className="mt-1 text-xs text-fg-muted tabular-nums">
-                          {q.organizationName} · {t("queueStats", { waiting: q.waiting, served: q.servedTotal, total: q.ticketsTotal })}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Link href={`/join/${q.code}`} className="btn btn-quiet min-h-9 px-3 text-xs">
-                          {t("openJoin")}
-                        </Link>
-                        <Link href={`/display/${q.code}`} className="btn btn-quiet min-h-9 px-3 text-xs">
-                          {t("openDisplay")}
-                        </Link>
-                      </div>
-                    </li>
+                        <div className="flex items-center gap-2">
+                          <Link href={`/console/${q.code}`} className="btn btn-quiet min-h-9 px-3 text-xs">
+                            {t("openConsole")}
+                          </Link>
+                          <Link href={`/join/${q.code}`} className="btn btn-quiet min-h-9 px-3 text-xs">
+                            {t("openJoin")}
+                          </Link>
+                          <Link href={`/display/${q.code}`} className="btn btn-quiet min-h-9 px-3 text-xs">
+                            {t("openDisplay")}
+                          </Link>
+                        </div>
+                      </li>
                     );
                   })}
                 </ul>
@@ -393,6 +472,25 @@ export default function AdminPage() {
             </section>
           </>
         )}
+
+        {mainTab === "queues" && (
+          <AdminQueuesTab csrf={csrf} onError={setError} onNotice={setNotice} />
+        )}
+
+        {mainTab === "orgs" && (
+          <AdminOrgsTab csrf={csrf} onError={setError} onNotice={setNotice} />
+        )}
+
+        {mainTab === "accounts" && (
+          <AdminAccountsTab
+            csrf={csrf}
+            selfEmail={session.account.email}
+            onError={setError}
+            onNotice={setNotice}
+          />
+        )}
+
+        {mainTab === "audit" && <AdminAuditTab onError={setError} />}
       </main>
     </>
   );

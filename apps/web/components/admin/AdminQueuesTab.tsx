@@ -1,0 +1,210 @@
+"use client";
+
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useState } from "react";
+import { admin, type AdminQueueItem, type QueueStatus } from "@/lib/api";
+
+const STATUS_STYLE: Record<QueueStatus, string> = {
+  OPEN: "bg-accent/10 text-accent",
+  PAUSED: "bg-hairline text-fg",
+  CLOSED: "bg-hairline text-fg-muted",
+};
+
+type QueueFilter = "all" | "business" | "guest" | "archived" | "demo";
+
+export function AdminQueuesTab({
+  csrf,
+  onError,
+  onNotice,
+}: {
+  csrf: string;
+  onError: (err: unknown) => void;
+  onNotice: (message: string) => void;
+}) {
+  const t = useTranslations("admin");
+  const tp = useTranslations("places");
+  const tc = useTranslations("common");
+  const locale = useLocale();
+  const [filter, setFilter] = useState<QueueFilter>("all");
+  const [search, setSearch] = useState("");
+  const [items, setItems] = useState<AdminQueueItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busyCode, setBusyCode] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      setItems(await admin.queues(filter, search));
+    } catch (e) {
+      onError(e);
+    } finally {
+      setLoading(false);
+    }
+  }, [filter, search, onError]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => void load(), 150);
+    return () => window.clearTimeout(timer);
+  }, [load]);
+
+  async function setStatus(code: string, action: "open" | "pause" | "close") {
+    setBusyCode(code);
+    try {
+      await admin.queueStatus(csrf, code, action);
+      onNotice(t("queueStatusUpdated", { code }));
+      await load();
+    } catch (e) {
+      onError(e);
+    } finally {
+      setBusyCode(null);
+    }
+  }
+
+  async function archive(code: string) {
+    if (!window.confirm(t("queueArchiveConfirm", { code }))) return;
+    setBusyCode(code);
+    try {
+      await admin.archiveQueue(csrf, code);
+      onNotice(t("queueArchivedNotice", { code }));
+      await load();
+    } catch (e) {
+      onError(e);
+    } finally {
+      setBusyCode(null);
+    }
+  }
+
+  async function remove(code: string) {
+    if (!window.confirm(t("queueDeleteConfirm", { code }))) return;
+    setBusyCode(code);
+    try {
+      await admin.deleteQueue(csrf, code);
+      onNotice(t("queueDeletedNotice", { code }));
+      await load();
+    } catch (e) {
+      onError(e);
+    } finally {
+      setBusyCode(null);
+    }
+  }
+
+  const formatDate = (iso: string) =>
+    new Date(iso).toLocaleDateString(locale, { day: "2-digit", month: "short", year: "2-digit" });
+
+  return (
+    <section className="mt-6 grid gap-4" aria-label={t("tabQueues")}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1 rounded-full bg-surface p-1 shadow-[inset_0_0_0_1px_var(--hairline)]">
+          {(["all", "business", "guest", "archived", "demo"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={filter === option}
+              onClick={() => setFilter(option)}
+              className={`min-h-8 rounded-full px-3 text-xs font-semibold transition-colors ${
+                filter === option ? "bg-fg text-bg" : "text-fg-muted hover:text-fg"
+              }`}
+            >
+              {t(`queueFilter_${option}`)}
+            </button>
+          ))}
+        </div>
+
+        <input
+          type="search"
+          className="field min-h-10 max-w-xs text-sm"
+          placeholder={t("searchQueues")}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {loading ? (
+        <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{tc("loading")}</p>
+      ) : items.length === 0 ? (
+        <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{t("empty")}</p>
+      ) : (
+        <ul className="grid gap-3">
+          {items.map((q) => {
+            const st = (["OPEN", "PAUSED", "CLOSED"].includes(q.status) ? q.status : "CLOSED") as QueueStatus;
+            const busy = busyCode === q.code;
+            return (
+              <li key={q.code} className="rounded-lg bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold">{q.name}</span>
+                      <span className="rounded bg-bg px-2 py-0.5 font-mono text-xs text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
+                        {q.code}
+                      </span>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[st]}`}>
+                        {tp(`status${st}`)}
+                      </span>
+                      {q.archived && (
+                        <span className="rounded-full bg-danger/10 px-2 py-0.5 text-xs font-semibold text-danger">
+                          {t("archivedBadge")}
+                        </span>
+                      )}
+                      {q.demo ? (
+                        <span className="rounded-full bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent">
+                          DEMO
+                        </span>
+                      ) : q.guest ? (
+                        <span className="rounded-full bg-hairline px-2 py-0.5 text-xs text-fg-muted">
+                          {t("guestBadge")}
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="mt-1 text-xs text-fg-muted tabular-nums">
+                      {q.organizationName}
+                      {q.ownerEmail ? ` · ${q.ownerEmail}` : ""} · {t("queueStats", { waiting: q.waiting, served: q.servedTotal, total: q.ticketsTotal })} · {formatDate(q.createdAt)}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {!q.archived && (
+                      <Link href={`/console/${q.code}`} className="btn btn-primary min-h-9 px-3 text-xs">
+                        {t("openConsole")}
+                      </Link>
+                    )}
+                    {!q.archived && q.status !== "OPEN" && (
+                      <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} onClick={() => setStatus(q.code, "open")}>
+                        {t("actionOpen")}
+                      </button>
+                    )}
+                    {!q.archived && q.status === "OPEN" && (
+                      <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} onClick={() => setStatus(q.code, "pause")}>
+                        {t("actionPause")}
+                      </button>
+                    )}
+                    {!q.archived && q.status !== "CLOSED" && (
+                      <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} onClick={() => setStatus(q.code, "close")}>
+                        {t("actionClose")}
+                      </button>
+                    )}
+                    {!q.archived && !q.demo && (
+                      <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} onClick={() => archive(q.code)}>
+                        {t("actionArchive")}
+                      </button>
+                    )}
+                    {!q.demo && (
+                      <button
+                        type="button"
+                        className="btn btn-quiet min-h-9 px-3 text-xs text-danger"
+                        disabled={busy}
+                        onClick={() => remove(q.code)}
+                      >
+                        {t("actionDelete")}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

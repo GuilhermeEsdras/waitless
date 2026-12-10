@@ -67,7 +67,11 @@ public final class SignIn {
         }
         var email = tokens.consume(hash(secret), clock.instant()).orElseThrow(SignIn::invalidLink);
         tokens.deleteAll(email);
-        return accounts.upsert(email, null);
+        var account = accounts.upsert(email, null);
+        if (account.suspended()) {
+            throw new DomainException(ErrorCode.ACCOUNT_SUSPENDED, "This account has been suspended");
+        }
+        return account;
     }
 
     /** Signs in with an identity Google has verified. Unverified addresses are refused. */
@@ -75,12 +79,16 @@ public final class SignIn {
         if (!emailVerified) {
             throw new DomainException(ErrorCode.NOT_SIGNED_IN, "Google has not verified this email address");
         }
-        return accounts.upsert(Email.parse(rawEmail), name == null || name.isBlank() ? null : name.strip());
+        var account = accounts.upsert(Email.parse(rawEmail), name == null || name.isBlank() ? null : name.strip());
+        if (account.suspended()) {
+            throw new DomainException(ErrorCode.ACCOUNT_SUSPENDED, "This account has been suspended");
+        }
+        return account;
     }
 
-    /** The account behind a session, if it still exists. */
+    /** The account behind a session, if it still exists and is active. */
     public Optional<Account> account(UUID id) {
-        return accounts.find(id);
+        return accounts.find(id).filter(account -> !account.suspended());
     }
 
     private static String randomSecret() {

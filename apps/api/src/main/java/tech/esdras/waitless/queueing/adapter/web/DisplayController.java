@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tech.esdras.waitless.WaitlessProperties;
 import tech.esdras.waitless.identity.AccountPrincipal;
 import tech.esdras.waitless.queueing.application.DisplayStore.PairedDisplay;
 import tech.esdras.waitless.queueing.application.Displays;
@@ -29,9 +30,11 @@ import tech.esdras.waitless.queueing.domain.QueueCode;
 class DisplayController {
 
     private final Displays displays;
+    private final WaitlessProperties properties;
 
-    DisplayController(Displays displays) {
+    DisplayController(Displays displays, WaitlessProperties properties) {
         this.displays = displays;
+        this.properties = properties;
     }
 
     record PairingResponse(String token, String pairingCode, String expiresAt) {}
@@ -81,8 +84,9 @@ class DisplayController {
         return ResponseEntity.noContent().build();
     }
 
-    private static Staff staff(@Nullable String staffKey, @Nullable AccountPrincipal me) {
-        return new Staff(staffKey, me == null ? null : me.accountId());
+    private Staff staff(@Nullable String staffKey, @Nullable AccountPrincipal me) {
+        boolean isSuperadmin = me != null && properties.isAdmin(me.email());
+        return new Staff(staffKey, me == null ? null : me.accountId(), isSuperadmin);
     }
 
     private static DisplayView view(PairedDisplay display) {

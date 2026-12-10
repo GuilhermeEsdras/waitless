@@ -22,6 +22,7 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import tech.esdras.waitless.WaitlessProperties;
+import tech.esdras.waitless.audit.AuditTrail;
 import tech.esdras.waitless.errors.DomainException;
 import tech.esdras.waitless.errors.ErrorCode;
 import tech.esdras.waitless.identity.Sessions;
@@ -44,7 +45,8 @@ class SecurityConfiguration {
     private static final String SESSION_COOKIE = "WAITLESS_SESSION";
 
     @Bean
-    SecurityFilterChain api(HttpSecurity http, WaitlessProperties properties, Sessions sessions, SignIn signIn, JsonMapper json) throws Exception {
+    SecurityFilterChain api(HttpSecurity http, WaitlessProperties properties, Sessions sessions, SignIn signIn, AuditTrail audit, JsonMapper json)
+            throws Exception {
         var csrfTokens = new CookieCsrfTokenRepository();
         csrfTokens.setCookieName("WAITLESS_XSRF");
         csrfTokens.setHeaderName("X-XSRF-TOKEN");
@@ -82,6 +84,8 @@ class SecurityConfiguration {
                         try {
                             var account = signIn.withGoogle(user.getEmail(), Boolean.TRUE.equals(user.getEmailVerified()), user.getFullName());
                             sessions.signIn(account, request, response);
+                            audit.record("ACCOUNT_SIGN_IN", account.email().value(), "oauth:google",
+                                    "ACCOUNT", account.id().toString(), account.email().value(), null, request);
                             response.sendRedirect(web + "/app");
                         } catch (DomainException e) {
                             sessions.signOut(request, response, authentication);

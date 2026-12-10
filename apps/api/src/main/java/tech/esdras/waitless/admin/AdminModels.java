@@ -1,7 +1,9 @@
 package tech.esdras.waitless.admin;
 
+import jakarta.validation.constraints.Size;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
+import tech.esdras.waitless.queueing.DemoControl.DemoStatus;
 
 /** DTOs exposed by the analytics and superadmin endpoints. */
 public final class AdminModels {
@@ -10,9 +12,15 @@ public final class AdminModels {
 
     public record VisitRequest(String path, @Nullable String locale) {}
 
+    public record RenameOrgRequest(@Size(max = 60) String name) {}
+
+    public record RevokedResponse(int revoked) {}
+
     public record AdminOverview(
             Totals totals,
             int days,
+            boolean includeDemo,
+            DemoStatus demo,
             List<DailyPoint> daily,
             List<TopPath> topPaths,
             List<OrgSnapshot> recentOrganizations,
@@ -66,5 +74,58 @@ public final class AdminModels {
             long waiting,
             long ticketsTotal,
             long servedTotal,
+            String createdAt) {}
+
+    public record AdminQueueItem(
+            String code,
+            String name,
+            String organizationId,
+            String organizationName,
+            @Nullable String ownerEmail,
+            boolean guest,
+            boolean demo,
+            String status,
+            boolean archived,
+            long waiting,
+            long ticketsTotal,
+            long servedTotal,
+            String createdAt) {}
+
+    public record AdminOrgItem(
+            String id,
+            String name,
+            List<String> ownerEmails,
+            boolean guest,
+            boolean demo,
+            long members,
+            long locations,
+            long queues,
+            long activeQueues,
+            long ticketsTotal,
+            String createdAt) {}
+
+    public record AdminAccountItem(
+            String id,
+            String email,
+            @Nullable String name,
+            boolean admin,
+            boolean suspended,
+            @Nullable String suspendedAt,
+            long organizations,
+            long activeSessions,
+            String createdAt) {}
+
+    public record AuditEventView(
+            long id,
+            String eventType,
+            @Nullable String actorEmail,
+            String source,
+            @Nullable String ipMasked,
+            @Nullable String userAgent,
+            @Nullable String origin,
+            @Nullable String targetType,
+            @Nullable String targetId,
+            @Nullable String targetLabel,
+            @Nullable String details,
             String createdAt) {}
 }

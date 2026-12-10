@@ -28,7 +28,7 @@ class JdbcAccountStore implements AccountStore {
         return jdbc.sql("""
                 insert into account (id, email, name) values (:id, :email, :name)
                 on conflict (email) do update set name = coalesce(account.name, excluded.name)
-                returning id, email, name
+                returning id, email, name, suspended_at
                 """)
                 .param("id", UUID.randomUUID())
                 .param("email", email.value())
@@ -39,7 +39,7 @@ class JdbcAccountStore implements AccountStore {
 
     @Override
     public Optional<Account> find(UUID id) {
-        return jdbc.sql("select id, email, name from account where id = :id")
+        return jdbc.sql("select id, email, name, suspended_at from account where id = :id")
                 .param("id", id)
                 .query(JdbcAccountStore::map)
                 .optional();
@@ -50,13 +50,17 @@ class JdbcAccountStore implements AccountStore {
         if (ids.isEmpty()) {
             return List.of();
         }
-        return jdbc.sql("select id, email, name from account where id in (:ids)")
+        return jdbc.sql("select id, email, name, suspended_at from account where id in (:ids)")
                 .param("ids", ids)
                 .query(JdbcAccountStore::map)
                 .list();
     }
 
     private static Account map(ResultSet rs, int row) throws SQLException {
-        return new Account(rs.getObject("id", UUID.class), new Email(rs.getString("email")), rs.getString("name"));
+        return new Account(
+                rs.getObject("id", UUID.class),
+                new Email(rs.getString("email")),
+                rs.getString("name"),
+                rs.getTimestamp("suspended_at") != null);
     }
 }
