@@ -32,6 +32,7 @@ export function SiteMenu({ sections }: { sections?: Section[] }) {
 
   const items = [
     { href: "/", label: t("home"), body: t("homeBody") },
+    { href: "/for", label: t("useCases"), body: t("useCasesBody") },
     { href: "/join/DEMO42", label: home("tryDemo"), body: t("demoBody") },
     { href: "/new", label: home("create"), body: t("createBody") },
     { href: "/docs", label: t("engineering"), body: t("engineeringBody") },

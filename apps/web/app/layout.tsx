@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ActiveTicketDock } from "@/components/ActiveTicketDock";
 import { PageVisitTracker } from "@/components/PageVisitTracker";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { SITE_ORIGIN, absoluteUrl } from "@/lib/seo";
 import { themeScript } from "@/lib/theme-script";
 import "./globals.css";
 
@@ -25,10 +26,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const image = { url: `/waitless/og.${locale}.png`, width: 1200, height: 630, alt: t("description") };
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://lab.esdras.tech"),
-    title: t("title"),
+    metadataBase: new URL(SITE_ORIGIN),
+    title: { default: t("title"), template: "%s | Waitless" },
     description: t("description"),
     applicationName: "Waitless",
+    alternates: { canonical: absoluteUrl("/") },
     icons: {
       icon: [
         { url: "/waitless/favicon.svg", type: "image/svg+xml" },
@@ -41,6 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       siteName: "Waitless",
+      url: absoluteUrl("/"),
       title: t("title"),
       description: t("description"),
       locale: locale === "pt-BR" ? "pt_BR" : "en_US",

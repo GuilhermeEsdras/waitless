@@ -98,7 +98,7 @@ trucks, community events.
 - [x] A public demo line (`DEMO42`) served by a bot
 - [x] End-to-end Playwright suite driving staff laptops, TVs and customer phones, with no page reloads
 - [x] English and Brazilian Portuguese, light and dark themes
-- [ ] SEO and use-case landing pages ([roadmap](docs/ROADMAP.md), Phase 5)
+- [x] SEO and use-case landing pages ([roadmap](docs/ROADMAP.md), Phase 5)
 - [ ] Wait-time `insights` via Kafka Streams, OpenTelemetry tracing and k6 load benchmarks (Phase 6)
 
 ## Why it's interesting to build

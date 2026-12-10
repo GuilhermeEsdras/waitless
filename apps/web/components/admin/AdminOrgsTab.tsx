@@ -132,7 +132,7 @@ export function AdminOrgsTab({
         />
       </div>
 
-      {loading ? (
+      {loading && items.length === 0 ? (
         <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{tc("loading")}</p>
       ) : items.length === 0 ? (
         <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{t("empty")}</p>

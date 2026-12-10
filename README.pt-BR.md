@@ -98,7 +98,7 @@ alimentos, food trucks, eventos comunitários.
 - [x] Uma fila de demonstração pública (`DEMO42`) atendida por um robô
 - [x] Suíte Playwright E2E conduzindo notebooks, TVs e celulares ao vivo, sem recarregar a página
 - [x] Inglês e português do Brasil, tema claro e escuro
-- [ ] SEO e páginas de casos de uso ([roadmap](docs/ROADMAP.md), fase 5)
+- [x] SEO e páginas de casos de uso ([roadmap](docs/ROADMAP.md), fase 5)
 - [ ] Estimativas de espera (`insights`) com Kafka Streams, traces OpenTelemetry e testes de carga k6 (fase 6)
 
 ## Por que é interessante de construir

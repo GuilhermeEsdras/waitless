@@ -74,6 +74,7 @@ test("regular users are blocked from /admin while superadmin has full governance
   await renamedCard.getByPlaceholder("Location name (e.g. Downtown)").fill("Downtown");
   await renamedCard.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Location created.")).toBeVisible();
+  await expect(renamedCard.getByText("Downtown", { exact: true })).toBeVisible();
 
   await renamedCard.getByRole("button", { name: "+ Create queue" }).click();
   await renamedCard.locator("form select").first().selectOption({ label: "Downtown" });
