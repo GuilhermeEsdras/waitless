@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { setThemePref, useTheme, type ThemePref } from "@/lib/theme";
+import { useSession } from "@/lib/useSession";
 import { Wordmark } from "./Mark";
 import { scrollToSection, type Section } from "./SectionNav";
 
@@ -23,8 +24,11 @@ export function SiteMenu({ sections }: { sections?: Section[] }) {
   const locale = useLocale();
   const router = useRouter();
   const { pref } = useTheme();
+  const { session } = useSession();
+  const th = useTranslations("homeHub");
   const dialog = useRef<HTMLDialogElement>(null);
   const [focus, setFocus] = useState(0);
+  const account = session?.account;
 
   const items = [
     { href: "/", label: t("home"), body: t("homeBody") },
@@ -138,6 +142,29 @@ export function SiteMenu({ sections }: { sections?: Section[] }) {
               </ul>
             </nav>
           )}
+
+          <div className="menu-fade flex flex-wrap items-center justify-between gap-4 border-t border-hairline px-2 py-5">
+            {account ? (
+              <div className="flex flex-wrap items-center gap-3 text-sm">
+                <span className="inline-flex items-center gap-2 font-medium text-fg">
+                  <span className="size-2 rounded-full bg-emerald-500" aria-hidden />
+                  {th("menuSignedIn", { email: account.email })}
+                </span>
+                <Link href="/app/team" onClick={close} className="text-fg-muted underline underline-offset-4 hover:text-fg">
+                  {th("menuTeam")}
+                </Link>
+                <Link href="/account" onClick={close} className="text-fg-muted underline underline-offset-4 hover:text-fg">
+                  {th("menuAccount")}
+                </Link>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3 text-sm">
+                <Link href="/signin" onClick={close} className="btn btn-quiet min-h-10 px-4 text-sm">
+                  {th("menuSignIn")} →
+                </Link>
+              </div>
+            )}
+          </div>
 
           <div className="menu-fade flex flex-wrap items-end justify-between gap-6 border-t border-hairline px-2 pt-6">
             <fieldset>
