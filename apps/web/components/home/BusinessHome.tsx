@@ -28,6 +28,7 @@ const ACTIVITY_STATUS_STYLE: Record<ActivityItem["status"], string> = {
 
 export function BusinessHome({
   email,
+  isAdmin = false,
   memberships,
   organization,
   queues,
@@ -37,6 +38,7 @@ export function BusinessHome({
   switching,
 }: {
   email: string;
+  isAdmin?: boolean;
   memberships: Membership[];
   organization: Organization;
   queues: QueueSummary[];
@@ -115,6 +117,11 @@ export function BusinessHome({
             <Link href="/account" className="btn btn-quiet min-h-11 px-4 text-sm">
               {th("account")}
             </Link>
+            {isAdmin && (
+              <Link href="/admin" className="btn btn-quiet min-h-11 px-4 text-sm font-semibold text-accent">
+                {th("menuAdmin")} →
+              </Link>
+            )}
           </div>
         </div>
 

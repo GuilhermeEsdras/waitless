@@ -106,6 +106,7 @@ export function HomeGate({ children }: { children: ReactNode }) {
       return (
         <BusinessHome
           email={session.account.email}
+          isAdmin={session.account.admin}
           memberships={business.memberships}
           organization={business.organization}
           queues={business.queues}
@@ -116,7 +117,7 @@ export function HomeGate({ children }: { children: ReactNode }) {
         />
       );
     }
-    return <SignedInHome email={session.account.email} activeTickets={activeTickets} />;
+    return <SignedInHome email={session.account.email} isAdmin={session.account.admin} activeTickets={activeTickets} />;
   }
 
   if (!session?.account && activeTickets.length > 0) {

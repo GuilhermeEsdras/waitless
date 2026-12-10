@@ -32,6 +32,12 @@ export type PairedDisplay = Schemas["DisplayView"];
 export type RecentTicket = Schemas["RecentTicket"];
 export type ActivityItem = Schemas["ActivityItem"];
 export type PushConfig = Schemas["PushConfigResponse"];
+export type AdminOverview = Schemas["AdminOverview"];
+export type AdminTotals = Schemas["Totals"];
+export type AdminDailyPoint = Schemas["DailyPoint"];
+export type AdminTopPath = Schemas["TopPath"];
+export type AdminOrgSnapshot = Schemas["OrgSnapshot"];
+export type AdminQueueSnapshot = Schemas["QueueSnapshot"];
 
 // Problem responses carry one of the API's error codes. NETWORK and UNKNOWN are client-side only.
 export type ErrorCode = Schemas["ErrorCode"] | "NETWORK" | "UNKNOWN";
@@ -193,3 +199,22 @@ export const team = {
 
 /** Who may grant which role: owners any, managers staff only. Mirrors Role.canGrant in the API. */
 export const canGrant = (mine: Role, target: Role) => mine === "OWNER" || (mine === "MANAGER" && target === "STAFF");
+
+export const analytics = {
+  visit: (path: string, locale: string) => {
+    try {
+      void fetch(`${API_URL}/api/analytics/visit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path, locale }),
+        keepalive: true,
+      }).catch(() => undefined);
+    } catch {
+      // Ignore network/beacon failures silently.
+    }
+  },
+};
+
+export const admin = {
+  overview: (days = 14) => call<AdminOverview>(`/admin/overview?days=${days}`, withSession),
+};

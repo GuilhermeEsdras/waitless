@@ -9,9 +9,11 @@ import { type ActiveTicket } from "@/lib/useActiveTickets";
 
 export function SignedInHome({
   email,
+  isAdmin = false,
   activeTickets,
 }: {
   email: string;
+  isAdmin?: boolean;
   activeTickets: ActiveTicket[];
 }) {
   const th = useTranslations("homeHub");
@@ -102,6 +104,11 @@ export function SignedInHome({
             <Link href="/new" className="btn btn-quiet">
               {th("quickQueueTitle")}
             </Link>
+            {isAdmin && (
+              <Link href="/admin" className="btn btn-quiet">
+                {th("menuAdmin")} →
+              </Link>
+            )}
           </div>
         </section>
 
