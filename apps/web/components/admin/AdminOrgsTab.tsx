@@ -2,29 +2,44 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { AdminOrgDetailPanel } from "@/components/admin/AdminOrgDetailPanel";
 import { admin, type AdminOrgItem } from "@/lib/api";
 
-type OrgFilter = "real" | "guest" | "all";
+type OrgFilter = "all" | "real" | "guest";
 
 export function AdminOrgsTab({
   csrf,
+  initialSelectedId,
+  onClearSelected,
+  onChanged,
   onError,
   onNotice,
 }: {
   csrf: string;
+  initialSelectedId?: string | null;
+  onClearSelected?: () => void;
+  onChanged?: () => void;
   onError: (err: unknown) => void;
   onNotice: (message: string) => void;
 }) {
   const t = useTranslations("admin");
   const tc = useTranslations("common");
   const locale = useLocale();
-  const [filter, setFilter] = useState<OrgFilter>("real");
+  const [filter, setFilter] = useState<OrgFilter>("all");
   const [search, setSearch] = useState("");
   const [items, setItems] = useState<AdminOrgItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [expandedId, setExpandedId] = useState<string | null>(initialSelectedId ?? null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialSelectedId) {
+      setExpandedId(initialSelectedId);
+      setFilter("all");
+    }
+  }, [initialSelectedId]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -51,6 +66,7 @@ export function AdminOrgsTab({
       setEditingId(null);
       onNotice(t("orgRenamedNotice"));
       await load();
+      onChanged?.();
     } catch (err) {
       onError(err);
     } finally {
@@ -63,13 +79,26 @@ export function AdminOrgsTab({
     setBusyId(org.id);
     try {
       await admin.deleteOrganization(csrf, org.id);
+      if (expandedId === org.id) {
+        setExpandedId(null);
+        onClearSelected?.();
+      }
       onNotice(t("orgDeletedNotice", { name: org.name }));
       await load();
+      onChanged?.();
     } catch (err) {
       onError(err);
     } finally {
       setBusyId(null);
     }
+  }
+
+  function toggleExpand(id: string) {
+    setExpandedId((current) => {
+      const next = current === id ? null : id;
+      if (next === null) onClearSelected?.();
+      return next;
+    });
   }
 
   const formatDate = (iso: string) =>
@@ -79,7 +108,7 @@ export function AdminOrgsTab({
     <section className="mt-6 grid gap-4" aria-label={t("tabOrgs")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1 rounded-full bg-surface p-1 shadow-[inset_0_0_0_1px_var(--hairline)]">
-          {(["real", "guest", "all"] as const).map((option) => (
+          {(["all", "real", "guest"] as const).map((option) => (
             <button
               key={option}
               type="button"
@@ -157,30 +186,54 @@ export function AdminOrgsTab({
                       </p>
                     </div>
 
-                    {!org.demo && (
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <button
-                          type="button"
-                          className="btn btn-quiet min-h-9 px-3 text-xs"
-                          disabled={busy}
-                          onClick={() => {
-                            setEditingId(org.id);
-                            setDraftName(org.name);
-                          }}
-                        >
-                          {t("actionRename")}
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-quiet min-h-9 px-3 text-xs text-danger"
-                          disabled={busy}
-                          onClick={() => remove(org)}
-                        >
-                          {t("actionDelete")}
-                        </button>
-                      </div>
-                    )}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        aria-expanded={expandedId === org.id}
+                        className="btn btn-primary min-h-9 px-3 text-xs"
+                        disabled={busy}
+                        onClick={() => toggleExpand(org.id)}
+                      >
+                        {expandedId === org.id ? t("actionClosePanel") : t("actionManage")}
+                      </button>
+                      {!org.demo && (
+                        <>
+                          <button
+                            type="button"
+                            className="btn btn-quiet min-h-9 px-3 text-xs"
+                            disabled={busy}
+                            onClick={() => {
+                              setEditingId(org.id);
+                              setDraftName(org.name);
+                            }}
+                          >
+                            {t("actionRename")}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-quiet min-h-9 px-3 text-xs text-danger"
+                            disabled={busy}
+                            onClick={() => remove(org)}
+                          >
+                            {t("actionDelete")}
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
+                )}
+
+                {expandedId === org.id && (
+                  <AdminOrgDetailPanel
+                    orgId={org.id}
+                    csrf={csrf}
+                    onError={onError}
+                    onNotice={onNotice}
+                    onOrgChanged={() => {
+                      void load();
+                      onChanged?.();
+                    }}
+                  />
                 )}
               </li>
             );

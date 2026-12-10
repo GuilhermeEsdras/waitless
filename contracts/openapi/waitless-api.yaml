@@ -193,6 +193,109 @@ paths:
           description: The request was refused; see code
       tags:
       - admin-controller
+  /api/admin/invites/{id}:
+    delete:
+      operationId: revokeInvite
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/locations/{id}:
+    delete:
+      operationId: deleteLocation
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+    patch:
+      operationId: updateLocation_1
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLocationRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLocationItem"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/locations/{id}/queues:
+    post:
+      operationId: createQueueAtLocation
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAdminQueueRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreatedQueue"
+          description: Created
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
   /api/admin/organizations:
     get:
       operationId: organizations
@@ -202,7 +305,7 @@ paths:
         required: false
         schema:
           type: string
-          default: real
+          default: all
       - in: query
         name: q
         required: false
@@ -248,6 +351,30 @@ paths:
           description: The request was refused; see code
       tags:
       - admin-controller
+    get:
+      operationId: organizationDetail
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOrgDetail"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
     patch:
       operationId: renameOrganization
       parameters:
@@ -262,6 +389,127 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/RenameOrgRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/organizations/{id}/locations:
+    post:
+      operationId: createLocation
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLocationRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLocationItem"
+          description: Created
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/organizations/{id}/members:
+    post:
+      operationId: addMember
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddOrgMemberRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOrgMemberItem"
+          description: Created
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+  /api/admin/organizations/{id}/members/{accountId}:
+    delete:
+      operationId: removeMember
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: accountId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+    patch:
+      operationId: updateMemberRole
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: accountId
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOrgMemberRoleRequest"
         required: true
       responses:
         "204":
@@ -349,6 +597,31 @@ paths:
         required: true
         schema:
           type: string
+      responses:
+        "204":
+          description: No Content
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - admin-controller
+    patch:
+      operationId: updateQueue
+      parameters:
+      - in: path
+        name: code
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAdminQueueRequest"
+        required: true
       responses:
         "204":
           description: No Content
@@ -1662,6 +1935,20 @@ components:
       - queueCode
       - queueName
       - status
+    AddOrgMemberRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        role:
+          type: string
+          enum:
+          - OWNER
+          - MANAGER
+          - STAFF
+      required:
+      - email
+      - role
     AdminAccountItem:
       type: object
       properties:
@@ -1697,6 +1984,95 @@ components:
       - id
       - organizations
       - suspended
+    AdminLocationItem:
+      type: object
+      properties:
+        createdAt:
+          type: string
+        id:
+          type: string
+        language:
+          type: string
+        name:
+          type: string
+        queueCount:
+          type: integer
+          format: int64
+        timeZone:
+          type: string
+      required:
+      - createdAt
+      - id
+      - language
+      - name
+      - queueCount
+      - timeZone
+    AdminOrgDetail:
+      type: object
+      properties:
+        createdAt:
+          type: string
+        demo:
+          type: boolean
+        guest:
+          type: boolean
+        id:
+          type: string
+        locations:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminLocationItem"
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminOrgMemberItem"
+        name:
+          type: string
+        pendingInvites:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminOrgInviteItem"
+        queues:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminOrgQueueItem"
+        ticketsTotal:
+          type: integer
+          format: int64
+      required:
+      - createdAt
+      - demo
+      - guest
+      - id
+      - locations
+      - members
+      - name
+      - pendingInvites
+      - queues
+      - ticketsTotal
+    AdminOrgInviteItem:
+      type: object
+      properties:
+        createdAt:
+          type: string
+        email:
+          type: string
+        expiresAt:
+          type: string
+        id:
+          type: string
+        role:
+          type: string
+          enum:
+          - OWNER
+          - MANAGER
+          - STAFF
+      required:
+      - createdAt
+      - email
+      - expiresAt
+      - id
+      - role
     AdminOrgItem:
       type: object
       properties:
@@ -1741,6 +2117,80 @@ components:
       - ownerEmails
       - queues
       - ticketsTotal
+    AdminOrgMemberItem:
+      type: object
+      properties:
+        accountId:
+          type: string
+        email:
+          type: string
+        joinedAt:
+          type: string
+        name:
+          type:
+          - string
+          - "null"
+        role:
+          type: string
+          enum:
+          - OWNER
+          - MANAGER
+          - STAFF
+        suspended:
+          type: boolean
+      required:
+      - accountId
+      - email
+      - joinedAt
+      - role
+      - suspended
+    AdminOrgQueueItem:
+      type: object
+      properties:
+        archived:
+          type: boolean
+        code:
+          type: string
+        createdAt:
+          type: string
+        desks:
+          type: array
+          items:
+            type: string
+        locationId:
+          type:
+          - string
+          - "null"
+        locationName:
+          type:
+          - string
+          - "null"
+        name:
+          type: string
+        prefix:
+          type: string
+        servedTotal:
+          type: integer
+          format: int64
+        status:
+          type: string
+        ticketsTotal:
+          type: integer
+          format: int64
+        waiting:
+          type: integer
+          format: int64
+      required:
+      - archived
+      - code
+      - createdAt
+      - desks
+      - name
+      - prefix
+      - servedTotal
+      - status
+      - ticketsTotal
+      - waiting
     AdminOverview:
       type: object
       properties:
@@ -2019,6 +2469,38 @@ components:
       - recent
       - viewers
       - waiting
+    CreateAdminQueueRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 60
+          minLength: 0
+        prefix:
+          type:
+          - string
+          - "null"
+          maxLength: 1
+          minLength: 0
+      required:
+      - name
+    CreateLocationRequest:
+      type: object
+      properties:
+        language:
+          type:
+          - string
+          - "null"
+        name:
+          type: string
+          maxLength: 60
+          minLength: 0
+        timeZone:
+          type:
+          - string
+          - "null"
+      required:
+      - name
     CreateOrganizationRequest:
       type: object
       properties:
@@ -2077,6 +2559,19 @@ components:
       - name
       - queueId
       - staffKey
+    CreatedQueue:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        prefix:
+          type: string
+      required:
+      - code
+      - name
+      - prefix
     DailyPoint:
       type: object
       properties:
@@ -2912,6 +3407,49 @@ components:
           minLength: 0
       required:
       - endpoint
+    UpdateAdminQueueRequest:
+      type: object
+      properties:
+        desks:
+          type:
+          - array
+          - "null"
+          items:
+            type: string
+        name:
+          type:
+          - string
+          - "null"
+          maxLength: 60
+          minLength: 0
+    UpdateLocationRequest:
+      type: object
+      properties:
+        language:
+          type:
+          - string
+          - "null"
+        name:
+          type:
+          - string
+          - "null"
+          maxLength: 60
+          minLength: 0
+        timeZone:
+          type:
+          - string
+          - "null"
+    UpdateOrgMemberRoleRequest:
+      type: object
+      properties:
+        role:
+          type: string
+          enum:
+          - OWNER
+          - MANAGER
+          - STAFF
+      required:
+      - role
     UpdateQueueRequest:
       type: object
       properties:

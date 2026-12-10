@@ -3,6 +3,7 @@ package tech.esdras.waitless.admin;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
+import tech.esdras.waitless.organizations.Role;
 import tech.esdras.waitless.queueing.DemoControl.DemoStatus;
 
 /** DTOs exposed by the analytics and superadmin endpoints. */
@@ -13,6 +14,28 @@ public final class AdminModels {
     public record VisitRequest(String path, @Nullable String locale) {}
 
     public record RenameOrgRequest(@Size(max = 60) String name) {}
+
+    public record CreateLocationRequest(
+            @Size(max = 60) String name,
+            @Nullable String timeZone,
+            @Nullable String language) {}
+
+    public record UpdateLocationRequest(
+            @Nullable @Size(max = 60) String name,
+            @Nullable String timeZone,
+            @Nullable String language) {}
+
+    public record CreateAdminQueueRequest(
+            @Size(max = 60) String name,
+            @Nullable @Size(max = 1) String prefix) {}
+
+    public record UpdateAdminQueueRequest(
+            @Nullable @Size(max = 60) String name,
+            @Nullable List<String> desks) {}
+
+    public record AddOrgMemberRequest(String email, Role role) {}
+
+    public record UpdateOrgMemberRoleRequest(Role role) {}
 
     public record RevokedResponse(int revoked) {}
 
@@ -103,6 +126,55 @@ public final class AdminModels {
             long activeQueues,
             long ticketsTotal,
             String createdAt) {}
+
+    public record AdminLocationItem(
+            String id,
+            String name,
+            String timeZone,
+            String language,
+            long queueCount,
+            String createdAt) {}
+
+    public record AdminOrgQueueItem(
+            String code,
+            String name,
+            String prefix,
+            @Nullable String locationId,
+            @Nullable String locationName,
+            String status,
+            boolean archived,
+            long waiting,
+            long servedTotal,
+            long ticketsTotal,
+            List<String> desks,
+            String createdAt) {}
+
+    public record AdminOrgMemberItem(
+            String accountId,
+            String email,
+            @Nullable String name,
+            Role role,
+            boolean suspended,
+            String joinedAt) {}
+
+    public record AdminOrgInviteItem(
+            String id,
+            String email,
+            Role role,
+            String createdAt,
+            String expiresAt) {}
+
+    public record AdminOrgDetail(
+            String id,
+            String name,
+            boolean guest,
+            boolean demo,
+            long ticketsTotal,
+            String createdAt,
+            List<AdminLocationItem> locations,
+            List<AdminOrgQueueItem> queues,
+            List<AdminOrgMemberItem> members,
+            List<AdminOrgInviteItem> pendingInvites) {}
 
     public record AdminAccountItem(
             String id,

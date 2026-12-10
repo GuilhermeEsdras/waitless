@@ -8,20 +8,15 @@ import { AdminAuditTab } from "@/components/admin/AdminAuditTab";
 import { AdminOrgsTab } from "@/components/admin/AdminOrgsTab";
 import { AdminQueuesTab } from "@/components/admin/AdminQueuesTab";
 import { DemoControlCard } from "@/components/admin/DemoControlCard";
+import { QUEUE_STATUS_STYLE, toQueueStatus } from "@/components/admin/queueStatus";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
 import { DashboardSkeleton } from "@/components/Skeleton";
-import { admin, type AdminOverview, ApiError, type QueueStatus } from "@/lib/api";
+import { admin, type AdminOverview, ApiError } from "@/lib/api";
 import { useSession } from "@/lib/useSession";
 
 type MainTab = "overview" | "queues" | "orgs" | "accounts" | "audit";
 type ChartTab = "traffic" | "tickets" | "growth";
-
-const STATUS_STYLE: Record<QueueStatus, string> = {
-  OPEN: "bg-accent/10 text-accent",
-  PAUSED: "bg-hairline text-fg",
-  CLOSED: "bg-hairline text-fg-muted",
-};
 
 export default function AdminPage() {
   const t = useTranslations("admin");
@@ -31,6 +26,7 @@ export default function AdminPage() {
   const { session, loading: sessionLoading } = useSession();
 
   const [mainTab, setMainTab] = useState<MainTab>("overview");
+  const [selectedOrgId, setSelectedOrgId] = useState<string | null>(null);
   const [days, setDays] = useState<7 | 14 | 30>(14);
   const [includeDemo, setIncludeDemo] = useState(false);
   const [chartTab, setChartTab] = useState<ChartTab>("traffic");
@@ -205,6 +201,7 @@ export default function AdminPage() {
                 aria-current={mainTab === id ? "page" : undefined}
                 onClick={() => {
                   setMainTab(id);
+                  if (id !== "orgs") setSelectedOrgId(null);
                   setNotice("");
                   setError(undefined);
                 }}
@@ -388,9 +385,21 @@ export default function AdminPage() {
               </section>
 
               <section className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]" aria-labelledby="recent-orgs-title">
-                <h2 id="recent-orgs-title" className="text-lg font-semibold tracking-[-0.02em]">
-                  {t("recentOrgsTitle")}
-                </h2>
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 id="recent-orgs-title" className="text-lg font-semibold tracking-[-0.02em]">
+                    {t("recentOrgsTitle")}
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedOrgId(null);
+                      setMainTab("orgs");
+                    }}
+                    className="text-xs font-semibold text-accent underline underline-offset-4"
+                  >
+                    {t("manageAllOrgs")} →
+                  </button>
+                </div>
                 {recentOrgs.length === 0 ? (
                   <p className="mt-3 text-sm text-fg-muted">{t("empty")}</p>
                 ) : (
@@ -408,9 +417,21 @@ export default function AdminPage() {
                             })}
                           </p>
                         </div>
-                        <time className="shrink-0 font-mono text-xs text-fg-muted tabular-nums">
-                          {formatDate(org.createdAt)}
-                        </time>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <time className="font-mono text-xs text-fg-muted tabular-nums">
+                            {formatDate(org.createdAt)}
+                          </time>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedOrgId(org.id);
+                              setMainTab("orgs");
+                            }}
+                            className="btn btn-quiet min-h-8 px-2.5 text-xs"
+                          >
+                            {t("actionManage")}
+                          </button>
+                        </div>
                       </li>
                     ))}
                   </ul>
@@ -436,7 +457,7 @@ export default function AdminPage() {
               ) : (
                 <ul className="mt-4 divide-y divide-hairline">
                   {recentQueues.map((q) => {
-                    const queueStatus = (["OPEN", "PAUSED", "CLOSED"].includes(q.status) ? q.status : "CLOSED") as QueueStatus;
+                    const queueStatus = toQueueStatus(q.status);
                     return (
                       <li key={q.code} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm first:pt-0 last:pb-0">
                         <div className="min-w-0">
@@ -445,7 +466,7 @@ export default function AdminPage() {
                             <span className="rounded bg-bg px-2 py-0.5 font-mono text-xs text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
                               {q.code}
                             </span>
-                            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[queueStatus]}`}>
+                            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${QUEUE_STATUS_STYLE[queueStatus]}`}>
                               {tp(`status${queueStatus}`)}
                             </span>
                           </div>
@@ -478,7 +499,14 @@ export default function AdminPage() {
         )}
 
         {mainTab === "orgs" && (
-          <AdminOrgsTab csrf={csrf} onError={setError} onNotice={setNotice} />
+          <AdminOrgsTab
+            csrf={csrf}
+            initialSelectedId={selectedOrgId}
+            onClearSelected={() => setSelectedOrgId(null)}
+            onChanged={() => void load(days, includeDemo)}
+            onError={setError}
+            onNotice={setNotice}
+          />
         )}
 
         {mainTab === "accounts" && (

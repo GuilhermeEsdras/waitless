@@ -67,7 +67,7 @@ Step by step in [Run it locally](en/LOCAL-DEV.md).
 - [ ] `insights` (Kafka Streams): wait-time estimates from real service times
 - [ ] OpenTelemetry traces across services and Kafka
 - [ ] k6 load test: results with date, machine and numbers, in the README
-- [ ] Web served at `lab.esdras.tech/waitless`
+- [x] Web served at `lab.esdras.tech/waitless`
 
 ## Phase 7: real users
 
