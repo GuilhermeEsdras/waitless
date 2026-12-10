@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Header } from "@/components/Header";
+import { HomeGate } from "@/components/home/HomeGate";
 import { HeroTicket } from "@/components/landing/HeroTicket";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { LandingScene } from "@/components/landing/LandingScene";
@@ -39,8 +40,9 @@ export default async function Home() {
   ];
 
   return (
-    <>
-      <Header sections={sections} />
+    <HomeGate>
+      <>
+        <Header sections={sections} />
       <main className="overflow-x-clip">
         <section id="top" className="relative isolate">
           <div className="aurora" aria-hidden />
@@ -133,6 +135,7 @@ export default async function Home() {
           </a>
         </div>
       </footer>
-    </>
+      </>
+    </HomeGate>
   );
 }

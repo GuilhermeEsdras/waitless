@@ -71,7 +71,7 @@ export function ActiveTicketDock() {
     }
   }, []);
 
-  if (HIDDEN_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix))) return null;
+  if (pathname === "/" || HIDDEN_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix))) return null;
 
   const joinCode = pathname?.startsWith("/join/") ? pathname.slice("/join/".length).split("/")[0]?.toUpperCase() : null;
   const visible = joinCode ? tickets.filter((item) => item.queueCode.toUpperCase() !== joinCode) : tickets;

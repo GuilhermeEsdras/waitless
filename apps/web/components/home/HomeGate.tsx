@@ -1,0 +1,127 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Header } from "@/components/Header";
+import { DashboardSkeleton } from "@/components/Skeleton";
+import {
+  type ActivityItem,
+  type Membership,
+  type Organization,
+  places,
+  type QueueSummary,
+} from "@/lib/api";
+import { currentOrganization, myTickets, ticketCache } from "@/lib/storage";
+import { useActiveTickets } from "@/lib/useActiveTickets";
+import { hasSignedInHint, useSession } from "@/lib/useSession";
+import { BusinessHome } from "./BusinessHome";
+import { CustomerHome } from "./CustomerHome";
+import { SignedInHome } from "./SignedInHome";
+
+type BusinessData = {
+  memberships: Membership[];
+  organization?: Organization;
+  queues: QueueSummary[];
+  activity: ActivityItem[];
+};
+
+/**
+ * Shows a tailored home screen based on the visitor's real context:
+ * - Signed in with a business: operational summary & quick queue links
+ * - Signed in without a business: onboarding welcome & quick links
+ * - Signed out with active tickets: customer line status & 1-tap return
+ * - Signed out with no active tickets: the public marketing landing page
+ */
+export function HomeGate({ children }: { children: ReactNode }) {
+  const tc = useTranslations("common");
+  const { session, loading: sessionLoading } = useSession();
+  const activeTickets = useActiveTickets();
+  const [hasHints, setHasHints] = useState(false);
+  const [business, setBusiness] = useState<BusinessData | undefined>(undefined);
+  const [businessLoading, setBusinessLoading] = useState(false);
+  const [switching, setSwitching] = useState(false);
+
+  useEffect(() => {
+    setHasHints(hasSignedInHint() || myTickets.all().length > 0 || Boolean(ticketCache.latest()));
+  }, []);
+
+  const loadBusiness = useCallback(async (preferredId?: string) => {
+    setBusinessLoading(true);
+    try {
+      const memberships = await places.mine();
+      const orgId =
+        memberships.find((m) => m.id === (preferredId ?? currentOrganization.get()))?.id ?? memberships[0]?.id;
+      if (!orgId) {
+        setBusiness({ memberships, queues: [], activity: [] });
+        return;
+      }
+      currentOrganization.set(orgId);
+      const [organization, queues, activity] = await Promise.all([
+        places.organization(orgId),
+        places.queues(orgId),
+        places.activity(orgId).catch(() => [] as ActivityItem[]),
+      ]);
+      setBusiness({ memberships, organization, queues, activity });
+    } catch {
+      setBusiness(undefined);
+    } finally {
+      setBusinessLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (session?.account) {
+      void loadBusiness();
+    } else if (!sessionLoading) {
+      setBusiness(undefined);
+    }
+  }, [session?.account, sessionLoading, loadBusiness]);
+
+  async function switchOrg(orgId: string) {
+    setSwitching(true);
+    try {
+      await loadBusiness(orgId);
+    } finally {
+      setSwitching(false);
+    }
+  }
+
+  // Keep the SSR marketing page visible while resolving when there is no hint of an active user/ticket.
+  if (sessionLoading || (Boolean(session?.account) && !business && businessLoading)) {
+    if (!hasHints && !session?.account) {
+      return <>{children}</>;
+    }
+    return (
+      <>
+        <Header />
+        <main className="mx-auto w-full max-w-3xl px-5 pb-24">
+          <DashboardSkeleton label={tc("loading")} />
+        </main>
+      </>
+    );
+  }
+
+  if (session?.account && business) {
+    if (business.organization) {
+      return (
+        <BusinessHome
+          email={session.account.email}
+          memberships={business.memberships}
+          organization={business.organization}
+          queues={business.queues}
+          activity={business.activity}
+          activeTickets={activeTickets}
+          onSwitchOrg={switchOrg}
+          switching={switching}
+        />
+      );
+    }
+    return <SignedInHome email={session.account.email} activeTickets={activeTickets} />;
+  }
+
+  if (!session?.account && activeTickets.length > 0) {
+    return <CustomerHome tickets={activeTickets} />;
+  }
+
+  return <>{children}</>;
+}

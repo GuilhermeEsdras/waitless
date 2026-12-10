@@ -2,45 +2,36 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import { auth } from "@/lib/api";
+import { sessionChanged, useSession } from "@/lib/useSession";
 
-// One session check per page load, shared by every header on the page. Sign-in and sign-out
-// call sessionChanged() so the header follows.
-let signedIn: Promise<boolean> | undefined;
-const checkSignedIn = () =>
-  (signedIn ??= auth.session().then(
-    (s) => Boolean(s.account),
-    () => false,
-  ));
-const SESSION_EVENT = "waitless:session";
-
-export function sessionChanged() {
-  signedIn = undefined;
-  window.dispatchEvent(new Event(SESSION_EVENT));
-}
+export { sessionChanged };
 
 export function AccountLink() {
   const t = useTranslations("auth");
-  const [account, setAccount] = useState(false);
+  const th = useTranslations("homeHub");
+  const { session } = useSession();
+  const account = session?.account;
 
-  useEffect(() => {
-    let live = true;
-    const check = () => checkSignedIn().then((v) => live && setAccount(v));
-    check();
-    window.addEventListener(SESSION_EVENT, check);
-    return () => {
-      live = false;
-      window.removeEventListener(SESSION_EVENT, check);
-    };
-  }, []);
+  if (account) {
+    return (
+      <Link
+        href="/app"
+        aria-label={th("headerSignedIn", { email: account.email })}
+        title={account.email}
+        className="inline-flex h-9 items-center gap-2 rounded-full bg-surface px-3 text-sm font-medium text-fg shadow-[inset_0_0_0_1px_var(--hairline)] transition-all hover:shadow-[inset_0_0_0_1px_var(--fg-muted)]"
+      >
+        <span className="size-2 shrink-0 rounded-full bg-emerald-500" aria-hidden />
+        <span className="truncate max-w-[10rem]">{t("headerPlaces")}</span>
+      </Link>
+    );
+  }
 
   return (
     <Link
-      href={account ? "/app" : "/signin"}
-      className="rounded-md text-sm font-medium text-fg-muted hover:text-fg"
+      href="/signin"
+      className="rounded-md px-2 py-1 text-sm font-medium text-fg-muted hover:text-fg"
     >
-      {account ? t("headerPlaces") : t("headerSignIn")}
+      {t("headerSignIn")}
     </Link>
   );
 }

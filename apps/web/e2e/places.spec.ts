@@ -59,3 +59,27 @@ test("a queue made before signing in is one tap away from the business", async (
   const board = await request.get(`${apiUrl}/api/queues/${code}/board`);
   expect((await board.json()).name).toBe("E2E food truck");
 });
+
+test("signed-in users see tailored home screens before and after setting up a business", async ({ page, request }) => {
+  const email = uniqueEmail("home");
+  await signIn(page, request, email);
+
+  // Signed in without a business: visiting /waitless shows the welcome hub, not the marketing landing page.
+  await page.goto("/waitless");
+  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your account is ready." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Leave the line. Keep your place." })).toHaveCount(0);
+
+  await page.getByRole("link", { name: /Set up your place/ }).click();
+  await page.getByLabel("Business name").fill("E2E Cafe");
+  await page.getByLabel("First queue").fill("Coffee");
+  await page.getByRole("button", { name: "Open my place" }).click();
+  await expect(page.getByRole("heading", { name: "E2E Cafe" })).toBeVisible();
+
+  // Signed in with a business: visiting /waitless shows the command center with metrics and queues.
+  await page.goto("/waitless");
+  await expect(page.getByRole("heading", { name: "E2E Cafe" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Coffee" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Open console/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Leave the line. Keep your place." })).toHaveCount(0);
+});

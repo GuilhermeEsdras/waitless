@@ -85,17 +85,23 @@ test("a customer who returns to the home page sees their active ticket and can j
   const ticketUrl = phone.url();
   await expect(phone.getByRole("button", { name: "Copy ticket link" })).toBeVisible();
 
-  // Reopen at the landing page: both the floating dock and header pill let the customer jump back in.
+  // Reopen at the landing page: CustomerHome replaces the marketing page and shows the active ticket.
   await phone.goto("/waitless");
-  const dock = phone.getByRole("region", { name: "Your active ticket" });
-  await expect(dock).toBeVisible();
-  await expect(dock.getByText("A001")).toBeVisible();
+  const homeRegion = phone.getByRole("region", { name: "Your active ticket" });
+  await expect(homeRegion).toBeVisible();
+  await expect(homeRegion.getByText("A001")).toBeVisible();
+  await expect(phone.getByRole("heading", { name: "Your place in E2E return" })).toBeVisible();
+  await expect(phone.getByRole("heading", { name: "Leave the line. Keep your place." })).toHaveCount(0);
   await expect(phone.getByRole("link", { name: "Return to ticket A001 for E2E return" })).toBeVisible();
 
-  await dock.getByRole("link", { name: /Return to ticket/ }).click();
+  // Other site pages still render the floating return dock.
+  await phone.goto("docs");
+  await expect(phone.getByRole("region", { name: "Your active ticket" })).toBeVisible();
+
+  await phone.getByRole("region", { name: "Your active ticket" }).getByRole("link", { name: /Return to ticket/ }).click();
   await expect(phone).toHaveURL(ticketUrl);
 
-  // Once the ticket ends, returning home cleans up the old ticket automatically.
+  // Once the ticket ends, returning home restores the marketing landing page and cleans up the old ticket.
   const callRes = await request.post(`${apiUrl}/api/queues/${code}/call-next`, {
     headers: { "X-Staff-Key": staffKey, "Idempotency-Key": `e2e-call-${Date.now()}` },
     data: {},
@@ -107,6 +113,7 @@ test("a customer who returns to the home page sees their active ticket and can j
   expect(serveRes.ok()).toBeTruthy();
 
   await phone.goto("/waitless");
+  await expect(phone.getByRole("heading", { name: "Leave the line. Keep your place." })).toBeVisible();
   await expect(phone.getByRole("region", { name: "Your active ticket" })).toHaveCount(0);
   await expect(phone.getByRole("link", { name: "Return to ticket A001 for E2E return" })).toHaveCount(0);
 });
