@@ -3,11 +3,14 @@ package tech.esdras.waitless.admin;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -16,7 +19,12 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import tech.esdras.waitless.WaitlessProperties;
 import tech.esdras.waitless.admin.AdminModels.AdminAccountItem;
+import tech.esdras.waitless.admin.AdminModels.AdminLocationItem;
+import tech.esdras.waitless.admin.AdminModels.AdminOrgDetail;
+import tech.esdras.waitless.admin.AdminModels.AdminOrgInviteItem;
 import tech.esdras.waitless.admin.AdminModels.AdminOrgItem;
+import tech.esdras.waitless.admin.AdminModels.AdminOrgMemberItem;
+import tech.esdras.waitless.admin.AdminModels.AdminOrgQueueItem;
 import tech.esdras.waitless.admin.AdminModels.AdminOverview;
 import tech.esdras.waitless.admin.AdminModels.AdminQueueItem;
 import tech.esdras.waitless.admin.AdminModels.AuditEventView;
@@ -27,6 +35,7 @@ import tech.esdras.waitless.admin.AdminModels.TopPath;
 import tech.esdras.waitless.admin.AdminModels.Totals;
 import tech.esdras.waitless.errors.DomainException;
 import tech.esdras.waitless.errors.ErrorCode;
+import tech.esdras.waitless.organizations.Role;
 import tech.esdras.waitless.queueing.DemoControl.DemoStatus;
 
 /** Reads platform-wide analytics and executes superadmin governance actions in PostgreSQL. */
@@ -218,7 +227,7 @@ class AdminAnalyticsStore {
                 limit 100
                 """)
                 .param("demoCode", demoCode)
-                .param("filter", filter == null ? "real" : filter)
+                .param("filter", filter == null ? "all" : filter)
                 .param("search", q)
                 .query((rs, rowNum) -> {
                     var arr = rs.getArray("owner_emails");
@@ -240,13 +249,7 @@ class AdminAnalyticsStore {
     }
 
     String renameOrganization(UUID orgId, String rawName) {
-        if (rawName == null || rawName.isBlank()) {
-            throw new DomainException(ErrorCode.INVALID_INPUT, "Organization name cannot be blank");
-        }
-        String name = rawName.trim();
-        if (name.length() > 60) {
-            throw new DomainException(ErrorCode.INVALID_INPUT, "Organization name must be 60 characters or fewer");
-        }
+        String name = normalizeName(rawName);
         int updated = jdbc.sql("update core.organization set name = :name where id = :id")
                 .param("name", name)
                 .param("id", orgId)
@@ -255,6 +258,353 @@ class AdminAnalyticsStore {
             throw new DomainException(ErrorCode.ORGANIZATION_NOT_FOUND, "Organization not found");
         }
         return name;
+    }
+
+    AdminOrgDetail getOrganizationDetail(UUID orgId) {
+        record OrgHead(String id, String name, boolean guest, boolean demo, long ticketsTotal, String createdAt) {}
+        var head = jdbc.sql("""
+                select
+                    o.id::text as id,
+                    o.name,
+                    not exists (select 1 from core.membership m where m.organization_id = o.id) as guest,
+                    exists (select 1 from core.queue q where q.organization_id = o.id and q.public_code = :demoCode) as demo,
+                    (select count(*) from core.ticket t where t.organization_id = o.id) as tickets_total,
+                    o.created_at
+                from core.organization o
+                where o.id = :id
+                """)
+                .param("id", orgId)
+                .param("demoCode", demoCode)
+                .query((rs, rowNum) -> new OrgHead(
+                        rs.getString("id"),
+                        rs.getString("name"),
+                        rs.getBoolean("guest"),
+                        rs.getBoolean("demo"),
+                        rs.getLong("tickets_total"),
+                        rs.getTimestamp("created_at").toInstant().toString()))
+                .optional()
+                .orElseThrow(() -> new DomainException(ErrorCode.ORGANIZATION_NOT_FOUND, "Organization not found"));
+
+        var locations = jdbc.sql("""
+                select
+                    l.id::text as id,
+                    l.name,
+                    l.time_zone,
+                    l.language,
+                    (select count(*) from core.queue q where q.location_id = l.id) as queue_count,
+                    l.created_at
+                from core.location l
+                where l.organization_id = :org
+                order by l.created_at asc
+                """)
+                .param("org", orgId)
+                .query((rs, rowNum) -> new AdminLocationItem(
+                        rs.getString("id"),
+                        rs.getString("name"),
+                        rs.getString("time_zone"),
+                        rs.getString("language"),
+                        rs.getLong("queue_count"),
+                        rs.getTimestamp("created_at").toInstant().toString()))
+                .list();
+
+        var queues = jdbc.sql("""
+                select
+                    q.public_code as code,
+                    q.name,
+                    q.prefix,
+                    q.location_id::text as location_id,
+                    l.name as location_name,
+                    q.status,
+                    (q.archived_at is not null) as archived,
+                    (select count(*) from core.ticket t where t.queue_id = q.id and t.status in ('WAITING', 'CALLED')) as waiting,
+                    (select count(*) from core.ticket t where t.queue_id = q.id and t.status = 'SERVED') as served_total,
+                    (select count(*) from core.ticket t where t.queue_id = q.id) as tickets_total,
+                    array(select d.name from core.queue_desk d where d.queue_id = q.id order by d.position asc) as desks,
+                    q.created_at
+                from core.queue q
+                left join core.location l on l.id = q.location_id
+                where q.organization_id = :org
+                order by (q.archived_at is not null) asc, q.created_at desc
+                """)
+                .param("org", orgId)
+                .query((rs, rowNum) -> {
+                    var desksArr = rs.getArray("desks");
+                    List<String> desks = desksArr == null ? List.of() : Arrays.asList((String[]) desksArr.getArray());
+                    return new AdminOrgQueueItem(
+                            rs.getString("code"),
+                            rs.getString("name"),
+                            rs.getString("prefix").trim(),
+                            rs.getString("location_id"),
+                            rs.getString("location_name"),
+                            rs.getString("status"),
+                            rs.getBoolean("archived"),
+                            rs.getLong("waiting"),
+                            rs.getLong("served_total"),
+                            rs.getLong("tickets_total"),
+                            desks,
+                            rs.getTimestamp("created_at").toInstant().toString());
+                })
+                .list();
+
+        var members = jdbc.sql("""
+                select
+                    a.id::text as account_id,
+                    a.email,
+                    a.name,
+                    m.role,
+                    (a.suspended_at is not null) as suspended,
+                    m.created_at
+                from core.membership m
+                join core.account a on a.id = m.account_id
+                where m.organization_id = :org
+                order by case m.role when 'OWNER' then 0 when 'MANAGER' then 1 else 2 end, m.created_at asc
+                """)
+                .param("org", orgId)
+                .query((rs, rowNum) -> new AdminOrgMemberItem(
+                        rs.getString("account_id"),
+                        rs.getString("email"),
+                        rs.getString("name"),
+                        Role.valueOf(rs.getString("role")),
+                        rs.getBoolean("suspended"),
+                        rs.getTimestamp("created_at").toInstant().toString()))
+                .list();
+
+        var pendingInvites = jdbc.sql("""
+                select id::text as id, email, role, created_at, expires_at
+                from core.invite
+                where organization_id = :org
+                  and accepted_at is null
+                  and revoked_at is null
+                  and expires_at > now()
+                order by created_at desc
+                """)
+                .param("org", orgId)
+                .query((rs, rowNum) -> new AdminOrgInviteItem(
+                        rs.getString("id"),
+                        rs.getString("email"),
+                        Role.valueOf(rs.getString("role")),
+                        rs.getTimestamp("created_at").toInstant().toString(),
+                        rs.getTimestamp("expires_at").toInstant().toString()))
+                .list();
+
+        return new AdminOrgDetail(
+                head.id(),
+                head.name(),
+                head.guest(),
+                head.demo(),
+                head.ticketsTotal(),
+                head.createdAt(),
+                locations,
+                queues,
+                members,
+                pendingInvites);
+    }
+
+    AdminLocationItem createLocation(UUID orgId, String rawName, @Nullable String rawTimeZone, @Nullable String rawLanguage) {
+        String name = normalizeName(rawName);
+        String timeZone = normalizeTimeZone(rawTimeZone);
+        String language = normalizeLanguage(rawLanguage);
+        boolean orgExists = jdbc.sql("select count(*) from core.organization where id = :id")
+                .param("id", orgId)
+                .query(Long.class)
+                .single() > 0;
+        if (!orgExists) {
+            throw new DomainException(ErrorCode.ORGANIZATION_NOT_FOUND, "Organization not found");
+        }
+        UUID id = UUID.randomUUID();
+        var createdAt = jdbc.sql("""
+                insert into core.location (id, organization_id, name, time_zone, language)
+                values (:id, :org, :name, :zone, :lang)
+                returning created_at
+                """)
+                .param("id", id)
+                .param("org", orgId)
+                .param("name", name)
+                .param("zone", timeZone)
+                .param("lang", language)
+                .query((rs, rowNum) -> rs.getTimestamp("created_at").toInstant().toString())
+                .single();
+        return new AdminLocationItem(id.toString(), name, timeZone, language, 0L, createdAt);
+    }
+
+    AdminLocationItem updateLocation(UUID locationId, @Nullable String rawName, @Nullable String rawTimeZone, @Nullable String rawLanguage) {
+        record CurrentLocation(String name, String timeZone, String language, long queueCount, String createdAt) {}
+        var current = jdbc.sql("""
+                select
+                    l.name,
+                    l.time_zone,
+                    l.language,
+                    (select count(*) from core.queue q where q.location_id = l.id) as queue_count,
+                    l.created_at
+                from core.location l
+                where l.id = :id
+                """)
+                .param("id", locationId)
+                .query((rs, rowNum) -> new CurrentLocation(
+                        rs.getString("name"),
+                        rs.getString("time_zone"),
+                        rs.getString("language"),
+                        rs.getLong("queue_count"),
+                        rs.getTimestamp("created_at").toInstant().toString()))
+                .optional()
+                .orElseThrow(() -> new DomainException(ErrorCode.LOCATION_NOT_FOUND, "Location not found"));
+
+        String name = rawName == null ? current.name() : normalizeName(rawName);
+        String timeZone = rawTimeZone == null ? current.timeZone() : normalizeTimeZone(rawTimeZone);
+        String language = rawLanguage == null ? current.language() : normalizeLanguage(rawLanguage);
+
+        jdbc.sql("update core.location set name = :name, time_zone = :zone, language = :lang where id = :id")
+                .param("name", name)
+                .param("zone", timeZone)
+                .param("lang", language)
+                .param("id", locationId)
+                .update();
+        return new AdminLocationItem(locationId.toString(), name, timeZone, language, current.queueCount(), current.createdAt());
+    }
+
+    String deleteLocation(UUID locationId) {
+        return tx.execute(status -> {
+            String name = jdbc.sql("select name from core.location where id = :id")
+                    .param("id", locationId)
+                    .query(String.class)
+                    .optional()
+                    .orElseThrow(() -> new DomainException(ErrorCode.LOCATION_NOT_FOUND, "Location not found"));
+            long queueCount = jdbc.sql("select count(*) from core.queue where location_id = :id")
+                    .param("id", locationId)
+                    .query(Long.class)
+                    .single();
+            if (queueCount > 0) {
+                throw new DomainException(ErrorCode.INVALID_INPUT,
+                        "Delete all queues in this location before removing it");
+            }
+            jdbc.sql("delete from core.location where id = :id").param("id", locationId).update();
+            return name;
+        });
+    }
+
+    AdminOrgMemberItem addMember(UUID orgId, String rawEmail, @Nullable Role role) {
+        if (role == null) {
+            throw new DomainException(ErrorCode.INVALID_INPUT, "Role is required");
+        }
+        if (rawEmail == null || rawEmail.isBlank()) {
+            throw new DomainException(ErrorCode.INVALID_INPUT, "Email is required");
+        }
+        String email = rawEmail.strip().toLowerCase(Locale.ROOT);
+        boolean orgExists = jdbc.sql("select count(*) from core.organization where id = :id")
+                .param("id", orgId)
+                .query(Long.class)
+                .single() > 0;
+        if (!orgExists) {
+            throw new DomainException(ErrorCode.ORGANIZATION_NOT_FOUND, "Organization not found");
+        }
+        record AccountRow(UUID id, String email, @Nullable String name, boolean suspended) {}
+        var account = jdbc.sql("select id, email, name, (suspended_at is not null) as suspended from core.account where email = :email")
+                .param("email", email)
+                .query((rs, rowNum) -> new AccountRow(
+                        rs.getObject("id", UUID.class),
+                        rs.getString("email"),
+                        rs.getString("name"),
+                        rs.getBoolean("suspended")))
+                .optional()
+                .orElseThrow(() -> new DomainException(ErrorCode.MEMBER_NOT_FOUND, "Account not found"));
+
+        boolean alreadyMember = jdbc.sql("select count(*) from core.membership where organization_id = :org and account_id = :acc")
+                .param("org", orgId)
+                .param("acc", account.id())
+                .query(Long.class)
+                .single() > 0;
+        if (alreadyMember) {
+            throw new DomainException(ErrorCode.ALREADY_MEMBER, "This account is already a member");
+        }
+
+        var joinedAt = jdbc.sql("""
+                insert into core.membership (organization_id, account_id, role)
+                values (:org, :acc, :role)
+                returning created_at
+                """)
+                .param("org", orgId)
+                .param("acc", account.id())
+                .param("role", role.name())
+                .query((rs, rowNum) -> rs.getTimestamp("created_at").toInstant().toString())
+                .single();
+        return new AdminOrgMemberItem(
+                account.id().toString(),
+                account.email(),
+                account.name(),
+                role,
+                account.suspended(),
+                joinedAt);
+    }
+
+    String updateMemberRole(UUID orgId, UUID accountId, @Nullable Role role) {
+        if (role == null) {
+            throw new DomainException(ErrorCode.INVALID_INPUT, "Role is required");
+        }
+        return tx.execute(status -> {
+            var current = findMember(orgId, accountId);
+            if (current.role() == Role.OWNER && role != Role.OWNER) {
+                requireNotLastOwner(orgId);
+            }
+            jdbc.sql("update core.membership set role = :role where organization_id = :org and account_id = :acc")
+                    .param("role", role.name())
+                    .param("org", orgId)
+                    .param("acc", accountId)
+                    .update();
+            return current.email();
+        });
+    }
+
+    String removeMember(UUID orgId, UUID accountId) {
+        return tx.execute(status -> {
+            var current = findMember(orgId, accountId);
+            if (current.role() == Role.OWNER) {
+                requireNotLastOwner(orgId);
+            }
+            jdbc.sql("delete from core.membership where organization_id = :org and account_id = :acc")
+                    .param("org", orgId)
+                    .param("acc", accountId)
+                    .update();
+            return current.email();
+        });
+    }
+
+    private record MemberRow(Role role, String email) {}
+
+    private MemberRow findMember(UUID orgId, UUID accountId) {
+        return jdbc.sql("""
+                select m.role, a.email
+                from core.membership m
+                join core.account a on a.id = m.account_id
+                where m.organization_id = :org and m.account_id = :acc
+                """)
+                .param("org", orgId)
+                .param("acc", accountId)
+                .query((rs, rowNum) -> new MemberRow(Role.valueOf(rs.getString("role")), rs.getString("email")))
+                .optional()
+                .orElseThrow(() -> new DomainException(ErrorCode.MEMBER_NOT_FOUND, "Member not found"));
+    }
+
+    private void requireNotLastOwner(UUID orgId) {
+        long ownerCount = jdbc.sql("select count(*) from core.membership where organization_id = :org and role = 'OWNER'")
+                .param("org", orgId)
+                .query(Long.class)
+                .single();
+        if (ownerCount <= 1) {
+            throw new DomainException(ErrorCode.LAST_OWNER, "The business must keep at least one owner");
+        }
+    }
+
+    String revokeInvite(UUID inviteId) {
+        return jdbc.sql("""
+                update core.invite
+                set revoked_at = now()
+                where id = :id and accepted_at is null and revoked_at is null
+                returning email
+                """)
+                .param("id", inviteId)
+                .query(String.class)
+                .optional()
+                .orElseThrow(() -> new DomainException(ErrorCode.INVITE_INVALID, "Invite not found or already closed"));
     }
 
     String deleteOrganizationPermanently(UUID orgId) {
@@ -627,6 +977,37 @@ class AdminAnalyticsStore {
                         rs.getLong("served_total"),
                         rs.getTimestamp("created_at").toInstant().toString()))
                 .list();
+    }
+
+    private static final Set<String> SUPPORTED_LANGUAGES = Set.of("en", "pt-BR");
+
+    private static String normalizeName(String raw) {
+        var name = raw == null ? "" : raw.strip().replaceAll("\\s+", " ");
+        if (name.isEmpty() || name.length() > 60) {
+            throw new DomainException(ErrorCode.INVALID_INPUT, "Names must have 1 to 60 characters");
+        }
+        return name;
+    }
+
+    private static String normalizeTimeZone(@Nullable String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "America/Sao_Paulo";
+        }
+        try {
+            return ZoneId.of(raw.strip()).getId();
+        } catch (DateTimeException e) {
+            throw new DomainException(ErrorCode.INVALID_INPUT, "Unknown time zone " + raw);
+        }
+    }
+
+    private static String normalizeLanguage(@Nullable String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "en";
+        }
+        return SUPPORTED_LANGUAGES.stream()
+                .filter(tag -> tag.equalsIgnoreCase(raw.strip()))
+                .findFirst()
+                .orElseThrow(() -> new DomainException(ErrorCode.INVALID_INPUT, "Language must be one of " + SUPPORTED_LANGUAGES));
     }
 
     private static String normalizeCode(String code) {

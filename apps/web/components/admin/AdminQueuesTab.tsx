@@ -3,13 +3,8 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
-import { admin, type AdminQueueItem, type QueueStatus } from "@/lib/api";
-
-const STATUS_STYLE: Record<QueueStatus, string> = {
-  OPEN: "bg-accent/10 text-accent",
-  PAUSED: "bg-hairline text-fg",
-  CLOSED: "bg-hairline text-fg-muted",
-};
+import { QUEUE_STATUS_STYLE, toQueueStatus } from "@/components/admin/queueStatus";
+import { admin, type AdminQueueItem } from "@/lib/api";
 
 type QueueFilter = "all" | "business" | "guest" | "archived" | "demo";
 
@@ -31,6 +26,8 @@ export function AdminQueuesTab({
   const [items, setItems] = useState<AdminQueueItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyCode, setBusyCode] = useState<string | null>(null);
+  const [editingCode, setEditingCode] = useState<string | null>(null);
+  const [draftName, setDraftName] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -70,6 +67,22 @@ export function AdminQueuesTab({
       await load();
     } catch (e) {
       onError(e);
+    } finally {
+      setBusyCode(null);
+    }
+  }
+
+  async function saveRename(e: React.FormEvent, code: string) {
+    e.preventDefault();
+    if (!draftName.trim()) return;
+    setBusyCode(code);
+    try {
+      await admin.updateQueue(csrf, code, { name: draftName.trim() });
+      setEditingCode(null);
+      onNotice(t("queueUpdatedNotice", { code }));
+      await load();
+    } catch (err) {
+      onError(err);
     } finally {
       setBusyCode(null);
     }
@@ -127,79 +140,111 @@ export function AdminQueuesTab({
       ) : (
         <ul className="grid gap-3">
           {items.map((q) => {
-            const st = (["OPEN", "PAUSED", "CLOSED"].includes(q.status) ? q.status : "CLOSED") as QueueStatus;
+            const st = toQueueStatus(q.status);
             const busy = busyCode === q.code;
+            const isEditing = editingCode === q.code;
             return (
               <li key={q.code} className="rounded-lg bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">{q.name}</span>
-                      <span className="rounded bg-bg px-2 py-0.5 font-mono text-xs text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
-                        {q.code}
-                      </span>
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[st]}`}>
-                        {tp(`status${st}`)}
-                      </span>
-                      {q.archived && (
-                        <span className="rounded-full bg-danger/10 px-2 py-0.5 text-xs font-semibold text-danger">
-                          {t("archivedBadge")}
+                {isEditing ? (
+                  <form onSubmit={(e) => saveRename(e, q.code)} className="flex flex-wrap items-center gap-2">
+                    <input
+                      className="field min-h-10 max-w-xs text-sm"
+                      maxLength={60}
+                      value={draftName}
+                      onChange={(e) => setDraftName(e.target.value)}
+                      autoFocus
+                    />
+                    <button type="submit" className="btn btn-primary min-h-10 px-4 text-xs" disabled={busy}>
+                      {t("save")}
+                    </button>
+                    <button type="button" className="btn btn-quiet min-h-10 px-4 text-xs" onClick={() => setEditingCode(null)}>
+                      {t("cancel")}
+                    </button>
+                  </form>
+                ) : (
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold">{q.name}</span>
+                        <span className="rounded bg-bg px-2 py-0.5 font-mono text-xs text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
+                          {q.code}
                         </span>
-                      )}
-                      {q.demo ? (
-                        <span className="rounded-full bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent">
-                          DEMO
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${QUEUE_STATUS_STYLE[st]}`}>
+                          {tp(`status${st}`)}
                         </span>
-                      ) : q.guest ? (
-                        <span className="rounded-full bg-hairline px-2 py-0.5 text-xs text-fg-muted">
-                          {t("guestBadge")}
-                        </span>
-                      ) : null}
+                        {q.archived && (
+                          <span className="rounded-full bg-danger/10 px-2 py-0.5 text-xs font-semibold text-danger">
+                            {t("archivedBadge")}
+                          </span>
+                        )}
+                        {q.demo ? (
+                          <span className="rounded-full bg-accent/10 px-2 py-0.5 font-mono text-xs font-semibold text-accent">
+                            DEMO
+                          </span>
+                        ) : q.guest ? (
+                          <span className="rounded-full bg-hairline px-2 py-0.5 text-xs text-fg-muted">
+                            {t("guestBadge")}
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="mt-1 text-xs text-fg-muted tabular-nums">
+                        {q.organizationName}
+                        {q.ownerEmail ? ` · ${q.ownerEmail}` : ""} · {t("queueStats", { waiting: q.waiting, served: q.servedTotal, total: q.ticketsTotal })} · {formatDate(q.createdAt)}
+                      </p>
                     </div>
-                    <p className="mt-1 text-xs text-fg-muted tabular-nums">
-                      {q.organizationName}
-                      {q.ownerEmail ? ` · ${q.ownerEmail}` : ""} · {t("queueStats", { waiting: q.waiting, served: q.servedTotal, total: q.ticketsTotal })} · {formatDate(q.createdAt)}
-                    </p>
-                  </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {!q.archived && (
-                      <Link href={`/console/${q.code}`} className="btn btn-primary min-h-9 px-3 text-xs">
-                        {t("openConsole")}
-                      </Link>
-                    )}
-                    {!q.archived && q.status !== "OPEN" && (
-                      <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} onClick={() => setStatus(q.code, "open")}>
-                        {t("actionOpen")}
-                      </button>
-                    )}
-                    {!q.archived && q.status === "OPEN" && (
-                      <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} onClick={() => setStatus(q.code, "pause")}>
-                        {t("actionPause")}
-                      </button>
-                    )}
-                    {!q.archived && q.status !== "CLOSED" && (
-                      <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} onClick={() => setStatus(q.code, "close")}>
-                        {t("actionClose")}
-                      </button>
-                    )}
-                    {!q.archived && !q.demo && (
-                      <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} onClick={() => archive(q.code)}>
-                        {t("actionArchive")}
-                      </button>
-                    )}
-                    {!q.demo && (
-                      <button
-                        type="button"
-                        className="btn btn-quiet min-h-9 px-3 text-xs text-danger"
-                        disabled={busy}
-                        onClick={() => remove(q.code)}
-                      >
-                        {t("actionDelete")}
-                      </button>
-                    )}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {!q.archived && (
+                        <Link href={`/console/${q.code}`} className="btn btn-primary min-h-9 px-3 text-xs">
+                          {t("openConsole")}
+                        </Link>
+                      )}
+                      {!q.archived && !q.demo && (
+                        <button
+                          type="button"
+                          className="btn btn-quiet min-h-9 px-3 text-xs"
+                          disabled={busy}
+                          onClick={() => {
+                            setEditingCode(q.code);
+                            setDraftName(q.name);
+                          }}
+                        >
+                          {t("actionRename")}
+                        </button>
+                      )}
+                      {!q.archived && q.status !== "OPEN" && (
+                        <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} onClick={() => setStatus(q.code, "open")}>
+                          {t("actionOpen")}
+                        </button>
+                      )}
+                      {!q.archived && q.status === "OPEN" && (
+                        <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} onClick={() => setStatus(q.code, "pause")}>
+                          {t("actionPause")}
+                        </button>
+                      )}
+                      {!q.archived && q.status !== "CLOSED" && (
+                        <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} onClick={() => setStatus(q.code, "close")}>
+                          {t("actionClose")}
+                        </button>
+                      )}
+                      {!q.archived && !q.demo && (
+                        <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} onClick={() => archive(q.code)}>
+                          {t("actionArchive")}
+                        </button>
+                      )}
+                      {!q.demo && (
+                        <button
+                          type="button"
+                          className="btn btn-quiet min-h-9 px-3 text-xs text-danger"
+                          disabled={busy}
+                          onClick={() => remove(q.code)}
+                        >
+                          {t("actionDelete")}
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
+                )}
               </li>
             );
           })}

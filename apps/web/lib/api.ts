@@ -41,6 +41,12 @@ export type AdminOrgSnapshot = Schemas["OrgSnapshot"];
 export type AdminQueueSnapshot = Schemas["QueueSnapshot"];
 export type AdminQueueItem = Schemas["AdminQueueItem"];
 export type AdminOrgItem = Schemas["AdminOrgItem"];
+export type AdminOrgDetail = Schemas["AdminOrgDetail"];
+export type AdminLocationItem = Schemas["AdminLocationItem"];
+export type AdminOrgQueueItem = Schemas["AdminOrgQueueItem"];
+export type AdminOrgMemberItem = Schemas["AdminOrgMemberItem"];
+export type AdminOrgInviteItem = Schemas["AdminOrgInviteItem"];
+export type AdminCreatedQueue = Schemas["CreatedQueue"];
 export type AdminAccountItem = Schemas["AdminAccountItem"];
 export type AuditEventView = Schemas["AuditEventView"];
 
@@ -233,19 +239,39 @@ export const admin = {
   },
   queueStatus: (csrf: string, code: string, action: "open" | "pause" | "close") =>
     call<void>(`/admin/queues/${encodeURIComponent(code)}/${action}`, json(csrf, "POST")),
+  updateQueue: (csrf: string, code: string, body: { name?: string; desks?: string[] }) =>
+    call<void>(`/admin/queues/${encodeURIComponent(code)}`, json(csrf, "PATCH", body)),
   archiveQueue: (csrf: string, code: string) =>
     call<void>(`/admin/queues/${encodeURIComponent(code)}/archive`, json(csrf, "POST")),
   deleteQueue: (csrf: string, code: string) =>
     call<void>(`/admin/queues/${encodeURIComponent(code)}`, json(csrf, "DELETE")),
-  organizations: (filter = "real", q = "") => {
+  organizations: (filter = "all", q = "") => {
     const params = new URLSearchParams({ filter });
     if (q.trim()) params.set("q", q.trim());
     return call<AdminOrgItem[]>(`/admin/organizations?${params}`, withSession);
   },
+  organizationDetail: (id: string) =>
+    call<AdminOrgDetail>(`/admin/organizations/${encodeURIComponent(id)}`, withSession),
   renameOrganization: (csrf: string, id: string, name: string) =>
     call<void>(`/admin/organizations/${encodeURIComponent(id)}`, json(csrf, "PATCH", { name })),
   deleteOrganization: (csrf: string, id: string) =>
     call<void>(`/admin/organizations/${encodeURIComponent(id)}`, json(csrf, "DELETE")),
+  createLocation: (csrf: string, orgId: string, body: { name: string; timeZone?: string; language?: string }) =>
+    call<AdminLocationItem>(`/admin/organizations/${encodeURIComponent(orgId)}/locations`, json(csrf, "POST", body)),
+  updateLocation: (csrf: string, locationId: string, body: { name?: string; timeZone?: string; language?: string }) =>
+    call<AdminLocationItem>(`/admin/locations/${encodeURIComponent(locationId)}`, json(csrf, "PATCH", body)),
+  deleteLocation: (csrf: string, locationId: string) =>
+    call<void>(`/admin/locations/${encodeURIComponent(locationId)}`, json(csrf, "DELETE")),
+  createQueue: (csrf: string, locationId: string, body: { name: string; prefix?: string }) =>
+    call<AdminCreatedQueue>(`/admin/locations/${encodeURIComponent(locationId)}/queues`, json(csrf, "POST", body)),
+  addMember: (csrf: string, orgId: string, body: { email: string; role: Role }) =>
+    call<AdminOrgMemberItem>(`/admin/organizations/${encodeURIComponent(orgId)}/members`, json(csrf, "POST", body)),
+  updateMemberRole: (csrf: string, orgId: string, accountId: string, role: Role) =>
+    call<void>(`/admin/organizations/${encodeURIComponent(orgId)}/members/${encodeURIComponent(accountId)}`, json(csrf, "PATCH", { role })),
+  removeMember: (csrf: string, orgId: string, accountId: string) =>
+    call<void>(`/admin/organizations/${encodeURIComponent(orgId)}/members/${encodeURIComponent(accountId)}`, json(csrf, "DELETE")),
+  revokeInvite: (csrf: string, inviteId: string) =>
+    call<void>(`/admin/invites/${encodeURIComponent(inviteId)}`, json(csrf, "DELETE")),
   accounts: (q = "") => {
     const params = new URLSearchParams();
     if (q.trim()) params.set("q", q.trim());

@@ -92,6 +92,42 @@ class AdminIT {
         assertThat(superadmin.patch("/api/admin/organizations/" + orgId, Map.of("name", "Renamed Barbershop")).status()).isEqualTo(204);
         assertThat(superadmin.get("/api/admin/organizations?filter=real").body().toString()).contains("Renamed Barbershop");
 
+        // Superadmin can inspect full org detail and manage locations, queues, desks, and members.
+        var orgDetail = superadmin.get("/api/admin/organizations/" + orgId);
+        assertThat(orgDetail.status()).isEqualTo(200);
+        assertThat(orgDetail.body().get("locations")).hasSize(1);
+        assertThat(orgDetail.body().get("queues")).hasSize(1);
+        assertThat(orgDetail.body().get("members")).hasSize(1);
+
+        var createdLoc = superadmin.post("/api/admin/organizations/" + orgId + "/locations",
+                Map.of("name", "Downtown Branch", "timeZone", "America/Sao_Paulo", "language", "pt-BR"));
+        assertThat(createdLoc.status()).isEqualTo(201);
+        var branchId = createdLoc.body().get("id").asString();
+        assertThat(superadmin.patch("/api/admin/locations/" + branchId,
+                Map.of("name", "Downtown Flagship")).status()).isEqualTo(200);
+
+        var branchQueue = superadmin.post("/api/admin/locations/" + branchId + "/queues",
+                Map.of("name", "VIP Room", "prefix", "V"));
+        assertThat(branchQueue.status()).isEqualTo(201);
+        var branchQueueCode = branchQueue.body().get("code").asString();
+        assertThat(superadmin.patch("/api/admin/queues/" + branchQueueCode,
+                Map.of("name", "VIP Salon", "desks", java.util.List.of("Chair 1", "Chair 2"))).status()).isEqualTo(204);
+
+        // Cannot delete a location that still has queues; once queue is deleted, location can be deleted.
+        var blockedLocDelete = superadmin.delete("/api/admin/locations/" + branchId);
+        assertThat(blockedLocDelete.status()).isEqualTo(400);
+        assertThat(superadmin.delete("/api/admin/queues/" + branchQueueCode).status()).isEqualTo(204);
+        assertThat(superadmin.delete("/api/admin/locations/" + branchId).status()).isEqualTo(204);
+
+        // Add superadmin account as MANAGER, promote to OWNER, then remove cleanly.
+        var addedMember = superadmin.post("/api/admin/organizations/" + orgId + "/members",
+                Map.of("email", "guilherme.esdras.dev@gmail.com", "role", "MANAGER"));
+        assertThat(addedMember.status()).isEqualTo(201);
+        var adminAccountId = addedMember.body().get("accountId").asString();
+        assertThat(superadmin.patch("/api/admin/organizations/" + orgId + "/members/" + adminAccountId,
+                Map.of("role", "OWNER")).status()).isEqualTo(204);
+        assertThat(superadmin.delete("/api/admin/organizations/" + orgId + "/members/" + adminAccountId).status()).isEqualTo(204);
+
         // Superadmin can suspend a user (revoking their session and blocking sign-in) and unsuspend them.
         var accountsBody = superadmin.get("/api/admin/accounts").body();
         String regularId = null;
@@ -120,6 +156,8 @@ class AdminIT {
 
         // Audit trail records creations, sign-ins, demo resets, and admin actions.
         var audit = superadmin.get("/api/admin/audit?type=all&limit=50").body().toString();
-        assertThat(audit).contains("ACCOUNT_SIGN_IN", "ORG_CREATED", "QUEUE_CREATED", "ADMIN_DEMO_RESET", "ADMIN_ACCOUNT_SUSPENDED", "ADMIN_ORG_DELETED");
+        assertThat(audit).contains("ACCOUNT_SIGN_IN", "ORG_CREATED", "QUEUE_CREATED", "ADMIN_DEMO_RESET",
+                "ADMIN_LOCATION_CREATED", "ADMIN_QUEUE_CREATED", "ADMIN_MEMBER_ADDED",
+                "ADMIN_ACCOUNT_SUSPENDED", "ADMIN_ORG_DELETED");
     }
 }

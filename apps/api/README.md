@@ -68,16 +68,18 @@ flowchart TB
     Contracts["contracts<br/>Avro QueueEvent"]
     Errors["errors<br/>RFC 9457 Problems"]
     Mail["mail<br/>Resend HTTP / SMTP"]
+    Audit["audit<br/>Audit trail &amp; rate limiter"]
   end
 
   subgraph Core["Write Side (Java 25 · Hexagonal)"]
     Identity["identity<br/>Magic link, Google OAuth2, Session"]
     Orgs["organizations<br/>Places, locations, roles, invites"]
     Queueing["queueing<br/>Queues, tickets, desks, displays, outbox"]
+    Admin["admin<br/>Telemetry &amp; platform governance"]
   end
 
   Kafka{{"Apache Kafka<br/>+ Karapace Schema Registry"}}
-  DB[("PostgreSQL 18<br/>core & notifications schemas")]
+  DB[("PostgreSQL 18<br/>core, notifications &amp; analytics schemas")]
 
   subgraph Consumers["Event Consumers (Kotlin 2.5)"]
     Realtime["realtime<br/>SSE fan-out & viewer presence"]
@@ -87,6 +89,8 @@ flowchart TB
   Queueing -->|public API| Orgs
   Identity --> Mail
   Orgs --> Mail
+  Admin -->|DemoControl &amp; QueueControl| Queueing
+  Admin --> Audit
   Core --> DB
   Queueing -->|outbox relay| Kafka
   Kafka --> Realtime
@@ -213,8 +217,10 @@ fun on(event: QueueEvent, @Header(KafkaHeaders.RECEIVED_TOPIC) topic: String) {
 | `identity` | Java 25 | Magic-link sign-in, Google OAuth2, Spring Session JDBC, CSRF | [`AuthController.java`](src/main/java/tech/esdras/waitless/identity/adapter/web/AuthController.java) |
 | `organizations` | Java 25 | Organizations, locations, memberships, roles (`OWNER`, `MANAGER`, `STAFF`), invites | [`PlacesController.java`](src/main/java/tech/esdras/waitless/organizations/adapter/web/PlacesController.java) |
 | `queueing` | Java 25 | Queues, atomic tickets, desks, displays, outbox relay, `DEMO42` bot, retention job | [`QueueController.java`](src/main/java/tech/esdras/waitless/queueing/adapter/web/QueueController.java) |
+| `admin` | Java 25 | Privacy-safe page analytics, superadmin platform governance, org/queue/account control | [`AdminController.java`](src/main/java/tech/esdras/waitless/admin/AdminController.java) |
 | `realtime` | Kotlin 2.5 | Consumes Kafka events, tracks live viewers, pushes SSE streams | [`StreamController.kt`](src/main/kotlin/tech/esdras/waitless/realtime/StreamController.kt) |
 | `notifications` | Kotlin 2.5 | Pure JDK 25 VAPID + RFC 8291 Web Push encryption, retry/DLT consumer, cleanup | [`PushController.kt`](src/main/kotlin/tech/esdras/waitless/notifications/PushController.kt) |
+| `audit` | Java 25 | Origin/IP/actor audit trail and production sliding-window rate limiter | [`AuditTrail.java`](src/main/java/tech/esdras/waitless/audit/AuditTrail.java) |
 | `mail` | Java 25 | Shared email templates in EN/PT-BR via Resend HTTP API or local Mailpit SMTP | [`MailSender.java`](src/main/java/tech/esdras/waitless/mail/MailSender.java) |
 | `errors` | Java 25 | Semantic domain error codes mapped to RFC 9457 `application/problem+json` | [`ProblemHandler.java`](src/main/java/tech/esdras/waitless/errors/ProblemHandler.java) |
 | `contracts` | Java (gen) | Avro classes generated at build time from `contracts/events/*.avsc` | [`package-info.java`](src/main/java/tech/esdras/waitless/contracts/package-info.java) |
@@ -241,27 +247,31 @@ apps/api
     ├── main
     │   ├── java/tech/esdras/waitless
     │   │   ├── WaitlessApplication.java     Entry point
-    │   │   ├── WaitlessProperties.java      Typed config (CORS, webUrl, mail, Google, demo, push)
+    │   │   ├── WaitlessProperties.java      Typed config (CORS, webUrl, mail, Google, demo, admin, push)
     │   │   ├── KafkaConfiguration.java      SASL_SSL, PEM trust store, Avro serializers
     │   │   ├── OpenApiConfiguration.java    OpenAPI 3.1 served at /v3/api-docs
+    │   │   ├── audit/                       AuditTrail and sliding-window RateLimiter (open module)
     │   │   ├── contracts/                   Generated Avro classes (open module)
     │   │   ├── errors/                      DomainException, ErrorCode, ProblemHandler
     │   │   ├── mail/                        Resend / SMTP senders + bilingual EmailCopy
     │   │   ├── identity/                    domain/, application/, adapter/{web,jdbc,mail}
     │   │   ├── organizations/               domain/, application/, adapter/{web,jdbc,mail}
-    │   │   └── queueing/                    domain/, application/, adapter/{web,jdbc,events,kafka}, demo/
+    │   │   ├── queueing/                    domain/, application/, adapter/{web,jdbc,events,kafka}, demo/
+    │   │   └── admin/                       AnalyticsController, AdminController, AdminAnalyticsStore
     │   ├── kotlin/tech/esdras/waitless
     │   │   ├── realtime/                    QueueEventsConsumer, QueuePresence, QueueStreams, StreamController
     │   │   └── notifications/               WebPushCrypto, WebPushChannel, NotificationService, NotificationConsumer
     │   └── resources
     │       ├── application.yaml             Virtual threads, local defaults, prod profile
-    │       └── db/migration/                Flyway V1 through V8
+    │       └── db/migration/                Flyway V1 through V10
     └── test
         ├── java/tech/esdras/waitless
         │   ├── ArchitectureTest.java        ArchUnit: domain stays framework-free
         │   ├── ModularityTest.java          Spring Modulith boundary checks
         │   ├── OpenApiContractIT.java       Fails if /v3/api-docs drifts from contracts/openapi
         │   ├── TestcontainersConfiguration.java Shared PostgreSQL + Kafka containers
+        │   ├── admin/AdminIT.java           Telemetry, demo controls, org governance, audit
+        │   ├── audit/RateLimiterTest.java   Sliding-window rate-limiter unit tests
         │   ├── identity/SignInIT.java
         │   ├── organizations/               PlacesIT, TeamIT
         │   ├── notifications/               NotificationsIT
@@ -309,12 +319,19 @@ apps/api
 | **Streams & Push** | `GET /api/streams/queues/{queueId}` | SSE stream (`queue` and `viewers` events) |
 | | `GET /api/push/config` | Return whether Web Push is enabled + VAPID public key |
 | | `POST / DELETE /api/tickets/{token}/push` | Subscribe or unsubscribe ticket to Web Push alerts |
+| **Analytics** | `POST /api/analytics/visit` | Privacy-safe daily hashed visit beacon (token paths redacted) |
+| **Superadmin** | `GET /api/admin/overview` | Platform KPIs, daily charts, top paths, demo state |
+| | `POST /api/admin/demo/{pause,resume,reset}` | Control or reset the public `DEMO42` queue bot |
+| | `GET / PATCH / DELETE /api/admin/queues/...` | Inspect, open/pause/close, rename, desks, archive, delete queues |
+| | `GET / PATCH / DELETE /api/admin/organizations/...` | Full org detail, locations, queues, team members, invites, delete org |
+| | `GET / POST /api/admin/accounts/...` | List accounts, suspend/unsuspend, revoke active sessions |
+| | `GET /api/admin/audit` | Query origin-tracked security and governance audit trail |
 | **Meta** | `GET /v3/api-docs` & `GET /actuator/health` | OpenAPI 3.1 spec and liveness/readiness probes |
 
 </details>
 
 <details>
-<summary>🗄️ Flyway migrations (V1 to V8) across PostgreSQL schemas</summary>
+<summary>🗄️ Flyway migrations (V1 to V10) across PostgreSQL schemas</summary>
 
 | Version | Schema | File | Tables & Changes |
 |---|---|---|---|
@@ -326,6 +343,8 @@ apps/api
 | `V6` | `core` | [`V6__displays.sql`](src/main/resources/db/migration/V6__displays.sql) | `display` (short pairing code + hashed TV token) |
 | `V7` | `core` | [`V7__queue_desks_and_activity.sql`](src/main/resources/db/migration/V7__queue_desks_and_activity.sql) | `queue.desks` and indexes for recent served activity |
 | `V8` | `notifications` | [`V8__notifications.sql`](src/main/resources/db/migration/V8__notifications.sql) | `notifications.push_subscription`, `notifications.queue_cursor` |
+| `V9` | `analytics` | [`V9__analytics.sql`](src/main/resources/db/migration/V9__analytics.sql) | `analytics.page_visit` daily salted-hash visitor beacons |
+| `V10` | `core`, `analytics` | [`V10__admin_governance.sql`](src/main/resources/db/migration/V10__admin_governance.sql) | `core.account.suspended_at`, `analytics.audit_log` |
 
 </details>
 
