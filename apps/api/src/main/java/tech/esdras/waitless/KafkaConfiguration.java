@@ -10,9 +10,15 @@ import org.springframework.kafka.config.TopicBuilder;
 class KafkaConfiguration {
 
     public static final String QUEUE_EVENTS = "waitless.queue.events.v1";
+    public static final String QUEUE_STATS = "waitless.queue.stats.v1";
 
     @Bean
     NewTopic queueEventsTopic() {
         return TopicBuilder.name(QUEUE_EVENTS).partitions(2).build();
+    }
+
+    @Bean
+    NewTopic queueStatsTopic() {
+        return TopicBuilder.name(QUEUE_STATS).partitions(1).build();
     }
 }

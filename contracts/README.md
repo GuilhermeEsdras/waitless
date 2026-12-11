@@ -42,7 +42,7 @@ frontend discovers it in production. Even worse, in event-driven systems, changi
 shape breaks downstream consumers silently.
 
 `contracts` eliminates both failure modes by making **contracts the Single Source of Truth**:
-- **Events (Avro):** [`events/QueueEvent.avsc`](events/QueueEvent.avsc) drives JVM code generation at compile time via [`build-logic`](../build-logic/README.md) and is enforced by Schema Registry (`Karapace` on Aiven, Confluent locally).
+- **Events (Avro):** [`events/QueueEvent.avsc`](events/QueueEvent.avsc) and [`events/QueueStats.avsc`](events/QueueStats.avsc) drive JVM code generation at compile time via [`build-logic`](../build-logic/README.md) and are enforced by Schema Registry (`Karapace` on Aiven, Confluent locally).
 - **REST API (OpenAPI 3.1):** [`openapi/waitless-api.yaml`](openapi/waitless-api.yaml) is checked in Git. Every PR boots real PostgreSQL + Kafka and fails [`OpenApiContractIT.java`](../apps/api/src/test/java/tech/esdras/waitless/OpenApiContractIT.java) if the code drifts by even one nullable property.
 
 > [!IMPORTANT]
@@ -129,6 +129,19 @@ pnpm --dir apps/web generate
 | `TicketServed` | `number: string` | Customer marked as served |
 | `TicketMarkedNoShow` | `number: string` | Customer did not appear |
 | `TicketCancelled` | `number: string` | Customer left the line or staff removed ticket |
+
+</details>
+
+<details>
+<summary>📊 Inspect QueueStats.avsc fields (waitless.queue.stats.v1)</summary>
+
+| Field | Type | Role |
+|---|---|---|
+| `queueId` | `uuid` | Partition key and target queue |
+| `organizationId` | `uuid` | Organization ownership context |
+| `averageServiceSeconds` | `int` | Exponentially weighted moving average (seconds per served ticket) |
+| `sampleCount` | `int` | Cumulative completed service samples |
+| `updatedAt` | `timestamp-millis` | Timestamp of the serving event that updated the estimate |
 
 </details>
 

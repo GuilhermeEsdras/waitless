@@ -30,6 +30,7 @@ export default function ConsolePage() {
   const [notice, setNotice] = useState("");
   const [walkInName, setWalkInName] = useState("");
   const [liveViewers, setLiveViewers] = useState<number>();
+  const [liveAvgSeconds, setLiveAvgSeconds] = useState<number>();
   const callKey = useRef(newIdempotencyKey());
 
   // A staff link's key arrives in the URL fragment once (never sent to any server), then lives on
@@ -62,6 +63,7 @@ export default function ConsolePage() {
   const connected = useQueueStream(data?.board.queueId, () => refresh(), {
     role: "staff",
     onViewers: (count) => setLiveViewers(count),
+    onStats: (stats) => setLiveAvgSeconds(stats.averageServiceSeconds),
   });
 
   useEffect(() => {
@@ -94,6 +96,8 @@ export default function ConsolePage() {
   const board = data?.board;
   const current = board?.nowServing[0];
   const viewers = liveViewers ?? data?.viewers ?? 0;
+  const avgSeconds = liveAvgSeconds ?? board?.averageServiceSeconds;
+  const paceMinutes = avgSeconds ? Math.max(1, Math.round(avgSeconds / 60)) : null;
   const formatTime = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
   return (
@@ -153,6 +157,7 @@ export default function ConsolePage() {
                 <h2 className="font-medium text-fg-muted">{t("nowServing")}</h2>
                 <p className="text-sm text-fg-muted tabular-nums">
                   {t("servedToday", { count: board.servedToday })} · {t("viewers", { count: viewers })}
+                  {paceMinutes !== null ? ` · ${t("pace", { minutes: paceMinutes })}` : ""}
                 </p>
               </div>
               <div className="overflow-hidden">

@@ -20,11 +20,15 @@ dependencies {
     implementation(libs.spring.boot.starter.flyway)
     implementation(libs.flyway.postgresql)
     implementation(libs.spring.boot.starter.kafka)
+    implementation(libs.kafka.streams)
     implementation(libs.spring.modulith.starter.core)
     implementation(libs.spring.modulith.starter.jdbc)
     implementation(libs.avro)
     implementation(libs.kafka.avro.serializer) {
         // Keep Apache kafka-clients from Spring Boot instead of Confluent's -ccs build.
+        exclude(group = "org.apache.kafka")
+    }
+    implementation(libs.kafka.streams.avro.serde) {
         exclude(group = "org.apache.kafka")
     }
     implementation(libs.jackson.module.kotlin)
@@ -39,6 +43,7 @@ dependencies {
     testImplementation(libs.testcontainers.postgresql)
     testImplementation(libs.testcontainers.kafka)
     testImplementation(libs.testcontainers.junit)
+    testImplementation(libs.kafka.streams.test.utils)
     testImplementation(libs.archunit)
 }
 

@@ -310,13 +310,15 @@
     "tvSeen": "Last seen {time}",
     "tvUnpair": "Unpair",
     "tvUnpairConfirm": "Unpair this TV? It goes back to showing a code.",
-    "poster": "Poster"
+    "poster": "Poster",
+    "pace": "~{minutes} min / ticket"
   },
   "display": {
     "nowServing": "Now serving",
     "next": "Next",
     "join": "Scan to join the line",
     "empty": "Nobody waiting",
+    "estimatedWait": "Est. wait ~{minutes} min",
     "pairTitle": "Pair this screen",
     "pairStep1": "On your phone, open the queue's console.",
     "pairStep2": "Under TV screens, type this code:",

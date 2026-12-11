@@ -18,3 +18,11 @@ data class ViewerCount(
     val queueId: UUID,
     val viewers: Int,
 )
+
+/** Live service-pace estimate pushed when the insights topology publishes QueueStats. */
+data class QueueStatsUpdate(
+    val queueId: UUID,
+    val averageServiceSeconds: Int,
+    val sampleCount: Int,
+    val updatedAt: Instant,
+)

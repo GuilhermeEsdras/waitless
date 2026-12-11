@@ -38,16 +38,25 @@ export function Board({ code }: { code: string }) {
   const load = useCallback(() => api.board(code), [code]);
   const { data: board, error, refresh } = useLatest(load);
   const [joinUrl, setJoinUrl] = useState("");
+  const [liveAvgSeconds, setLiveAvgSeconds] = useState<number>();
 
   useEffect(() => {
     refresh();
     setJoinUrl(appUrl(`/join/${code.toUpperCase()}`));
   }, [code, refresh]);
-  const connected = useQueueStream(board?.queueId, () => refresh(), { role: "display" });
+  const connected = useQueueStream(board?.queueId, () => refresh(), {
+    role: "display",
+    onStats: (stats) => setLiveAvgSeconds(stats.averageServiceSeconds),
+  });
 
   const loading = !board && !error;
   const current = board?.nowServing[0];
   const callKey = current ? `${current.number}-${current.calledAt}` : "none";
+  const avgSeconds = liveAvgSeconds ?? board?.averageServiceSeconds;
+  const estimatedMinutes =
+    avgSeconds && board && board.waiting.length > 0
+      ? Math.max(1, Math.round((avgSeconds * board.waiting.length) / 60))
+      : null;
   return (
     <main className={`grid min-h-dvh grid-cols-[1.6fr_1fr] bg-ink text-snow ${loading ? "skeleton-dark" : ""}`}>
       <LoadingStatus loading={loading} label={tc("loading")} />
@@ -115,6 +124,11 @@ export function Board({ code }: { code: string }) {
               ))}
               {board && board.waiting.length === 0 && <li className="text-[3vh] text-snow/60">{t("empty")}</li>}
             </ul>
+          )}
+          {estimatedMinutes !== null && (
+            <p className="mt-[2.5vh] font-mono text-[2.2vh] text-cobalt-lift tabular-nums">
+              {t("estimatedWait", { minutes: estimatedMinutes })}
+            </p>
           )}
         </div>
         {loading ? (

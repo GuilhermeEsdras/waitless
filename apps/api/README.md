@@ -49,7 +49,7 @@ service meshes, and distributed transactions. At the same time, jamming auth, ti
 streaming, and third-party push retries into one tangled ball of mud is how small backends break under
 load.
 
-`apps/api` solves both at once: it ships as **one layered Docker container** tuned for ~512 MB of RAM
+`apps/api` solves both at once: it ships as **one layered Docker container** tuned for ~512 MB of RAM with a pre-trained **Java 25 AOT Cache (JEP 514)**
 ([`Dockerfile`](Dockerfile)), while acting like cleanly separated services inside. Java 25 owns the
 hexagonal write modules (`identity`, `organizations`, `queueing`), Kotlin 2.5 owns the async/reactive
 consumers (`realtime`, `notifications`), and **Spring Modulith + ArchUnit** fail the build if any
@@ -81,12 +81,14 @@ flowchart TB
   Kafka{{"Apache Kafka<br/>+ Karapace Schema Registry"}}
   DB[("PostgreSQL 18<br/>core, notifications &amp; analytics schemas")]
 
-  subgraph Consumers["Event Consumers (Kotlin 2.5)"]
-    Realtime["realtime<br/>SSE fan-out & viewer presence"]
+  subgraph Consumers["Event Consumers & Streams (Kotlin 2.5 & Java 25)"]
+    Realtime["realtime<br/>SSE fan-out, stats &amp; viewer presence"]
     Notifications["notifications<br/>Web Push (VAPID) + Retry/DLT"]
+    Insights["insights<br/>Kafka Streams EWMA pace"]
   end
 
   Queueing -->|public API| Orgs
+  Queueing -->|public API| Insights
   Identity --> Mail
   Orgs --> Mail
   Admin -->|DemoControl &amp; QueueControl| Queueing
@@ -95,6 +97,8 @@ flowchart TB
   Queueing -->|outbox relay| Kafka
   Kafka --> Realtime
   Kafka --> Notifications
+  Kafka --> Insights
+  Insights -->|queue.stats| Kafka
   Notifications -->|Tickets SPI| Queueing
 ```
 
@@ -220,6 +224,7 @@ fun on(event: QueueEvent, @Header(KafkaHeaders.RECEIVED_TOPIC) topic: String) {
 | `admin` | Java 25 | Privacy-safe page analytics, superadmin platform governance, org/queue/account control | [`AdminController.java`](src/main/java/tech/esdras/waitless/admin/AdminController.java) |
 | `realtime` | Kotlin 2.5 | Consumes Kafka events, tracks live viewers, pushes SSE streams | [`StreamController.kt`](src/main/kotlin/tech/esdras/waitless/realtime/StreamController.kt) |
 | `notifications` | Kotlin 2.5 | Pure JDK 25 VAPID + RFC 8291 Web Push encryption, retry/DLT consumer, cleanup | [`PushController.kt`](src/main/kotlin/tech/esdras/waitless/notifications/PushController.kt) |
+| `insights` | Java 25 | Kafka Streams EWMA service-time estimator (in-memory store, zero RocksDB overhead) | [`QueueInsights.java`](src/main/java/tech/esdras/waitless/insights/QueueInsights.java) |
 | `audit` | Java 25 | Origin/IP/actor audit trail and production sliding-window rate limiter | [`AuditTrail.java`](src/main/java/tech/esdras/waitless/audit/AuditTrail.java) |
 | `mail` | Java 25 | Shared email templates in EN/PT-BR via Resend HTTP API or local Mailpit SMTP | [`MailSender.java`](src/main/java/tech/esdras/waitless/mail/MailSender.java) |
 | `errors` | Java 25 | Semantic domain error codes mapped to RFC 9457 `application/problem+json` | [`ProblemHandler.java`](src/main/java/tech/esdras/waitless/errors/ProblemHandler.java) |
@@ -229,10 +234,10 @@ fun on(event: QueueEvent, @Header(KafkaHeaders.RECEIVED_TOPIC) topic: String) {
 
 | Topic | Key | Partitions | Producer | Consumers | Status |
 |---|---|---|---|---|---|
-| `waitless.queue.events.v1` | `queueId` | 2 | `core` outbox | `realtime-*`, `waitless-notifications` | Live |
+| `waitless.queue.events.v1` | `queueId` | 2 | `core` outbox | `realtime-*`, `waitless-notifications`, `waitless-insights` | Live |
 | `waitless.queue.events.v1.notifications.retry` | `queueId` | 2 | `notifications` | `waitless-notifications.notifications.retry` | Live |
 | `waitless.queue.events.v1.notifications.dlt` | `queueId` | 2 | `notifications` | `waitless-notifications.notifications.dlt` | Live |
-| `waitless.queue.stats.v1` | `queueId` | 1 | `insights` | `realtime-*` | Phase 6 |
+| `waitless.queue.stats.v1` | `queueId` | 1 | `insights` | `realtime-*-stats` | Live |
 
 ## Deep-dive references
 
@@ -257,9 +262,10 @@ apps/api
     │   │   ├── identity/                    domain/, application/, adapter/{web,jdbc,mail}
     │   │   ├── organizations/               domain/, application/, adapter/{web,jdbc,mail}
     │   │   ├── queueing/                    domain/, application/, adapter/{web,jdbc,events,kafka}, demo/
+    │   │   ├── insights/                    QueueInsights, ServiceTimeTracker, QueueInsightsTopology
     │   │   └── admin/                       AnalyticsController, AdminController, AdminAnalyticsStore
     │   ├── kotlin/tech/esdras/waitless
-    │   │   ├── realtime/                    QueueEventsConsumer, QueuePresence, QueueStreams, StreamController
+    │   │   ├── realtime/                    QueueEventsConsumer, QueueStatsConsumer, QueuePresence, QueueStreams, StreamController
     │   │   └── notifications/               WebPushCrypto, WebPushChannel, NotificationService, NotificationConsumer
     │   └── resources
     │       ├── application.yaml             Virtual threads, local defaults, prod profile
@@ -273,6 +279,7 @@ apps/api
         │   ├── admin/AdminIT.java           Telemetry, demo controls, org governance, audit
         │   ├── audit/RateLimiterTest.java   Sliding-window rate-limiter unit tests
         │   ├── identity/SignInIT.java
+        │   ├── insights/                    QueueInsightsTopologyTest, InsightsIT
         │   ├── organizations/               PlacesIT, TeamIT
         │   ├── notifications/               NotificationsIT
         │   └── queueing/                    QueueConcurrencyIT, QueueManagementIT, DisplayPairingIT, DataRetentionIT
@@ -326,7 +333,7 @@ apps/api
 | | `GET / PATCH / DELETE /api/admin/organizations/...` | Full org detail, locations, queues, team members, invites, delete org |
 | | `GET / POST /api/admin/accounts/...` | List accounts, suspend/unsuspend, revoke active sessions |
 | | `GET /api/admin/audit` | Query origin-tracked security and governance audit trail |
-| **Meta** | `GET /v3/api-docs` & `GET /actuator/health` | OpenAPI 3.1 spec and liveness/readiness probes |
+| **Meta** | `GET /v3/api-docs` & `GET /actuator/health(/liveness)` | OpenAPI 3.1 spec, full health, and lightweight liveness probe for keep-alive monitors |
 
 </details>
 

@@ -53,6 +53,7 @@ export default function TicketPage() {
   const [leaveError, setLeaveError] = useState<unknown>();
   const [copied, setCopied] = useState(false);
   const [canShare, setCanShare] = useState(false);
+  const [liveAvgSeconds, setLiveAvgSeconds] = useState<number>();
   const previous = useRef<TicketStatus | undefined>(undefined);
 
   useEffect(() => {
@@ -81,7 +82,9 @@ export default function TicketPage() {
   }, [token, ticket]);
 
   const active = ticket ?? (error instanceof ApiError && error.code === "NETWORK" ? cached : undefined);
-  const connected = useQueueStream(active?.queueId, () => refresh());
+  const connected = useQueueStream(active?.queueId, () => refresh(), {
+    onStats: (stats) => setLiveAvgSeconds(stats.averageServiceSeconds),
+  });
 
   // "You're up": vibrate and chime once, when the status changes to CALLED.
   useEffect(() => {
@@ -141,9 +144,10 @@ export default function TicketPage() {
 
   const called = active?.status === "CALLED";
   const showingOfflineCache = !ticket && Boolean(active);
+  const avgServiceSeconds = liveAvgSeconds ?? active?.averageServiceSeconds;
   const estimatedMinutes =
-    active?.status === "WAITING" && active.averageServiceSeconds && active.ahead > 0
-      ? Math.max(1, Math.round((active.averageServiceSeconds * active.ahead) / 60))
+    active?.status === "WAITING" && avgServiceSeconds && active.ahead > 0
+      ? Math.max(1, Math.round((avgServiceSeconds * active.ahead) / 60))
       : null;
 
   return (
