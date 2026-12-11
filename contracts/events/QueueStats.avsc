@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "QueueStats",
+  "namespace": "tech.esdras.waitless.contracts.events.v1",
+  "doc": "Rolling wait-time estimate per queue, published by insights on waitless.queue.stats.v1.",
+  "fields": [
+    { "name": "queueId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "organizationId", "type": { "type": "string", "logicalType": "uuid" } },
+    { "name": "averageServiceSeconds", "type": "int" },
+    { "name": "sampleCount", "type": "int" },
+    { "name": "updatedAt", "type": { "type": "long", "logicalType": "timestamp-millis" } }
+  ]
+}

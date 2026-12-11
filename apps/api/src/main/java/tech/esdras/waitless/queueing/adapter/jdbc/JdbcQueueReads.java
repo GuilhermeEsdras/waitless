@@ -18,6 +18,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+import tech.esdras.waitless.insights.QueueInsights;
 import tech.esdras.waitless.organizations.Organizations;
 import tech.esdras.waitless.queueing.application.QueueReads;
 import tech.esdras.waitless.queueing.application.Tokens;
@@ -36,12 +37,14 @@ class JdbcQueueReads implements QueueReads {
     private final Clock clock;
     private final Organizations organizations;
     private final QueuePresence presence;
+    private final QueueInsights insights;
 
-    JdbcQueueReads(JdbcClient jdbc, Clock clock, Organizations organizations, QueuePresence presence) {
+    JdbcQueueReads(JdbcClient jdbc, Clock clock, Organizations organizations, QueuePresence presence, QueueInsights insights) {
         this.jdbc = jdbc;
         this.clock = clock;
         this.organizations = organizations;
         this.presence = presence;
+        this.insights = insights;
     }
 
     private record QueueRow(UUID id, String code, String name, String status, long sequence, String timeZone, UUID organizationId) {}
@@ -112,7 +115,8 @@ class JdbcQueueReads implements QueueReads {
                             rs.getString("desk"),
                             rs.getTimestamp("issued_at").toInstant(),
                             instant(rs, "called_at"),
-                            averageServiceSeconds(queueId, serviceDate));
+                            insights.averageServiceSeconds(queueId)
+                                    .orElseGet(() -> averageServiceSeconds(queueId, serviceDate)));
                 })
                 .optional();
     }
@@ -154,20 +158,27 @@ class JdbcQueueReads implements QueueReads {
         var queueIds = rows.stream().map(SummaryRow::id).toList();
         var desksByQueue = desksByQueue(queueIds);
         var viewersByQueue = presence.viewersForAll(queueIds);
+        var insightsByQueue = insights.averageServiceSeconds(queueIds);
 
         return rows.stream()
-                .map(r -> new QueueSummary(
-                        r.code(),
-                        r.name(),
-                        r.prefix(),
-                        r.status(),
-                        r.locationId(),
-                        r.waiting(),
-                        r.served(),
-                        r.staffLink(),
-                        desksByQueue.getOrDefault(r.id(), List.of()),
-                        viewersByQueue.getOrDefault(r.id(), 0),
-                        r.paceCount() >= MIN_SAMPLES_FOR_PACE && r.paceAvg() != null ? (int) Math.round(r.paceAvg()) : null))
+                .map(r -> {
+                    Integer pace = insightsByQueue.get(r.id());
+                    if (pace == null && r.paceCount() >= MIN_SAMPLES_FOR_PACE && r.paceAvg() != null) {
+                        pace = (int) Math.round(r.paceAvg());
+                    }
+                    return new QueueSummary(
+                            r.code(),
+                            r.name(),
+                            r.prefix(),
+                            r.status(),
+                            r.locationId(),
+                            r.waiting(),
+                            r.served(),
+                            r.staffLink(),
+                            desksByQueue.getOrDefault(r.id(), List.of()),
+                            viewersByQueue.getOrDefault(r.id(), 0),
+                            pace);
+                })
                 .toList();
     }
 
@@ -224,7 +235,7 @@ class JdbcQueueReads implements QueueReads {
                 .single();
         return new Board(queue.id().toString(), queue.code(), queue.name(), QueueStatus.valueOf(queue.status()),
                 queue.sequence(), nowServing, waiting, served, presence.viewersFor(queue.id()),
-                averageServiceSeconds(queue.id(), day));
+                insights.averageServiceSeconds(queue.id()).orElseGet(() -> averageServiceSeconds(queue.id(), day)));
     }
 
     private @Nullable Integer averageServiceSeconds(UUID queueId, LocalDate day) {

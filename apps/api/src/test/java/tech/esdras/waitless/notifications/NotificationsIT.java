@@ -73,6 +73,8 @@ class NotificationsIT {
         registry.add("waitless.push.subject", () -> "mailto:test@esdras.tech");
         registry.add("waitless.notifications.retry-attempts", () -> "3");
         registry.add("waitless.notifications.retry-delay-ms", () -> "250");
+        registry.add("spring.kafka.streams.auto-startup", () -> "false");
+        registry.add("spring.kafka.consumer.auto-offset-reset", () -> "earliest");
     }
 
     @AfterAll

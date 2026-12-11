@@ -12,9 +12,17 @@ export type QueueUpdate = {
   occurredAt: string;
 };
 
+export type QueueStatsUpdate = {
+  queueId: string;
+  averageServiceSeconds: number;
+  sampleCount: number;
+  updatedAt: string;
+};
+
 export type StreamOptions = {
   role?: "viewer" | "staff" | "display";
   onViewers?: (count: number) => void;
+  onStats?: (stats: QueueStatsUpdate) => void;
 };
 
 /**
@@ -31,6 +39,8 @@ export function useQueueStream(
   callback.current = onUpdate;
   const viewersCallback = useRef(options?.onViewers);
   viewersCallback.current = options?.onViewers;
+  const statsCallback = useRef(options?.onStats);
+  statsCallback.current = options?.onStats;
   const role = options?.role ?? "viewer";
 
   useEffect(() => {
@@ -47,6 +57,14 @@ export function useQueueStream(
       try {
         const data = JSON.parse((event as MessageEvent).data) as { viewers: number };
         viewersCallback.current?.(data.viewers);
+      } catch {
+        // Ignore malformed payloads.
+      }
+    });
+    source.addEventListener("stats", (event) => {
+      try {
+        const data = JSON.parse((event as MessageEvent).data) as QueueStatsUpdate;
+        statsCallback.current?.(data);
       } catch {
         // Ignore malformed payloads.
       }

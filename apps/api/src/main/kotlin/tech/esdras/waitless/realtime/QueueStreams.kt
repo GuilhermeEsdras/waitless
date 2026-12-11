@@ -48,7 +48,15 @@ class QueueStreams : QueuePresence {
 
     fun broadcast(update: QueueUpdate) {
         val set = viewers[update.queueId] ?: return
-        val event = SseEmitter.event().id(update.sequence.toString()).name("queue").data(update)
+        sendToSet(update.queueId, set, SseEmitter.event().id(update.sequence.toString()).name("queue").data(update))
+    }
+
+    fun broadcastStats(stats: QueueStatsUpdate) {
+        val set = viewers[stats.queueId] ?: return
+        sendToSet(stats.queueId, set, SseEmitter.event().name("stats").data(stats))
+    }
+
+    private fun sendToSet(queueId: UUID, set: MutableSet<Connection>, event: SseEmitter.SseEventBuilder) {
         var viewerDropped = false
         set.forEach { connection ->
             try {
@@ -57,11 +65,11 @@ class QueueStreams : QueuePresence {
                 if (set.remove(connection) && connection.role == "viewer") {
                     viewerDropped = true
                 }
-                log.debug("Dropped a closed stream for queue {}", update.queueId)
+                log.debug("Dropped a closed stream for queue {}", queueId)
             }
         }
         if (viewerDropped) {
-            broadcastViewers(update.queueId, set)
+            broadcastViewers(queueId, set)
         }
     }
 

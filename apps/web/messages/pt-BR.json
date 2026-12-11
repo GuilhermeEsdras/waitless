@@ -310,13 +310,15 @@
     "tvSeen": "Vista por último {time}",
     "tvUnpair": "Desparear",
     "tvUnpairConfirm": "Desparear esta TV? Ela volta a mostrar um código.",
-    "poster": "Cartaz"
+    "poster": "Cartaz",
+    "pace": "~{minutes} min / senha"
   },
   "display": {
     "nowServing": "Atendendo",
     "next": "Próximas",
     "join": "Escaneie para entrar na fila",
     "empty": "Ninguém esperando",
+    "estimatedWait": "Espera est. ~{minutes} min",
     "pairTitle": "Parear esta tela",
     "pairStep1": "No celular, abra o console da fila.",
     "pairStep2": "Em Telas de TV, digite este código:",

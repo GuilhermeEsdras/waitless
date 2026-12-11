@@ -30,6 +30,9 @@ spring:
       properties:
         spring.deserializer.value.delegate.class: io.confluent.kafka.serializers.KafkaAvroDeserializer
         specific.avro.reader: true
+    streams:
+      application-id: ${KAFKA_STREAMS_APP_ID:waitless-insights}
+      auto-startup: true
     properties:
       schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8081}
   modulith:
