@@ -27,6 +27,22 @@ test("Go route handlers serve live JSON status, dynamic SVG badges, and the /sta
   expect(demoSvg).toContain("<svg");
   expect(demoSvg).toContain("DEMO42");
 
+  const coverDarkEn = await request.get("/waitless/api/cover?theme=dark&lang=en");
+  expect(coverDarkEn.status()).toBe(200);
+  expect(coverDarkEn.headers()["content-type"]).toContain("image/svg+xml");
+  const coverDarkText = await coverDarkEn.text();
+  expect(coverDarkText).toContain("<svg");
+  expect(coverDarkText).toContain("Leave the line.");
+  expect(coverDarkText).toContain("DEMO42");
+
+  const coverLightPt = await request.get("/waitless/api/cover?theme=light&lang=pt-BR");
+  expect(coverLightPt.status()).toBe(200);
+  expect(coverLightPt.headers()["content-type"]).toContain("image/svg+xml");
+  const coverLightText = await coverLightPt.text();
+  expect(coverLightText).toContain("<svg");
+  expect(coverLightText).toContain("Saia da fila.");
+  expect(coverLightText).toContain("Sem perder a vez.");
+
   await page.goto("/waitless/status");
   await expect(page.getByRole("heading", { name: "System status" })).toBeVisible();
   await expect(page.getByText("All systems operational")).toBeVisible();

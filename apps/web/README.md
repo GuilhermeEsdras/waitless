@@ -165,7 +165,7 @@ renders incoming Web Push alerts:
 | `/for` & `/for/{slug}` | SEO use-case guides (`barbershops`, `clinics`, `food-trucks`, `events`) | No | [`app/for/page.tsx`](app/for/page.tsx) |
 | `/docs` | Public engineering overview | No | [`app/docs/page.tsx`](app/docs/page.tsx) |
 | `/status` | Branded live status, cold-wake probe, keep-alive liveness latency, SVG badge previews | 30s (5s waking) | [`app/status/page.tsx`](app/status/page.tsx) |
-| `/api/status` & `/api/badge/{code}` | Go 1.26 Route Handlers (`route.go`) probing backend health/demo and rendering flat-square SVGs | Live (`Go`) | [`app/api/status/route.go`](app/api/status/route.go) |
+| `/api/status`, `/api/badge/{code}` & `/api/cover` | Go 1.26 Route Handlers (`route.go`) probing backend health/demo, rendering flat-square badges, and serving the live dark/light SVG cover | Live (`Go`) | [`app/api/status/route.go`](app/api/status/route.go) |
 | `/robots.txt` & `/sitemap.xml` | Dynamic crawler rules and canonical URL index under `/waitless` | No | [`app/sitemap.ts`](app/sitemap.ts) |
 | `/app` | Owner/manager dashboard: onboarding, rename, locations, recent activity | No | [`app/app/page.tsx`](app/app/page.tsx) |
 | `/app/team` | Team directory, roles, invites | No | [`app/app/team/page.tsx`](app/app/team/page.tsx) |
@@ -190,7 +190,7 @@ renders incoming Web Push alerts:
 ```text
 apps/web
 ├── app/                       App Router pages (incl. /status, /for, /for/[slug], robots.ts, sitemap.ts),
-│                              Go Route Handlers (api/status/route.go, api/badge/[code]/route.go),
+│                              Go Route Handlers (api/status/route.go, api/badge/[code]/route.go, api/cover/route.go),
 │                              globals.css, motion.css, manifest.ts, not-found.tsx, error.tsx
 ├── internal/waitlessapi/      Go 1.26 shared HTTP health/board prober and SVG badge generator
 ├── components/
@@ -272,7 +272,7 @@ Running `pnpm generate` executes three steps cleanly in order:
 ```bash
 pnpm --dir apps/web install
 pnpm --dir apps/web dev             # http://localhost:3000/waitless
-cd apps/web && go vet ./internal/... ./app/api/status && go vet "./app/api/badge/[code]/route.go"
+cd apps/web && go test ./internal/... && go vet ./internal/... ./app/api/status ./app/api/cover && go vet "./app/api/badge/[code]/route.go"
 pnpm --dir apps/web check:messages  # Verify EN and PT-BR translation keys match
 pnpm --dir apps/web typecheck       # Regenerates tokens/schema/sw + runs tsc
 pnpm --dir apps/web build           # Production Next.js build
