@@ -17,7 +17,7 @@
     "themeDark": "Escuro",
     "themeToggle": "Tema escuro",
     "languageLabel": "Idioma",
-    "wakingServer": "Acordando o servidor da API, aguarde um instante...",
+    "wakingServer": "Conectando ao servidor, só um instante...",
     "statusLink": "Ver status"
   },
   "errors": {
@@ -193,8 +193,8 @@
       "source": "Ver o módulo de tempo real"
     },
     "web": {
-      "title": "Celular, balcão e TV com Next.js",
-      "body": "Next.js, React e TypeScript compõem a tela da senha, o painel do atendente e o painel da TV. O navegador consulta o estado atual na API e repete a consulta quando recebe um evento ou se reconecta.",
+      "title": "Celular, balcão e TV com Next.js e Go",
+      "body": "Next.js 16.5, React e TypeScript dão vida à tela da senha, ao painel do atendente e à TV, enquanto rotas nativas em Go entregam status e badges ao vivo. O navegador consulta a API e atualiza a tela a cada novo evento.",
       "source": "Ver o app web"
     }
   },
@@ -512,7 +512,7 @@
     "engineering": "Engenharia",
     "engineeringBody": "Como é construído: eventos, Kafka, PostgreSQL e os testes que seguram tudo.",
     "status": "Status do sistema",
-    "statusBody": "Saúde da API ao vivo, latência do keep-alive, fila demo e badges SVG.",
+    "statusBody": "Disponibilidade da plataforma em tempo real, tempos de resposta, fila demo e badges ao vivo.",
     "source": "Código-fonte",
     "sourceBody": "Cada linha está aberta no GitHub.",
     "story": "A ideia",
@@ -1028,18 +1028,18 @@
   "status": {
     "back": "← Voltar ao início",
     "title": "Status do sistema",
-    "lead": "Telemetria ao vivo servida por Route Handlers em Go. Substitui a tela genérica de boot da hospedagem por sondas claras, detecção de cold start e badges SVG.",
+    "lead": "Disponibilidade em tempo real, tempos de resposta e badges ao vivo da plataforma Waitless.",
     "loading": "Verificando status do sistema",
     "refresh": "Verificar de novo",
     "checking": "Verificando...",
-    "runtimeTag": "Servido em {runtime} via route.go",
+    "runtimeTag": "Servido em {runtime} · route.go",
     "lastChecked": "Última verificação às {time}",
-    "fetchError": "Não foi possível consultar a rota de status agora.",
+    "fetchError": "Não foi possível atualizar o status agora. Tente novamente em instantes.",
     "latency": "{ms} ms de ida e volta",
     "demoMetrics": "{status} · {waiting} esperando",
     "demoMetricsWithPace": "{status} · {waiting} esperando · ritmo médio ~{seconds}s",
     "badgesTitle": "Badges SVG ao vivo",
-    "badgesLead": "Gerados direto em Go com cache de borda de 15 segundos. Prontos para qualquer README ou painel.",
+    "badgesLead": "Selos de status e de fila gerados em tempo real com Go. Prontos para incorporar em sites, painéis ou READMEs.",
     "badgeStatusTitle": "Status da API Waitless",
     "badgeDemoTitle": "Fila pública DEMO42",
     "copyMarkdown": "Copiar Markdown",
@@ -1047,38 +1047,38 @@
     "overall": {
       "operational": {
         "label": "Todos os serviços operacionais",
-        "body": "A API Spring Boot, a sonda liveness e a fila pública DEMO42 estão respondendo normalmente."
+        "body": "A API do Waitless, a verificação de disponibilidade e a fila pública DEMO42 estão funcionando normalmente."
       },
       "waking": {
-        "label": "Servidor da API acordando",
-        "body": "O container gratuito entrou em repouso por ociosidade e está iniciando agora ({seconds}s). Atualizando automaticamente a cada 5 segundos."
+        "label": "Iniciando o servidor",
+        "body": "O servidor está sendo iniciado agora ({seconds}s). Esta página atualiza automaticamente a cada 5 segundos."
       },
       "degraded": {
-        "label": "Parcialmente degradado",
-        "body": "Uma das sondas do backend retornou resposta parcial ou degradada."
+        "label": "Serviço parcialmente instável",
+        "body": "Uma das verificações da plataforma retornou resposta parcial. Tentando novamente automaticamente."
       },
       "down": {
-        "label": "Serviço indisponível",
-        "body": "A API não respondeu a tempo. Confira o monitor de keep-alive ou tente novamente em instantes."
+        "label": "Serviço temporariamente indisponível",
+        "body": "A API não respondeu a tempo. Tente verificar novamente em alguns segundos."
       }
     },
     "cards": {
       "api": {
         "title": "API Waitless",
-        "body": "Endpoint principal de prontidão Spring Boot cobrindo PostgreSQL, Kafka e módulos do sistema."
+        "body": "Serviço principal em Spring Boot que gerencia filas, senhas, banco PostgreSQL e eventos no Kafka."
       },
       "liveness": {
-        "title": "Sonda liveness",
-        "body": "Endpoint leve recomendado para UptimeRobot ou cron-job.org manter o servidor acordado sem depender de brokers."
+        "title": "Disponibilidade (liveness)",
+        "body": "Verificação rápida que confirma que a aplicação está ativa e pronta para receber requisições."
       },
       "demo": {
         "title": "Fila de demonstração (DEMO42)",
-        "body": "Fila pública atendida continuamente por um robô para validar emissão de senhas e SSE ao vivo.",
+        "body": "Fila pública interativa rodando continuamente para qualquer pessoa testar senhas e atualizações ao vivo.",
         "cta": "Abrir fila demo →"
       },
       "goEdge": {
-        "title": "Route Handlers em Go",
-        "body": "Endpoints nativos net/http compilados com Next.js 16.5 Turbopack para status e renderização SVG."
+        "title": "Rotas nativas em Go",
+        "body": "Endpoints nativos em Go integrados ao Next.js 16.5 para checagem de status em tempo real e geração de badges SVG."
       }
     }
   }

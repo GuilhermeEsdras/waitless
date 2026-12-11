@@ -34,8 +34,12 @@
   <img alt="Apache Kafka" src="https://img.shields.io/badge/Apache_Kafka-4-231F20?logo=apachekafka&logoColor=white">
   <img alt="PostgreSQL 18" src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white">
   <img alt="Next.js 16.5" src="https://img.shields.io/badge/Next.js-16.5-000000?logo=nextdotjs&logoColor=white">
-  <a href="https://lab.esdras.tech/waitless/status"><img alt="Status da API" src="https://lab.esdras.tech/waitless/api/badge/status"></a>
   <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-2f4ae0"></a>
+</p>
+
+<p align="center">
+  <a href="https://lab.esdras.tech/waitless/status"><img alt="Status da API" src="https://lab.esdras.tech/waitless/api/badge/status"></a>
+  <a href="https://lab.esdras.tech/waitless/join/DEMO42"><img alt="Fila Demo ao Vivo" src="https://lab.esdras.tech/waitless/api/badge/DEMO42"></a>
 </p>
 
 <p align="center">

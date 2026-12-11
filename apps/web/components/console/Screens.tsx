@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { SkeletonArea } from "@/components/Skeleton";
+import { Spinner } from "@/components/Spinner";
 import { displays, type PairedDisplay, type StaffAuth } from "@/lib/api";
 
 /** TVs that show this queue: pair one with the code on its screen, or unpair it. */
@@ -13,7 +14,8 @@ export function Screens({ code, access }: { code: string; access: StaffAuth }) {
   const locale = useLocale();
   const [list, setList] = useState<PairedDisplay[]>();
   const [pairingCode, setPairingCode] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const busy = busyAction !== null;
   const [error, setError] = useState<unknown>();
   const [notice, setNotice] = useState("");
   const [url, setUrl] = useState("");
@@ -24,8 +26,8 @@ export function Screens({ code, access }: { code: string; access: StaffAuth }) {
     setUrl(`${window.location.host}/waitless/display`);
   }, [load]);
 
-  async function run(action: () => Promise<unknown>, done?: string) {
-    setBusy(true);
+  async function run(key: string, action: () => Promise<unknown>, done?: string) {
+    setBusyAction(key);
     setError(undefined);
     setNotice("");
     try {
@@ -35,7 +37,7 @@ export function Screens({ code, access }: { code: string; access: StaffAuth }) {
     } catch (e) {
       setError(e);
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   }
 
@@ -64,7 +66,7 @@ export function Screens({ code, access }: { code: string; access: StaffAuth }) {
           className="flex flex-wrap items-end gap-3"
           onSubmit={(e) => {
             e.preventDefault();
-            run(() => displays.pair(code, access, pairingCode), t("tvPaired")).then(() => setPairingCode(""));
+            run("pair", () => displays.pair(code, access, pairingCode), t("tvPaired")).then(() => setPairingCode(""));
           }}
         >
           <label className="grid flex-1 gap-2">
@@ -81,7 +83,8 @@ export function Screens({ code, access }: { code: string; access: StaffAuth }) {
               onChange={(e) => setPairingCode(e.target.value)}
             />
           </label>
-          <button className="btn btn-quiet" disabled={busy}>
+          <button className="btn btn-quiet" disabled={busy} aria-busy={busyAction === "pair"}>
+            {busyAction === "pair" && <Spinner className="size-3.5" />}
             {t("tvPair")}
           </button>
         </form>
@@ -115,12 +118,14 @@ export function Screens({ code, access }: { code: string; access: StaffAuth }) {
                 </div>
                 <button
                   type="button"
-                  className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
                   disabled={busy}
+                  aria-busy={busyAction === `unpair-${display.id}`}
                   onClick={() => {
-                    if (window.confirm(t("tvUnpairConfirm"))) run(() => displays.unpair(code, access, display.id));
+                    if (window.confirm(t("tvUnpairConfirm"))) run(`unpair-${display.id}`, () => displays.unpair(code, access, display.id));
                   }}
                 >
+                  {busyAction === `unpair-${display.id}` && <Spinner className="size-3.5" />}
                   {t("tvUnpair")}
                 </button>
               </li>

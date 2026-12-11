@@ -11,6 +11,7 @@ import {
   type Role,
 } from "@/lib/api";
 import { QUEUE_STATUS_STYLE, toQueueStatus } from "@/components/admin/queueStatus";
+import { Spinner } from "@/components/Spinner";
 
 const ROLES: Role[] = ["OWNER", "MANAGER", "STAFF"];
 
@@ -329,7 +330,8 @@ export function AdminOrgDetailPanel({
                 <option value="en">{tp("languageen")}</option>
                 <option value="pt-BR">{tp("languagept-BR")}</option>
               </select>
-              <button type="submit" className="btn btn-primary min-h-9 px-3 text-xs" disabled={busyKey === "create-loc"}>
+              <button type="submit" className="btn btn-primary min-h-9 px-3 text-xs" disabled={busyKey === "create-loc"} aria-busy={busyKey === "create-loc"}>
+                {busyKey === "create-loc" && <Spinner className="size-3" />}
                 {t("save")}
               </button>
             </div>
@@ -369,7 +371,8 @@ export function AdminOrgDetailPanel({
                         <option value="pt-BR">{tp("languagept-BR")}</option>
                       </select>
                       <div className="flex items-center gap-1.5">
-                        <button type="submit" className="btn btn-primary min-h-9 px-3 text-xs" disabled={busy}>
+                        <button type="submit" className="btn btn-primary min-h-9 px-3 text-xs" disabled={busy} aria-busy={busy}>
+                          {busy && <Spinner className="size-3" />}
                           {t("save")}
                         </button>
                         <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" onClick={() => setEditingLocId(null)}>
@@ -456,7 +459,8 @@ export function AdminOrgDetailPanel({
                 value={newQueuePrefix}
                 onChange={(e) => setNewQueuePrefix(e.target.value.toUpperCase())}
               />
-              <button type="submit" className="btn btn-primary min-h-9 px-3 text-xs" disabled={busyKey === "create-queue"}>
+              <button type="submit" className="btn btn-primary min-h-9 px-3 text-xs" disabled={busyKey === "create-queue"} aria-busy={busyKey === "create-queue"}>
+                {busyKey === "create-queue" && <Spinner className="size-3" />}
                 {t("save")}
               </button>
             </div>
@@ -489,7 +493,8 @@ export function AdminOrgDetailPanel({
                         onChange={(e) => setEditQueueDesks(e.target.value)}
                       />
                       <div className="flex items-center gap-1.5">
-                        <button type="submit" className="btn btn-primary min-h-9 px-3 text-xs" disabled={busy}>
+                        <button type="submit" className="btn btn-primary min-h-9 px-3 text-xs" disabled={busy} aria-busy={busy}>
+                          {busy && <Spinner className="size-3" />}
                           {t("save")}
                         </button>
                         <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" onClick={() => setEditingQueueCode(null)}>
@@ -612,7 +617,8 @@ export function AdminOrgDetailPanel({
                     </option>
                   ))}
                 </select>
-                <button type="submit" className="btn btn-primary min-h-9 px-3 text-xs" disabled={busyKey === "add-member"}>
+                <button type="submit" className="btn btn-primary min-h-9 px-3 text-xs" disabled={busyKey === "add-member"} aria-busy={busyKey === "add-member"}>
+                  {busyKey === "add-member" && <Spinner className="size-3" />}
                   {t("save")}
                 </button>
               </div>
@@ -654,8 +660,10 @@ export function AdminOrgDetailPanel({
                         type="button"
                         className="btn btn-quiet min-h-8 px-2.5 text-xs text-danger"
                         disabled={busy}
+                        aria-busy={busy}
                         onClick={() => void handleRemoveMember(m.accountId, m.email)}
                       >
+                        {busy && <Spinner className="size-3" />}
                         {t("actionRemove")}
                       </button>
                     </div>
@@ -680,8 +688,10 @@ export function AdminOrgDetailPanel({
                         type="button"
                         className="btn btn-quiet min-h-7 px-2 text-xs text-danger"
                         disabled={busy}
+                        aria-busy={busy}
                         onClick={() => void handleRevokeInvite(inv.id, inv.email)}
                       >
+                        {busy && <Spinner className="size-3" />}
                         {t("actionRevokeInvite")}
                       </button>
                     </li>

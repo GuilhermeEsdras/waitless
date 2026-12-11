@@ -9,6 +9,7 @@ import { Header } from "@/components/Header";
 import { LineDots } from "@/components/LineDots";
 import { PushToggle } from "@/components/PushToggle";
 import { TicketSkeleton } from "@/components/Skeleton";
+import { Spinner } from "@/components/Spinner";
 import { Ticket, type TicketState } from "@/components/Ticket";
 import { ApiError, api, type TicketStatus, type TicketView } from "@/lib/api";
 import { appUrl, myTickets, ticketCache } from "@/lib/storage";
@@ -229,7 +230,14 @@ export default function TicketPage() {
                 </div>
                 <span className="sr-only" aria-live="polite">{copied ? t("linkCopied") : ""}</span>
                 <ErrorNote error={leaveError} />
-                <button type="button" className="btn btn-quiet mt-6 w-full" disabled={leaving || showingOfflineCache} onClick={leave}>
+                <button
+                  type="button"
+                  className="btn btn-quiet mt-6 w-full"
+                  disabled={leaving || showingOfflineCache}
+                  aria-busy={leaving}
+                  onClick={leave}
+                >
+                  {leaving && <Spinner />}
                   {leaving ? t("leaving") : t("leave")}
                 </button>
               </>

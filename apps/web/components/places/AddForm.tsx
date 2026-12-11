@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
+import { Spinner } from "@/components/Spinner";
 
 /** A one-field form that adds something (a queue, a location) and clears itself. */
 export function AddForm({
@@ -42,7 +43,8 @@ export function AddForm({
         <span className="font-medium">{label}</span>
         <span className="flex gap-2">
           <input className="field" required maxLength={60} value={name} placeholder={placeholder} onChange={(e) => setName(e.target.value)} />
-          <button className="btn btn-quiet shrink-0" disabled={busy}>
+          <button className="btn btn-quiet shrink-0" disabled={busy} aria-busy={busy}>
+            {busy && <Spinner className="size-3.5" />}
             {busy ? t("adding") : t("add")}
           </button>
         </span>

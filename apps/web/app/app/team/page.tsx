@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
 import { TeamSkeleton } from "@/components/Skeleton";
+import { Spinner } from "@/components/Spinner";
 import { auth, canGrant, type Organization, places, type Role, type Session, team, type Team } from "@/lib/api";
 import { currentOrganization } from "@/lib/storage";
 
@@ -25,7 +26,8 @@ export default function TeamPage() {
   const [error, setError] = useState<unknown>();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<Role>("STAFF");
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const busy = busyAction !== null;
   const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
@@ -49,8 +51,8 @@ export default function TeamPage() {
     load();
   }, [load]);
 
-  async function run(action: () => Promise<unknown>, after?: () => void) {
-    setBusy(true);
+  async function run(key: string, action: () => Promise<unknown>, after?: () => void) {
+    setBusyAction(key);
     setError(undefined);
     try {
       await action();
@@ -59,7 +61,7 @@ export default function TeamPage() {
     } catch (e) {
       setError(e);
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   }
 
@@ -110,7 +112,7 @@ export default function TeamPage() {
                           aria-label={`${t("role")}: ${label}`}
                           value={member.role}
                           disabled={busy}
-                          onChange={(e) => run(() => team.changeRole(csrf, organization.id, member.accountId, e.target.value as Role))}
+                          onChange={(e) => run(`role-${member.accountId}`, () => team.changeRole(csrf, organization.id, member.accountId, e.target.value as Role))}
                         >
                           {ROLES.map((r) => (
                             <option key={r} value={r}>
@@ -124,13 +126,15 @@ export default function TeamPage() {
                       {manageable && (
                         <button
                           type="button"
-                          className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
+                          className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
                           disabled={busy}
+                          aria-busy={busyAction === `remove-${member.accountId}`}
                           onClick={() => {
                             if (window.confirm(t("removeConfirm", { name: label })))
-                              run(() => team.remove(csrf, organization.id, member.accountId));
+                              run(`remove-${member.accountId}`, () => team.remove(csrf, organization.id, member.accountId));
                           }}
                         >
+                          {busyAction === `remove-${member.accountId}` && <Spinner className="size-3.5" />}
                           {t("remove")}
                         </button>
                       )}
@@ -149,6 +153,7 @@ export default function TeamPage() {
                   onSubmit={(e) => {
                     e.preventDefault();
                     run(
+                      "invite",
                       () => team.invite(csrf, organization.id, email, role, locale),
                       () => {
                         setNotice(t("sent", { email: email.trim().toLowerCase() }));
@@ -185,8 +190,9 @@ export default function TeamPage() {
                       ))}
                     </fieldset>
                   )}
-                  <button className="btn btn-primary" disabled={busy}>
-                    {busy ? t("sending") : t("send")}
+                  <button className="btn btn-primary" disabled={busy} aria-busy={busyAction === "invite"}>
+                    {busyAction === "invite" && <Spinner />}
+                    {busyAction === "invite" ? t("sending") : t("send")}
                   </button>
                 </form>
               </section>
@@ -208,10 +214,12 @@ export default function TeamPage() {
                       {canGrant(mine, invite.role) && (
                         <button
                           type="button"
-                          className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
+                          className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
                           disabled={busy}
-                          onClick={() => run(() => team.revoke(csrf, invite.id))}
+                          aria-busy={busyAction === `revoke-${invite.id}`}
+                          onClick={() => run(`revoke-${invite.id}`, () => team.revoke(csrf, invite.id))}
                         >
+                          {busyAction === `revoke-${invite.id}` && <Spinner className="size-3.5" />}
                           {t("cancelInvite")}
                         </button>
                       )}
@@ -224,17 +232,20 @@ export default function TeamPage() {
             <p className="mt-12 border-t border-hairline pt-6">
               <button
                 type="button"
-                className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
                 disabled={busy}
+                aria-busy={busyAction === "leave"}
                 onClick={() => {
                   const me = data.members.find((m) => m.you);
                   if (me && window.confirm(t("leaveConfirm", { organization: organization.name })))
                     run(
+                      "leave",
                       () => team.remove(csrf, organization.id, me.accountId),
                       () => router.replace("/app"),
                     );
                 }}
               >
+                {busyAction === "leave" && <Spinner className="size-3.5" />}
                 {t("leave")}
               </button>
             </p>

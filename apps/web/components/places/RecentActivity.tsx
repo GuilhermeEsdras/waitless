@@ -1,6 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { Spinner } from "@/components/Spinner";
 import { type ActivityItem } from "@/lib/api";
 
 const STATUS_STYLE: Record<ActivityItem["status"], string> = {
@@ -17,11 +19,21 @@ export function RecentActivity({
   onRefresh,
 }: {
   items: ActivityItem[];
-  onRefresh: () => void;
+  onRefresh: () => Promise<unknown> | void;
 }) {
   const t = useTranslations("places");
   const tc = useTranslations("console");
   const locale = useLocale();
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function refresh() {
+    setRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   const formatTime = (iso: string) =>
     new Date(iso).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -35,7 +47,14 @@ export function RecentActivity({
           </h2>
           <p className="mt-1 text-sm text-fg-muted">{t("activityLead")}</p>
         </div>
-        <button type="button" className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-fg" onClick={onRefresh}>
+        <button
+          type="button"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-fg"
+          disabled={refreshing}
+          aria-busy={refreshing}
+          onClick={() => void refresh()}
+        >
+          {refreshing && <Spinner className="size-3.5" />}
           {t("refresh")}
         </button>
       </div>

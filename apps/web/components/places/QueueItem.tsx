@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
+import { Spinner } from "@/components/Spinner";
 import { places, type QueueSummary } from "@/lib/api";
 import { appUrl } from "@/lib/storage";
 
@@ -26,7 +27,8 @@ export function QueueItem({
   const [desks, setDesks] = useState<string[]>(queue.desks);
   const [newDesk, setNewDesk] = useState("");
   const [copied, setCopied] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const busy = busyAction !== null;
   const [error, setError] = useState<unknown>();
 
   useEffect(() => {
@@ -34,8 +36,8 @@ export function QueueItem({
     setDesks(queue.desks);
   }, [queue.name, queue.desks]);
 
-  async function run(action: () => Promise<unknown>) {
-    setBusy(true);
+  async function run(key: string, action: () => Promise<unknown>) {
+    setBusyAction(key);
     setError(undefined);
     try {
       await action();
@@ -43,7 +45,7 @@ export function QueueItem({
     } catch (e) {
       setError(e);
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   }
 
@@ -57,13 +59,13 @@ export function QueueItem({
     const next = [...desks, trimmed];
     setDesks(next);
     setNewDesk("");
-    run(() => places.updateQueue(csrfToken, queue.code, { desks: next }));
+    run("add-desk", () => places.updateQueue(csrfToken, queue.code, { desks: next }));
   }
 
   function removeDesk(target: string) {
     const next = desks.filter((d) => d !== target);
     setDesks(next);
-    run(() => places.updateQueue(csrfToken, queue.code, { desks: next }));
+    run(`rm-desk-${target}`, () => places.updateQueue(csrfToken, queue.code, { desks: next }));
   }
 
   const paceMinutes = queue.averageServiceSeconds ? Math.max(1, Math.round(queue.averageServiceSeconds / 60)) : null;
@@ -144,14 +146,15 @@ export function QueueItem({
               className="flex flex-wrap items-end gap-3"
               onSubmit={(e) => {
                 e.preventDefault();
-                run(() => places.updateQueue(csrfToken, queue.code, { name }));
+                run("rename", () => places.updateQueue(csrfToken, queue.code, { name }));
               }}
             >
               <label className="grid flex-1 gap-2">
                 <span className="font-medium text-fg">{t("name")}</span>
                 <input className="field min-h-11" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
               </label>
-              <button className="btn btn-quiet min-h-11" disabled={busy || name.trim() === queue.name}>
+              <button className="btn btn-quiet min-h-11" disabled={busy || name.trim() === queue.name} aria-busy={busyAction === "rename"}>
+                {busyAction === "rename" && <Spinner className="size-3.5" />}
                 {t("save")}
               </button>
             </form>
@@ -203,8 +206,10 @@ export function QueueItem({
                   type="button"
                   className="btn btn-quiet min-h-11"
                   disabled={busy || !newDesk.trim() || desks.length >= MAX_DESKS}
+                  aria-busy={busyAction === "add-desk"}
                   onClick={addDesk}
                 >
+                  {busyAction === "add-desk" && <Spinner className="size-3.5" />}
                   {t("addDesk")}
                 </button>
               </div>
@@ -214,12 +219,14 @@ export function QueueItem({
             <ErrorNote error={error} />
             <button
               type="button"
-              className="w-fit font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
+              className="inline-flex w-fit items-center gap-1.5 font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
               disabled={busy}
+              aria-busy={busyAction === "archive"}
               onClick={() => {
-                if (window.confirm(t("archiveConfirm", { name: queue.name }))) run(() => places.archiveQueue(csrfToken, queue.code));
+                if (window.confirm(t("archiveConfirm", { name: queue.name }))) run("archive", () => places.archiveQueue(csrfToken, queue.code));
               }}
             >
+              {busyAction === "archive" && <Spinner className="size-3.5" />}
               {t("archive")}
             </button>
           </div>

@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { AdminOrgDetailPanel } from "@/components/admin/AdminOrgDetailPanel";
+import { Spinner } from "@/components/Spinner";
 import { admin, type AdminOrgItem } from "@/lib/api";
 
 type OrgFilter = "all" | "real" | "guest";
@@ -32,7 +33,7 @@ export function AdminOrgsTab({
   const [expandedId, setExpandedId] = useState<string | null>(initialSelectedId ?? null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState("");
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [busyAction, setBusyAction] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialSelectedId) {
@@ -60,7 +61,7 @@ export function AdminOrgsTab({
   async function saveRename(e: React.FormEvent, id: string) {
     e.preventDefault();
     if (!draftName.trim()) return;
-    setBusyId(id);
+    setBusyAction(`${id}:rename`);
     try {
       await admin.renameOrganization(csrf, id, draftName.trim());
       setEditingId(null);
@@ -70,13 +71,13 @@ export function AdminOrgsTab({
     } catch (err) {
       onError(err);
     } finally {
-      setBusyId(null);
+      setBusyAction(null);
     }
   }
 
   async function remove(org: AdminOrgItem) {
     if (!window.confirm(t("orgDeleteConfirm", { name: org.name }))) return;
-    setBusyId(org.id);
+    setBusyAction(`${org.id}:delete`);
     try {
       await admin.deleteOrganization(csrf, org.id);
       if (expandedId === org.id) {
@@ -89,7 +90,7 @@ export function AdminOrgsTab({
     } catch (err) {
       onError(err);
     } finally {
-      setBusyId(null);
+      setBusyAction(null);
     }
   }
 
@@ -139,7 +140,7 @@ export function AdminOrgsTab({
       ) : (
         <ul className="grid gap-3">
           {items.map((org) => {
-            const busy = busyId === org.id;
+            const busy = busyAction?.startsWith(`${org.id}:`) ?? false;
             const isEditing = editingId === org.id;
             return (
               <li key={org.id} className="rounded-lg bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]">
@@ -152,7 +153,8 @@ export function AdminOrgsTab({
                       onChange={(e) => setDraftName(e.target.value)}
                       autoFocus
                     />
-                    <button type="submit" className="btn btn-primary min-h-10 px-4 text-xs" disabled={busy}>
+                    <button type="submit" className="btn btn-primary min-h-10 px-4 text-xs" disabled={busy} aria-busy={busyAction === `${org.id}:rename`}>
+                      {busyAction === `${org.id}:rename` && <Spinner className="size-3.5" />}
                       {t("save")}
                     </button>
                     <button type="button" className="btn btn-quiet min-h-10 px-4 text-xs" onClick={() => setEditingId(null)}>
@@ -213,8 +215,10 @@ export function AdminOrgsTab({
                             type="button"
                             className="btn btn-quiet min-h-9 px-3 text-xs text-danger"
                             disabled={busy}
+                            aria-busy={busyAction === `${org.id}:delete`}
                             onClick={() => remove(org)}
                           >
+                            {busyAction === `${org.id}:delete` && <Spinner className="size-3" />}
                             {t("actionDelete")}
                           </button>
                         </>
