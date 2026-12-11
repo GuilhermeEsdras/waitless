@@ -1,0 +1,104 @@
+name: ci
+
+# Unified CI gate for Waitless:
+# - On pull_request: dorny/paths-filter evaluates changed paths and triggers only affected suites.
+# - On push to main and merge_group: all suites (api, web, e2e) run unconditionally for full verification.
+# - The final `ci-ok` job aggregates all outcomes and always runs so branch rulesets have one stable required check.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # Required by dorny/paths-filter on pull_request to list changed files via the GitHub API without checking out the repository.
+      pull-requests: read
+    outputs:
+      api: ${{ github.event_name != 'pull_request' && 'true' || steps.filter.outputs.api }}
+      web: ${{ github.event_name != 'pull_request' && 'true' || steps.filter.outputs.web }}
+      e2e: ${{ github.event_name != 'pull_request' && 'true' || steps.filter.outputs.e2e }}
+    steps:
+      - if: github.event_name == 'pull_request'
+        id: filter
+        uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
+        with:
+          filters: |
+            api:
+              - 'apps/api/**'
+              - 'build-logic/**'
+              - 'contracts/**'
+              - 'gradle/**'
+              - '*.gradle.kts'
+              - 'gradle.properties'
+              - '.github/workflows/api.yml'
+              - '.github/workflows/ci.yml'
+            web:
+              - 'apps/web/**'
+              - 'design/tokens.json'
+              - 'contracts/openapi/**'
+              - '.github/workflows/web.yml'
+              - '.github/workflows/ci.yml'
+            e2e:
+              - 'apps/**'
+              - 'contracts/**'
+              - 'build-logic/**'
+              - 'gradle/**'
+              - 'infra/compose.yaml'
+              - '.github/workflows/e2e.yml'
+              - '.github/workflows/ci.yml'
+
+  api:
+    needs: changes
+    if: ${{ needs.changes.outputs.api == 'true' }}
+    uses: ./.github/workflows/api.yml
+
+  web:
+    needs: changes
+    if: ${{ needs.changes.outputs.web == 'true' }}
+    uses: ./.github/workflows/web.yml
+
+  e2e:
+    needs: changes
+    if: ${{ needs.changes.outputs.e2e == 'true' }}
+    uses: ./.github/workflows/e2e.yml
+
+  ci-ok:
+    name: ci-ok
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [changes, api, web, e2e]
+    if: always()
+    steps:
+      - name: Verify required CI outcomes
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          API_RESULT: ${{ needs.api.result }}
+          WEB_RESULT: ${{ needs.web.result }}
+          E2E_RESULT: ${{ needs.e2e.result }}
+        run: |
+          for job_result in \
+            "changes:$CHANGES_RESULT" \
+            "api:$API_RESULT" \
+            "web:$WEB_RESULT" \
+            "e2e:$E2E_RESULT"; do
+            name="${job_result%%:*}"
+            result="${job_result#*:}"
+            echo "$name: $result"
+            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
+              echo "Gate failed because $name ended with '$result'."
+              exit 1
+            fi
+          done
