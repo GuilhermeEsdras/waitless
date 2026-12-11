@@ -2,7 +2,11 @@
 
 <p align="center">
   <a href="https://lab.esdras.tech/waitless">
-    <img src="docs/brand/assets/og.en.png" alt="Waitless: leave the line, keep your place. A virtual queue for barbershops, clinics and community events." width="100%">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://lab.esdras.tech/waitless/api/cover?theme=dark&amp;lang=en">
+      <source media="(prefers-color-scheme: light)" srcset="https://lab.esdras.tech/waitless/api/cover?theme=light&amp;lang=en">
+      <img src="https://lab.esdras.tech/waitless/api/cover?theme=dark&amp;lang=en" alt="Waitless: leave the line, keep your place. A virtual queue for barbershops, clinics and community events." width="100%">
+    </picture>
   </a>
 </p>
 

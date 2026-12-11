@@ -2,7 +2,11 @@
 
 <p align="center">
   <a href="https://lab.esdras.tech/waitless">
-    <img src="docs/brand/assets/og.pt-BR.png" alt="Waitless: saia da fila, sem perder a vez. Fila virtual para barbearias, clínicas e ações comunitárias." width="100%">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://lab.esdras.tech/waitless/api/cover?theme=dark&amp;lang=pt-BR">
+      <source media="(prefers-color-scheme: light)" srcset="https://lab.esdras.tech/waitless/api/cover?theme=light&amp;lang=pt-BR">
+      <img src="https://lab.esdras.tech/waitless/api/cover?theme=dark&amp;lang=pt-BR" alt="Waitless: saia da fila, sem perder a vez. Fila virtual para barbearias, clínicas e ações comunitárias." width="100%">
+    </picture>
   </a>
 </p>
 

@@ -25,25 +25,40 @@ type HealthProbe struct {
 
 // BoardProbe holds the public board summary returned by GET /api/queues/{code}/board.
 type BoardProbe struct {
-	Code                  string `json:"code"`
-	Status                string `json:"status"`
-	Waiting               int    `json:"waiting"`
-	AverageServiceSeconds *int   `json:"averageServiceSeconds"`
-	LatencyMs             int64  `json:"latencyMs"`
-	HTTPStatus            int    `json:"-"`
-	Waking                bool   `json:"-"`
-	NotFound              bool   `json:"-"`
+	Code                  string   `json:"code"`
+	Status                string   `json:"status"`
+	Waiting               int      `json:"waiting"`
+	AverageServiceSeconds *int     `json:"averageServiceSeconds"`
+	LatencyMs             int64    `json:"latencyMs"`
+	HTTPStatus            int      `json:"-"`
+	Waking                bool     `json:"-"`
+	NotFound              bool     `json:"-"`
+	Name                  string   `json:"-"`
+	CurrentNumber         string   `json:"-"`
+	CurrentDesk           string   `json:"-"`
+	NextNumbers           []string `json:"-"`
+	ServedToday           int      `json:"-"`
+	Viewers               int      `json:"-"`
 }
 
 type actuatorPayload struct {
 	Status string `json:"status"`
 }
 
+type calledTicketPayload struct {
+	Number string  `json:"number"`
+	Desk   *string `json:"desk"`
+}
+
 type boardPayload struct {
-	Code                  string   `json:"code"`
-	Status                string   `json:"status"`
-	Waiting               []string `json:"waiting"`
-	AverageServiceSeconds *int     `json:"averageServiceSeconds"`
+	Code                  string                `json:"code"`
+	Name                  string                `json:"name"`
+	Status                string                `json:"status"`
+	NowServing            []calledTicketPayload `json:"nowServing"`
+	Waiting               []string              `json:"waiting"`
+	ServedToday           int                   `json:"servedToday"`
+	Viewers               int                   `json:"viewers"`
+	AverageServiceSeconds *int                  `json:"averageServiceSeconds"`
 }
 
 // BaseURL returns the configured API origin without a trailing slash.
@@ -177,8 +192,21 @@ func ProbeBoard(ctx context.Context, client *http.Client, apiURL, code string) B
 	}
 
 	result.Status = strings.ToUpper(parsed.Status)
+	result.Name = parsed.Name
 	result.Waiting = len(parsed.Waiting)
+	result.ServedToday = parsed.ServedToday
+	result.Viewers = parsed.Viewers
 	result.AverageServiceSeconds = parsed.AverageServiceSeconds
+	if len(parsed.NowServing) > 0 {
+		result.CurrentNumber = parsed.NowServing[0].Number
+		if parsed.NowServing[0].Desk != nil {
+			result.CurrentDesk = strings.TrimSpace(*parsed.NowServing[0].Desk)
+		}
+	}
+	if len(parsed.Waiting) > 0 {
+		limit := min(2, len(parsed.Waiting))
+		result.NextNumbers = parsed.Waiting[:limit]
+	}
 	return result
 }
 
