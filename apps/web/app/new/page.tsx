@@ -6,6 +6,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
+import { Spinner } from "@/components/Spinner";
 import { api, auth, type CreatedQueue } from "@/lib/api";
 import { appUrl, staffKeys } from "@/lib/storage";
 
@@ -142,7 +143,8 @@ export default function NewQueuePage() {
             <span className="text-sm text-fg-muted">{t("prefixHint", { example: `${prefix || "A"}001` })}</span>
           </label>
           <ErrorNote error={error} />
-          <button className="btn btn-primary" disabled={busy}>
+          <button className="btn btn-primary" disabled={busy} aria-busy={busy}>
+            {busy && <Spinner />}
             {busy ? t("submitting") : t("submit")}
           </button>
         </form>

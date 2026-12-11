@@ -7,7 +7,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
 import { LineDots } from "@/components/LineDots";
+import { startNavigationProgress } from "@/components/NavigationProgress";
 import { JoinSkeleton } from "@/components/Skeleton";
+import { Spinner } from "@/components/Spinner";
 import { api, newIdempotencyKey } from "@/lib/api";
 import { myTickets } from "@/lib/storage";
 import { useLatest } from "@/lib/useLatest";
@@ -40,6 +42,7 @@ export default function JoinPage() {
     try {
       const ticket = await api.takeTicket(code, idempotencyKey.current, firstName);
       myTickets.set(ticket.queueCode, { token: ticket.token, number: ticket.number });
+      startNavigationProgress();
       router.push(`/t/${ticket.token}`);
     } catch (e) {
       setTakeError(e);
@@ -102,6 +105,7 @@ export default function JoinPage() {
                 </label>
                 <ErrorNote error={takeError} />
                 <button className="btn btn-primary min-h-14 text-lg" disabled={busy} aria-busy={busy}>
+                  {busy && <Spinner />}
                   {busy ? t("taking") : t("take")} {!busy && <span className="arrow" aria-hidden>→</span>}
                 </button>
               </form>

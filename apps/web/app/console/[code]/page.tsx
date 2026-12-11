@@ -9,6 +9,7 @@ import { Screens } from "@/components/console/Screens";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
 import { ConsoleSkeleton } from "@/components/Skeleton";
+import { Spinner } from "@/components/Spinner";
 import { ApiError, api, auth, newIdempotencyKey, type StaffAuth } from "@/lib/api";
 import { selectedDesk, staffKeys } from "@/lib/storage";
 import { useLatest } from "@/lib/useLatest";
@@ -25,7 +26,8 @@ export default function ConsolePage() {
   const [access, setAccess] = useState<StaffAuth | null>();
   const [signedIn, setSignedIn] = useState(false);
   const [desk, setDesk] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const busy = busyAction !== null;
   const [actionError, setActionError] = useState<unknown>();
   const [notice, setNotice] = useState("");
   const [walkInName, setWalkInName] = useState("");
@@ -72,8 +74,8 @@ export default function ConsolePage() {
     }
   }, [data]);
 
-  async function run(action: () => Promise<unknown>) {
-    setBusy(true);
+  async function run(key: string, action: () => Promise<unknown>) {
+    setBusyAction(key);
     setActionError(undefined);
     try {
       await action();
@@ -82,12 +84,12 @@ export default function ConsolePage() {
       setActionError(e);
       await refresh();
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   }
 
   const callNext = () =>
-    run(async () => {
+    run("call-next", async () => {
       await api.callNext(code, access!, callKey.current, desk || undefined);
       callKey.current = newIdempotencyKey();
     });
@@ -167,13 +169,16 @@ export default function ConsolePage() {
               </div>
               {current && (
                 <div className="flex flex-wrap gap-2">
-                  <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.ticketAction(code, access!, current.number, "serve"))}>
+                  <button className="btn btn-quiet" disabled={busy} aria-busy={busyAction === "serve"} onClick={() => run("serve", () => api.ticketAction(code, access!, current.number, "serve"))}>
+                    {busyAction === "serve" && <Spinner />}
                     {t("served")}
                   </button>
-                  <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.ticketAction(code, access!, current.number, "recall"))}>
+                  <button className="btn btn-quiet" disabled={busy} aria-busy={busyAction === "recall"} onClick={() => run("recall", () => api.ticketAction(code, access!, current.number, "recall"))}>
+                    {busyAction === "recall" && <Spinner />}
                     {t("recall")}
                   </button>
-                  <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.ticketAction(code, access!, current.number, "no-show"))}>
+                  <button className="btn btn-quiet" disabled={busy} aria-busy={busyAction === "no-show"} onClick={() => run("no-show", () => api.ticketAction(code, access!, current.number, "no-show"))}>
+                    {busyAction === "no-show" && <Spinner />}
                     {t("noShow")}
                   </button>
                 </div>
@@ -181,9 +186,11 @@ export default function ConsolePage() {
               <button
                 className="btn btn-primary min-h-20 text-2xl"
                 disabled={busy || board.waiting.length === 0}
+                aria-busy={busyAction === "call-next"}
                 onClick={callNext}
               >
-                {board.waiting.length === 0 ? t("nobodyWaiting") : busy ? t("calling") : `${t("callNext")} · ${board.waiting[0]}`}
+                {busyAction === "call-next" && <Spinner className="size-6" />}
+                {board.waiting.length === 0 ? t("nobodyWaiting") : busyAction === "call-next" ? t("calling") : `${t("callNext")} · ${board.waiting[0]}`}
               </button>
               <ErrorNote error={actionError} />
 
@@ -243,10 +250,12 @@ export default function ConsolePage() {
                       <span className="font-display text-3xl font-bold tabular-nums">{w.number}</span>
                       <span className="flex-1 truncate text-fg-muted">{w.firstName}</span>
                       <button
-                        className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
                         disabled={busy}
-                        onClick={() => run(() => api.ticketAction(code, access!, w.number, "cancel"))}
+                        aria-busy={busyAction === `cancel-${w.number}`}
+                        onClick={() => run(`cancel-${w.number}`, () => api.ticketAction(code, access!, w.number, "cancel"))}
                       >
+                        {busyAction === `cancel-${w.number}` && <Spinner className="size-3.5" />}
                         {t("remove")}
                       </button>
                     </li>
@@ -259,7 +268,7 @@ export default function ConsolePage() {
               className="flex flex-wrap items-end gap-3"
               onSubmit={(e) => {
                 e.preventDefault();
-                run(async () => {
+                run("walk-in", async () => {
                   const ticket = await api.walkIn(code, access!, newIdempotencyKey(), walkInName);
                   setWalkInName("");
                   setNotice(t("walkInAdded", { number: ticket.number }));
@@ -270,7 +279,8 @@ export default function ConsolePage() {
                 <span className="font-medium">{t("walkIn")}</span>
                 <input className="field" maxLength={30} value={walkInName} placeholder={t("walkInName")} onChange={(e) => setWalkInName(e.target.value)} />
               </label>
-              <button className="btn btn-quiet" disabled={busy || board.status !== "OPEN"}>
+              <button className="btn btn-quiet" disabled={busy || board.status !== "OPEN"} aria-busy={busyAction === "walk-in"}>
+                {busyAction === "walk-in" && <Spinner className="size-3.5" />}
                 {t("walkInAdd")}
               </button>
               {notice && (
@@ -317,16 +327,19 @@ export default function ConsolePage() {
 
             <div className="flex flex-wrap gap-3 border-t border-hairline pt-6">
               {board.status === "OPEN" ? (
-                <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.queueStatus(code, access!, "pause"))}>
+                <button className="btn btn-quiet" disabled={busy} aria-busy={busyAction === "pause"} onClick={() => run("pause", () => api.queueStatus(code, access!, "pause"))}>
+                  {busyAction === "pause" && <Spinner className="size-3.5" />}
                   {t("pause")}
                 </button>
               ) : (
-                <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.queueStatus(code, access!, "open"))}>
+                <button className="btn btn-quiet" disabled={busy} aria-busy={busyAction === "open"} onClick={() => run("open", () => api.queueStatus(code, access!, "open"))}>
+                  {busyAction === "open" && <Spinner className="size-3.5" />}
                   {t("resume")}
                 </button>
               )}
               {board.status !== "CLOSED" && (
-                <button className="btn btn-quiet" disabled={busy} onClick={() => run(() => api.queueStatus(code, access!, "close"))}>
+                <button className="btn btn-quiet" disabled={busy} aria-busy={busyAction === "close"} onClick={() => run("close", () => api.queueStatus(code, access!, "close"))}>
+                  {busyAction === "close" && <Spinner className="size-3.5" />}
                   {t("close")}
                 </button>
               )}

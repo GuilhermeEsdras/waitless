@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Spinner } from "@/components/Spinner";
 import { admin, type AdminDemoStatus } from "@/lib/api";
 
 export function DemoControlCard({
@@ -89,16 +90,20 @@ export function DemoControlCard({
             type="button"
             className="btn btn-quiet min-h-10 px-4 text-xs"
             disabled={!demo.enabled || busy !== null}
+            aria-busy={busy === "toggle"}
             onClick={toggleBot}
           >
+            {busy === "toggle" && <Spinner className="size-3.5" />}
             {demo.botRunning ? t("demoPauseBot") : t("demoResumeBot")}
           </button>
           <button
             type="button"
             className="btn btn-primary min-h-10 px-4 text-xs"
             disabled={!demo.enabled || busy !== null}
+            aria-busy={busy === "reset"}
             onClick={resetDemo}
           >
+            {busy === "reset" && <Spinner className="size-3.5" />}
             {busy === "reset" ? t("demoResetting") : t("demoResetNow")}
           </button>
         </div>

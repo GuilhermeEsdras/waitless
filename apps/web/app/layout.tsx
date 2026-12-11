@@ -3,6 +3,7 @@ import { Big_Shoulders, Geist_Mono, Instrument_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ActiveTicketDock } from "@/components/ActiveTicketDock";
+import { NavigationProgress } from "@/components/NavigationProgress";
 import { PageVisitTracker } from "@/components/PageVisitTracker";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { WakeBanner } from "@/components/WakeBanner";
@@ -71,6 +72,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body className="antialiased">
         <NextIntlClientProvider>
+          <NavigationProgress />
           {children}
           <ActiveTicketDock />
           <WakeBanner />

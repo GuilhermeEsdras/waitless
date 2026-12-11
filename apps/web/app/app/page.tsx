@@ -11,6 +11,7 @@ import { Onboarding } from "@/components/places/Onboarding";
 import { QueueItem } from "@/components/places/QueueItem";
 import { RecentActivity } from "@/components/places/RecentActivity";
 import { DashboardSkeleton } from "@/components/Skeleton";
+import { Spinner } from "@/components/Spinner";
 import {
   type ActivityItem,
   auth,
@@ -42,6 +43,7 @@ export default function PlacesPage() {
   const [renaming, setRenaming] = useState(false);
   const [orgName, setOrgName] = useState("");
   const [renameBusy, setRenameBusy] = useState(false);
+  const [claimBusyCode, setClaimBusyCode] = useState<string | null>(null);
 
   const load = useCallback(async (preferred?: string) => {
     try {
@@ -163,7 +165,8 @@ export default function PlacesPage() {
                         }
                       }}
                     />
-                    <button className="btn btn-primary min-h-11" disabled={renameBusy || !orgName.trim() || orgName.trim() === organization.name}>
+                    <button className="btn btn-primary min-h-11" disabled={renameBusy || !orgName.trim() || orgName.trim() === organization.name} aria-busy={renameBusy}>
+                      {renameBusy && <Spinner className="size-3.5" />}
                       {renameBusy ? t("saving") : t("save")}
                     </button>
                     <button
@@ -264,17 +267,23 @@ export default function PlacesPage() {
                       <button
                         type="button"
                         className="btn btn-quiet min-h-11"
+                        disabled={claimBusyCode === queue.code}
+                        aria-busy={claimBusyCode === queue.code}
                         onClick={async () => {
                           const key = staffKeys.get(queue.code) ?? "";
+                          setClaimBusyCode(queue.code);
                           try {
                             await places.claim(csrf, queue.code, key, firstLocation.id);
                             setNotice(t("claimed", { name: queue.name, location: firstLocation.name }));
                             await load(organization.id);
                           } catch (e) {
                             setError(e);
+                          } finally {
+                            setClaimBusyCode(null);
                           }
                         }}
                       >
+                        {claimBusyCode === queue.code && <Spinner className="size-3.5" />}
                         {t("claim", { location: firstLocation.name })}
                       </button>
                     </li>

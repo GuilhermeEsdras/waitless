@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
+import { Spinner } from "@/components/Spinner";
 import { type Location, places } from "@/lib/api";
 
 const LANGUAGES = ["en", "pt-BR"] as const;
@@ -104,7 +105,8 @@ export function LocationSettings({
         </div>
         <ErrorNote error={error} />
         <div className="flex flex-wrap items-center gap-3">
-          <button className="btn btn-quiet min-h-11" disabled={busy || !dirty}>
+          <button className="btn btn-quiet min-h-11" disabled={busy || !dirty} aria-busy={busy}>
+            {busy && <Spinner className="size-3.5" />}
             {busy ? t("saving") : t("save")}
           </button>
           {saved && (

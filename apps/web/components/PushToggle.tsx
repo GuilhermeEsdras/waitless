@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { Spinner } from "@/components/Spinner";
 import { api, type PushConfig } from "@/lib/api";
 
 let cachedConfig: Promise<PushConfig> | undefined;
@@ -161,10 +162,12 @@ export function PushToggle({ token }: { token: string }) {
           <p className="text-sm text-fg-muted">{t("enabled")}</p>
           <button
             type="button"
-            className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-fg"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-fg"
             disabled={busy}
+            aria-busy={busy}
             onClick={disable}
           >
+            {busy && <Spinner className="size-3.5" />}
             {t("disable")}
           </button>
         </div>
@@ -176,7 +179,8 @@ export function PushToggle({ token }: { token: string }) {
               {t("error")}
             </p>
           )}
-          <button type="button" className="btn btn-quiet mt-3 min-h-11 w-full" disabled={busy} onClick={enable}>
+          <button type="button" className="btn btn-quiet mt-3 min-h-11 w-full" disabled={busy} aria-busy={busy} onClick={enable}>
+            {busy && <Spinner />}
             {busy ? t("enabling") : t("enable")}
           </button>
         </>

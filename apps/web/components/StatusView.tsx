@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { BASE_PATH, SITE_ORIGIN } from "@/lib/seo";
 import { SkeletonArea } from "./Skeleton";
+import { Spinner } from "./Spinner";
 
 type HealthProbe = {
   status: string;
@@ -190,7 +191,9 @@ export function StatusView() {
               className="btn btn-quiet min-h-10 px-4 text-sm"
               onClick={() => void load(true)}
               disabled={refreshing}
+              aria-busy={refreshing}
             >
+              {refreshing && <Spinner className="size-3.5" />}
               {refreshing ? t("checking") : t("refresh")}
             </button>
           </div>

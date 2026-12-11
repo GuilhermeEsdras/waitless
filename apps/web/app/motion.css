@@ -1448,11 +1448,54 @@
       background-position: -200% 0;
     }
   }
+
+  .btn-spinner {
+    animation: btn-spin 750ms linear infinite;
+  }
+  @keyframes btn-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+.nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+.nav-progress[data-active="true"] {
+  opacity: 1;
+}
+.nav-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: var(--color-cobalt);
+  box-shadow: 0 0 10px color-mix(in oklab, var(--color-cobalt) 70%, transparent);
+  transform-origin: left center;
+  transition: transform 240ms var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .trio-dev,
   .trio-spec {
+    transition-duration: 0s !important;
+  }
+  .btn-spinner {
+    animation: pulse-quiet 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse-quiet {
+    50% {
+      opacity: 0.45;
+    }
+  }
+  .nav-progress-bar {
     transition-duration: 0s !important;
   }
 }

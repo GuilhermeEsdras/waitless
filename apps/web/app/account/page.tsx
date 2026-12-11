@@ -7,6 +7,7 @@ import { sessionChanged } from "@/components/AccountLink";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
 import { AccountSkeleton } from "@/components/Skeleton";
+import { Spinner } from "@/components/Spinner";
 import { auth, type Session } from "@/lib/api";
 
 export default function AccountPage() {
@@ -14,6 +15,7 @@ export default function AccountPage() {
   const tc = useTranslations("common");
   const [session, setSession] = useState<Session>();
   const [signedOut, setSignedOut] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState<unknown>();
 
   useEffect(() => {
@@ -22,6 +24,8 @@ export default function AccountPage() {
 
   async function signOut() {
     if (!session) return;
+    setSigningOut(true);
+    setError(undefined);
     try {
       await auth.signOut(session.csrfToken);
       setSignedOut(true);
@@ -29,6 +33,8 @@ export default function AccountPage() {
       setSession(await auth.session());
     } catch (e) {
       setError(e);
+    } finally {
+      setSigningOut(false);
     }
   }
 
@@ -48,7 +54,8 @@ export default function AccountPage() {
               <Link href="/app" className="btn btn-primary">
                 {t("headerPlaces")} <span className="arrow" aria-hidden>→</span>
               </Link>
-              <button type="button" className="btn btn-quiet" onClick={signOut}>
+              <button type="button" className="btn btn-quiet" disabled={signingOut} aria-busy={signingOut} onClick={signOut}>
+                {signingOut && <Spinner />}
                 {t("signOut")}
               </button>
             </div>

@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { Spinner } from "@/components/Spinner";
 import { admin, type AdminAccountItem } from "@/lib/api";
 
 export function AdminAccountsTab({
@@ -21,7 +22,7 @@ export function AdminAccountsTab({
   const [search, setSearch] = useState("");
   const [items, setItems] = useState<AdminAccountItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [busyAction, setBusyAction] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -44,7 +45,7 @@ export function AdminAccountsTab({
       ? t("accountUnsuspendConfirm", { email: account.email })
       : t("accountSuspendConfirm", { email: account.email });
     if (!window.confirm(message)) return;
-    setBusyId(account.id);
+    setBusyAction(`${account.id}:suspend`);
     try {
       if (account.suspended) {
         await admin.unsuspendAccount(csrf, account.id);
@@ -57,12 +58,12 @@ export function AdminAccountsTab({
     } catch (e) {
       onError(e);
     } finally {
-      setBusyId(null);
+      setBusyAction(null);
     }
   }
 
   async function revoke(account: AdminAccountItem) {
-    setBusyId(account.id);
+    setBusyAction(`${account.id}:revoke`);
     try {
       const res = await admin.revokeSessions(csrf, account.id);
       onNotice(t("sessionsRevokedNotice", { count: res.revoked, email: account.email }));
@@ -70,7 +71,7 @@ export function AdminAccountsTab({
     } catch (e) {
       onError(e);
     } finally {
-      setBusyId(null);
+      setBusyAction(null);
     }
   }
 
@@ -98,7 +99,7 @@ export function AdminAccountsTab({
         <ul className="grid gap-3">
           {items.map((account) => {
             const isSelf = account.email.toLowerCase() === selfEmail.toLowerCase();
-            const busy = busyId === account.id;
+            const busy = busyAction?.startsWith(`${account.id}:`) ?? false;
             return (
               <li key={account.id} className="rounded-lg bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -131,16 +132,20 @@ export function AdminAccountsTab({
                         type="button"
                         className="btn btn-quiet min-h-9 px-3 text-xs"
                         disabled={busy || account.activeSessions === 0}
+                        aria-busy={busyAction === `${account.id}:revoke`}
                         onClick={() => revoke(account)}
                       >
+                        {busyAction === `${account.id}:revoke` && <Spinner className="size-3" />}
                         {t("actionRevokeSessions")}
                       </button>
                       <button
                         type="button"
                         className={`btn btn-quiet min-h-9 px-3 text-xs ${account.suspended ? "" : "text-danger"}`}
                         disabled={busy}
+                        aria-busy={busyAction === `${account.id}:suspend`}
                         onClick={() => toggleSuspend(account)}
                       >
+                        {busyAction === `${account.id}:suspend` && <Spinner className="size-3" />}
                         {account.suspended ? t("actionUnsuspend") : t("actionSuspend")}
                       </button>
                     </div>

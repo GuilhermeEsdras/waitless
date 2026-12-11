@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
+import { Spinner } from "@/components/Spinner";
 import { places } from "@/lib/api";
 
 const LANGUAGES = ["en", "pt-BR"] as const;
@@ -108,7 +109,8 @@ export function Onboarding({ csrfToken, onDone }: { csrfToken: string; onDone: (
           </p>
         )}
         <ErrorNote error={error} />
-        <button className="btn btn-primary" disabled={busy}>
+        <button className="btn btn-primary" disabled={busy} aria-busy={busy}>
+          {busy && <Spinner />}
           {busy ? t("creating") : t("create")} {!busy && <span className="arrow" aria-hidden>→</span>}
         </button>
       </form>

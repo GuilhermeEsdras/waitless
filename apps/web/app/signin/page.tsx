@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
+import { Spinner } from "@/components/Spinner";
 import { auth, type Session } from "@/lib/api";
 
 export default function SignInPage() {
@@ -79,7 +80,8 @@ export default function SignInPage() {
               </label>
               {googleFailed && <p role="alert" className="text-sm text-danger">{t("googleError")}</p>}
               <ErrorNote error={error} />
-              <button className="btn btn-primary" disabled={busy || !session}>
+              <button className="btn btn-primary" disabled={busy || !session} aria-busy={busy}>
+                {busy && <Spinner />}
                 {busy ? t("sending") : t("send")} {!busy && <span className="arrow" aria-hidden>→</span>}
               </button>
             </form>

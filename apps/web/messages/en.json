@@ -17,7 +17,7 @@
     "themeDark": "Dark",
     "themeToggle": "Dark theme",
     "languageLabel": "Language",
-    "wakingServer": "Waking up the API server, hang tight...",
+    "wakingServer": "Connecting to the server, just a moment...",
     "statusLink": "Check status"
   },
   "errors": {
@@ -193,8 +193,8 @@
       "source": "View the real-time module"
     },
     "web": {
-      "title": "Phone, counter and TV in Next.js",
-      "body": "Next.js, React and TypeScript power the ticket, staff console and TV board. The browser reads the current state from the API and fetches it again on an event or reconnect.",
+      "title": "Phone, counter and TV in Next.js and Go",
+      "body": "Next.js 16.5, React and TypeScript power the ticket, staff console and TV board, with native Go Route Handlers serving real-time platform status and badges. The browser reads state from the API and updates on every event or reconnect.",
       "source": "View the web app"
     }
   },
@@ -512,7 +512,7 @@
     "engineering": "Engineering",
     "engineeringBody": "How it is built: events, Kafka, PostgreSQL and the tests that hold it together.",
     "status": "System status",
-    "statusBody": "Live API health, liveness probe latency, demo queue status and SVG badges.",
+    "statusBody": "Real-time platform availability, response times, demo line, and live badges.",
     "source": "Source code",
     "sourceBody": "Every line is open on GitHub.",
     "story": "The idea",
@@ -1028,18 +1028,18 @@
   "status": {
     "back": "← Back to home",
     "title": "System status",
-    "lead": "Live service telemetry served by Go route handlers. Replaces the raw platform splash screen with clear probes, wake detection, and embeddable SVG badges.",
+    "lead": "Real-time availability, response times, and live embeddable badges for the Waitless platform.",
     "loading": "Checking system status",
     "refresh": "Check again",
     "checking": "Checking...",
-    "runtimeTag": "Served by {runtime} route.go",
+    "runtimeTag": "Powered by {runtime} · route.go",
     "lastChecked": "Last checked at {time}",
-    "fetchError": "Could not reach the status probe route right now.",
+    "fetchError": "Could not refresh system status right now. Try again in a moment.",
     "latency": "{ms} ms round-trip",
     "demoMetrics": "{status} · {waiting} waiting",
     "demoMetricsWithPace": "{status} · {waiting} waiting · ~{seconds}s avg pace",
     "badgesTitle": "Live SVG badges",
-    "badgesLead": "Generated directly in Go with SVG headers and 15-second edge caching. Embed in any README or dashboard.",
+    "badgesLead": "Real-time status and queue badges rendered directly in Go. Ready to embed in any website, portal, or README.",
     "badgeStatusTitle": "Waitless API status",
     "badgeDemoTitle": "Public DEMO42 queue",
     "copyMarkdown": "Copy Markdown",
@@ -1047,38 +1047,38 @@
     "overall": {
       "operational": {
         "label": "All systems operational",
-        "body": "The Spring Boot API, liveness probe, and live DEMO42 queue are responding normally."
+        "body": "The Waitless API, availability check, and live DEMO42 queue are running normally."
       },
       "waking": {
-        "label": "API server waking up",
-        "body": "The free container spun down after idle traffic and is booting now ({seconds}s elapsed). Checking automatically every 5 seconds."
+        "label": "Starting up the server",
+        "body": "The server is warming up right now ({seconds}s elapsed). This page refreshes automatically every 5 seconds."
       },
       "degraded": {
-        "label": "Partially degraded",
-        "body": "One of the backend probes returned a degraded or partial response."
+        "label": "Partial service disruption",
+        "body": "One of the platform checks returned a partial response. Retrying automatically."
       },
       "down": {
-        "label": "Service unreachable",
-        "body": "The API did not answer the probe in time. Check your monitor or try again in a few seconds."
+        "label": "Service temporarily unavailable",
+        "body": "The API did not respond in time. Try checking again in a few seconds."
       }
     },
     "cards": {
       "api": {
         "title": "Waitless API",
-        "body": "Primary Spring Boot readiness endpoint covering database, Kafka, and Modulith health."
+        "body": "Core Spring Boot service managing queues, tickets, PostgreSQL persistence, and Kafka events."
       },
       "liveness": {
         "title": "Liveness probe",
-        "body": "Lightweight endpoint for UptimeRobot or cron-job.org keep-alive pings without checking external brokers."
+        "body": "Fast availability check confirming the application runtime is online and ready for requests."
       },
       "demo": {
         "title": "Demo line (DEMO42)",
-        "body": "Always-on virtual queue run by a background bot to verify real tickets and SSE flow.",
+        "body": "Public interactive queue running continuously so anyone can test tickets and live updates.",
         "cta": "Open demo line →"
       },
       "goEdge": {
         "title": "Go Route Handlers",
-        "body": "Compiled native net/http endpoints inside Next.js 16.5 Turbopack for status checks and SVG rendering."
+        "body": "Native Go endpoints built inside Next.js 16.5 for real-time health checks and dynamic SVG badges."
       }
     }
   }
