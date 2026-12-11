@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ActiveTicketDock } from "@/components/ActiveTicketDock";
 import { PageVisitTracker } from "@/components/PageVisitTracker";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { WakeBanner } from "@/components/WakeBanner";
 import { SITE_ORIGIN, absoluteUrl } from "@/lib/seo";
 import { themeScript } from "@/lib/theme-script";
 import "./globals.css";
@@ -72,6 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <NextIntlClientProvider>
           {children}
           <ActiveTicketDock />
+          <WakeBanner />
           <PageVisitTracker />
           <ServiceWorker />
         </NextIntlClientProvider>

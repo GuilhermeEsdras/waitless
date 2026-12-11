@@ -173,3 +173,26 @@ dialog picks it.
 a Brazilian barbershop still needs a poster in Portuguese.
 **Revisit when:** a location serves people in two languages and wants both on one sheet.
 
+## 19. Go Route Handlers (`route.go`) for live status & SVG badges
+
+**Decision:** Next.js 16.5 enables `experimental.goRoutes: true` so `apps/web/app/api/status/route.go`
+and `apps/web/app/api/badge/[code]/route.go` run on Go 1.26 (`net/http`, compiled by Turbopack into a
+native executable alongside `apps/web/internal/waitlessapi`). All business commands and SSE streams
+still connect directly from the browser to the Spring Boot API.
+**Why:** `/status` and embeddable README badges (`/waitless/api/badge/status`) need concurrent
+backend probing, cold-start HTML interstitial detection, and lightweight SVG rendering without extra Node
+overhead or proxy hops in the critical queue path.
+**Alternatives rejected:** keeping those endpoints in Node.js `route.ts`, or adding a separate status microservice.
+**Revisit when:** `experimental.goRoutes` changes contract or runtime support in a future Next.js release.
+
+## 20. Java 25 AOT Cache in the API container
+
+**Decision:** `apps/api/Dockerfile` runs a Java 25 Ahead-of-Time Cache training pass (`JEP 514`) during image
+build (`-XX:AOTCacheOutput=/app/application.aot` with `-Dspring.context.exit=onRefresh` and identical heap/GC/JIT
+flags) and boots in production with `-XX:AOTCache=/app/application.aot`.
+**Why:** Render Free hibernates idle containers after 15 minutes; pre-linking and caching JDK/Spring classes reduces
+cold-start boot latency without changing application code or paying for extra RAM.
+**Alternatives rejected:** GraalVM Native Image (adds Reflection/Avro/Kafka Streams configuration friction for a single repo).
+**Revisit when:** the API moves to always-on hosting or Spring Boot replaces AOT training flags.
+
+

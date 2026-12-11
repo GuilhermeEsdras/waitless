@@ -16,7 +16,9 @@
     "themeLight": "Claro",
     "themeDark": "Escuro",
     "themeToggle": "Tema escuro",
-    "languageLabel": "Idioma"
+    "languageLabel": "Idioma",
+    "wakingServer": "Acordando o servidor da API, aguarde um instante...",
+    "statusLink": "Ver status"
   },
   "errors": {
     "QUEUE_NOT_FOUND": "Não achamos essa fila. Confira o código no cartaz.",
@@ -509,6 +511,8 @@
     "createBody": "Dê um nome, imprima o QR code e comece a chamar as pessoas.",
     "engineering": "Engenharia",
     "engineeringBody": "Como é construído: eventos, Kafka, PostgreSQL e os testes que seguram tudo.",
+    "status": "Status do sistema",
+    "statusBody": "Saúde da API ao vivo, latência do keep-alive, fila demo e badges SVG.",
     "source": "Código-fonte",
     "sourceBody": "Cada linha está aberta no GitHub.",
     "story": "A ideia",
@@ -1018,6 +1022,63 @@
           "q": "Existe alguma taxa para ONGs ou ações sociais?",
           "a": "Não. O Waitless tem código aberto sob licença MIT e é gratuito."
         }
+      }
+    }
+  },
+  "status": {
+    "back": "← Voltar ao início",
+    "title": "Status do sistema",
+    "lead": "Telemetria ao vivo servida por Route Handlers em Go. Substitui a tela genérica de boot da hospedagem por sondas claras, detecção de cold start e badges SVG.",
+    "loading": "Verificando status do sistema",
+    "refresh": "Verificar de novo",
+    "checking": "Verificando...",
+    "runtimeTag": "Servido em {runtime} via route.go",
+    "lastChecked": "Última verificação às {time}",
+    "fetchError": "Não foi possível consultar a rota de status agora.",
+    "latency": "{ms} ms de ida e volta",
+    "demoMetrics": "{status} · {waiting} esperando",
+    "demoMetricsWithPace": "{status} · {waiting} esperando · ritmo médio ~{seconds}s",
+    "badgesTitle": "Badges SVG ao vivo",
+    "badgesLead": "Gerados direto em Go com cache de borda de 15 segundos. Prontos para qualquer README ou painel.",
+    "badgeStatusTitle": "Status da API Waitless",
+    "badgeDemoTitle": "Fila pública DEMO42",
+    "copyMarkdown": "Copiar Markdown",
+    "copied": "Copiado",
+    "overall": {
+      "operational": {
+        "label": "Todos os serviços operacionais",
+        "body": "A API Spring Boot, a sonda liveness e a fila pública DEMO42 estão respondendo normalmente."
+      },
+      "waking": {
+        "label": "Servidor da API acordando",
+        "body": "O container gratuito entrou em repouso por ociosidade e está iniciando agora ({seconds}s). Atualizando automaticamente a cada 5 segundos."
+      },
+      "degraded": {
+        "label": "Parcialmente degradado",
+        "body": "Uma das sondas do backend retornou resposta parcial ou degradada."
+      },
+      "down": {
+        "label": "Serviço indisponível",
+        "body": "A API não respondeu a tempo. Confira o monitor de keep-alive ou tente novamente em instantes."
+      }
+    },
+    "cards": {
+      "api": {
+        "title": "API Waitless",
+        "body": "Endpoint principal de prontidão Spring Boot cobrindo PostgreSQL, Kafka e módulos do sistema."
+      },
+      "liveness": {
+        "title": "Sonda liveness",
+        "body": "Endpoint leve recomendado para UptimeRobot ou cron-job.org manter o servidor acordado sem depender de brokers."
+      },
+      "demo": {
+        "title": "Fila de demonstração (DEMO42)",
+        "body": "Fila pública atendida continuamente por um robô para validar emissão de senhas e SSE ao vivo.",
+        "cta": "Abrir fila demo →"
+      },
+      "goEdge": {
+        "title": "Route Handlers em Go",
+        "body": "Endpoints nativos net/http compilados com Next.js 16.5 Turbopack para status e renderização SVG."
       }
     }
   }

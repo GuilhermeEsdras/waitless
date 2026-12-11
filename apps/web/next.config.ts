@@ -10,7 +10,7 @@ const config: NextConfig = {
   reactStrictMode: true,
   // No generated AGENTS.md: the repository's CLAUDE.md is the one working agreement.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: { agentUpgrade: false, goRoutes: true },
   // LAN testing from other devices: WAITLESS_DEV_HOSTS=192.168.0.10 (comma-separated).
   allowedDevOrigins: process.env.WAITLESS_DEV_HOSTS?.split(",").filter(Boolean) ?? [],
   async headers() {

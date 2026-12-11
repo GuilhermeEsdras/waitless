@@ -44,11 +44,11 @@ splitting one out later changes the deployment, not the code.
 
 | Module | Language | Owns | Why it is its own module |
 |---|---|---|---|
-| `core` | Java, Spring Boot, Spring Modulith | Accounts, organizations, queues, tickets, displays | The single writer. Modules (`identity`, `organizations`, `queueing`, `displays`) keep boundaries without network calls. |
+| `core` | Java, Spring Boot, Spring Modulith | Accounts, organizations, queues, tickets, displays | The single writer. Modules (`identity`, `organizations`, `queueing`, `displays`) keep boundaries without network calls. Pre-trained with a Java 25 AOT Cache (`JEP 514`) in Docker to speed up free-tier cold starts. |
 | `realtime` | Kotlin, Spring MVC on virtual threads, coroutines | Open SSE connections | Thousands of long-lived connections have a different scaling profile than CRUD. First candidate to become its own service. |
 | `notifications` | Kotlin, Spring Kafka | Push subscriptions, "who to ping" state | Slow and failure-prone third parties (push services) must never slow down calling the next ticket. Retries and a dead-letter topic live here. |
-| `insights` | Java, Kafka Streams | Service-time statistics | Stream processing with windows and state stores. Produces wait-time estimates. |
-| `web` | TypeScript, Next.js | Landing, staff console, ticket page, TV board | One app, four surfaces, server rendering for SEO on the landing. |
+| `insights` | Java, Kafka Streams | Service-time statistics | Stream processing with in-memory EWMA state stores. Produces wait-time estimates to `waitless.queue.stats.v1`. |
+| `web` | TypeScript, Next.js 16.5, Go 1.26 (`route.go`) | Landing, status page, staff console, ticket page, TV board | One app, four surfaces, SSR for SEO, plus native Go Route Handlers (`/api/status`, `/api/badge/[code]`) compiled by Turbopack. |
 
 `core` starts as a **modular monolith** on purpose. Splitting `identity` or `organizations` into
 services would add network failures and no benefit at this size. Spring Modulith verifies the

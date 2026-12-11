@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/waitless", "/waitless/docs", "/waitless/for", "/waitless/new"],
+      allow: ["/waitless", "/waitless/docs", "/waitless/status", "/waitless/for", "/waitless/new"],
       disallow: [
         "/waitless/admin",
         "/waitless/app",

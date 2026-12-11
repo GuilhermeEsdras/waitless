@@ -72,6 +72,26 @@ type CallInit = RequestInit & { staffKey?: string; idempotencyKey?: string; csrf
 const staffInit = (auth: StaffAuth): CallInit =>
   "staffKey" in auth ? { staffKey: auth.staffKey } : { csrfToken: auth.csrfToken, credentials: "include" };
 
+let inFlightRequests = 0;
+let isSlowApi = false;
+let slowTimer: ReturnType<typeof setTimeout> | null = null;
+const slowListeners = new Set<(slow: boolean) => void>();
+
+function notifySlowListeners(next: boolean) {
+  if (isSlowApi === next) return;
+  isSlowApi = next;
+  for (const listener of slowListeners) listener(next);
+}
+
+/** Subscribes to slow-response notifications (e.g. cold container wake-up after 3.5s). */
+export function subscribeSlowApi(listener: (slow: boolean) => void): () => void {
+  slowListeners.add(listener);
+  listener(isSlowApi);
+  return () => {
+    slowListeners.delete(listener);
+  };
+}
+
 async function call<T>(path: string, init: CallInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body) headers.set("Content-Type", "application/json");
@@ -79,19 +99,49 @@ async function call<T>(path: string, init: CallInit = {}): Promise<T> {
   if (init.idempotencyKey) headers.set("Idempotency-Key", init.idempotencyKey);
   // Session calls prove they come from this app with the CSRF token the session handed out.
   if (init.csrfToken) headers.set("X-XSRF-TOKEN", init.csrfToken);
+
+  inFlightRequests += 1;
+  if (slowTimer === null) {
+    slowTimer = setTimeout(() => {
+      slowTimer = null;
+      if (inFlightRequests > 0) notifySlowListeners(true);
+    }, 3_500);
+  }
+
   let response: Response;
   try {
-    response = await fetch(`${API_URL}/api${path}`, { ...init, headers, cache: "no-store" });
-  } catch {
-    throw new ApiError("NETWORK");
+    try {
+      response = await fetch(`${API_URL}/api${path}`, { ...init, headers, cache: "no-store" });
+    } catch {
+      throw new ApiError("NETWORK");
+    }
+    if (!response.ok) {
+      const problem = await response.json().catch(() => ({}));
+      throw new ApiError((problem.code as ErrorCode) ?? "UNKNOWN");
+    }
+    // 202 and 204 answers carry no body.
+    const text = await response.text();
+    if (!text) return undefined as T;
+    const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
+    if (!contentType.includes("json")) {
+      // Protect against HTML wake-up interstitials returned on cold hosts.
+      throw new ApiError("NETWORK");
+    }
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      throw new ApiError("NETWORK");
+    }
+  } finally {
+    inFlightRequests = Math.max(0, inFlightRequests - 1);
+    if (inFlightRequests === 0) {
+      if (slowTimer !== null) {
+        clearTimeout(slowTimer);
+        slowTimer = null;
+      }
+      notifySlowListeners(false);
+    }
   }
-  if (!response.ok) {
-    const problem = await response.json().catch(() => ({}));
-    throw new ApiError((problem.code as ErrorCode) ?? "UNKNOWN");
-  }
-  // 202 and 204 answers carry no body.
-  const text = await response.text();
-  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 export const api = {

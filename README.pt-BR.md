@@ -30,9 +30,11 @@
   <img alt="Java 25" src="https://img.shields.io/badge/Java-25-E76F00?logo=openjdk&logoColor=white">
   <img alt="Spring Boot 4.2" src="https://img.shields.io/badge/Spring_Boot-4.2-6DB33F?logo=springboot&logoColor=white">
   <img alt="Kotlin 2.5" src="https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white">
+  <img alt="Go 1.26" src="https://img.shields.io/badge/Go-1.26-00ADD8?logo=go&logoColor=white">
   <img alt="Apache Kafka" src="https://img.shields.io/badge/Apache_Kafka-4-231F20?logo=apachekafka&logoColor=white">
   <img alt="PostgreSQL 18" src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white">
-  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white">
+  <img alt="Next.js 16.5" src="https://img.shields.io/badge/Next.js-16.5-000000?logo=nextdotjs&logoColor=white">
+  <a href="https://lab.esdras.tech/waitless/status"><img alt="Status da API" src="https://lab.esdras.tech/waitless/api/badge/status"></a>
   <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-2f4ae0"></a>
 </p>
 
@@ -99,7 +101,9 @@ alimentos, food trucks, eventos comunitários.
 - [x] Suíte Playwright E2E conduzindo notebooks, TVs e celulares ao vivo, sem recarregar a página
 - [x] Inglês e português do Brasil, tema claro e escuro
 - [x] SEO e páginas de casos de uso ([roadmap](docs/ROADMAP.md), fase 5)
-- [ ] Estimativas de espera (`insights`) com Kafka Streams, traces OpenTelemetry e testes de carga k6 (fase 6)
+- [x] Estimativas de espera (`insights`) com Kafka Streams (`EWMA` ao vivo via SSE) e cache AOT do Java 25 para cold starts mais rápidos
+- [x] Route Handlers em Go 1.26 (`route.go`) no Next.js 16.5 servindo [`/status`](https://lab.esdras.tech/waitless/status) e badges SVG ao vivo
+- [ ] Traces OpenTelemetry e testes de carga k6 (fase 6)
 
 ## Por que é interessante de construir
 
@@ -123,7 +127,8 @@ flowchart LR
   K --> R["realtime<br/>Kotlin · SSE"] -->|ao vivo| D
   K --> N["notifications<br/>Kotlin · Web Push"] -->|push| D
   C --> P[(PostgreSQL)]
-  K -.-> I["insights<br/>Kafka Streams<br/>fase 6"]
+  K --> I["insights<br/>Kafka Streams"]
+  I -->|queue.stats| K
 ```
 
 Um único deploy Spring Boot (monólito modular, com as fronteiras dos módulos verificadas pelo
@@ -140,6 +145,7 @@ Spring Modulith e pelo ArchUnit), hexagonal dentro de cada módulo. Mais em
   <img alt="PostgreSQL 18" src="https://img.shields.io/badge/PostgreSQL_18-4169E1?style=flat-square&logo=postgresql&logoColor=white">
   <img alt="Flyway" src="https://img.shields.io/badge/Flyway-CC0200?style=flat-square&logo=flyway&logoColor=white">
   <img alt="Next.js 16.5" src="https://img.shields.io/badge/Next.js_16.5-000000?style=flat-square&logo=nextdotjs&logoColor=white">
+  <img alt="Go 1.26" src="https://img.shields.io/badge/Go_1.26-00ADD8?style=flat-square&logo=go&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React_19-149ECA?style=flat-square&logo=react&logoColor=white">
   <img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript_5.9-3178C6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
@@ -157,13 +163,13 @@ Spring Modulith e pelo ArchUnit), hexagonal dentro de cada módulo. Mais em
 | Escrita | Java 25, Spring Boot 4.2, Spring Modulith, JdbcClient, Flyway, PostgreSQL |
 | Eventos | Apache Kafka 4 (KRaft), Avro, Schema Registry (Karapace na nuvem) |
 | Tempo real e push | Kotlin 2.5, Spring MVC com virtual threads, Server-Sent Events, Web Push (VAPID) |
-| Web e PWA | Next.js 16.5, React 19, TypeScript, Tailwind CSS 4, next-intl, Serwist, Three.js, GSAP |
+| Web e PWA | Next.js 16.5 (Node + Go 1.26 `route.go`), React 19, TypeScript, Tailwind CSS 4, next-intl, Serwist, Three.js, GSAP |
 | Qualidade | JUnit 5, Testcontainers (PostgreSQL e Kafka de verdade), ArchUnit, testes do Spring Modulith, Playwright |
 | Entrega | Docker, Vercel (web), Render (API), Aiven (Kafka e PostgreSQL gerenciados) |
 
 ## Rodar localmente
 
-Precisa de um container runtime, do [mise](https://mise.jdx.dev) (instala JDK 25 e Node 24) e do pnpm.
+Precisa de um container runtime, do [mise](https://mise.jdx.dev) (instala JDK 25, Node 24 e Go 1.26) e do pnpm.
 
 ```bash
 git clone https://github.com/GuilhermeEsdras/waitless.git && cd waitless
@@ -218,11 +224,13 @@ waitless
 │   │       ├── java/.../identity        Contas, link mágico, Google OAuth2, sessões
 │   │       ├── java/.../organizations   Organizações, locais, papéis e convites
 │   │       ├── java/.../queueing        Filas, senhas, guichês, TVs, relay outbox, retenção
+│   │       ├── java/.../insights        Topologia Kafka Streams EWMA e estado em memória
 │   │       ├── kotlin/.../realtime      Consumidor Kafka, presença de espectadores, SSE
 │   │       ├── kotlin/.../notifications Consumidor Kafka com retry/DLT e Web Push (VAPID)
-│   │       └── resources/db/migration   Migrações Flyway V1 até V8 (core + notifications)
-│   └── web                    Next.js 16.5 App Router + Serwist PWA
-│       ├── app                Uma pasta por tela, mais offline, not-found e erro
+│   │       └── resources/db/migration   Migrações Flyway V1 até V10
+│   └── web                    Next.js 16.5 App Router (TypeScript + Go 1.26 route.go) + Serwist PWA
+│       ├── app                Telas, página de status, offline/erro e rotas Go de status e badges SVG
+│       ├── internal/waitlessapi Pacote Go compartilhado para sondas e renderização de badges SVG
 │       ├── components         Header, skeletons, console, painel TV, locais e landing
 │       ├── worker             Código do service worker (precache, Background Sync, Web Push)
 │       ├── lib                Cliente tipado da API, hook SSE, tema, armazenamento local

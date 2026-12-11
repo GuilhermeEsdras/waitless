@@ -36,6 +36,7 @@ export function SiteMenu({ sections }: { sections?: Section[] }) {
     { href: "/join/DEMO42", label: home("tryDemo"), body: t("demoBody") },
     { href: "/new", label: home("create"), body: t("createBody") },
     { href: "/docs", label: t("engineering"), body: t("engineeringBody") },
+    { href: "/status", label: t("status"), body: t("statusBody") },
     { href: "/app", label: t("places"), body: t("placesBody") },
     { href: GITHUB, label: t("source"), body: t("sourceBody"), external: true },
   ];
