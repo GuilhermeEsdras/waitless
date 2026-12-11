@@ -105,8 +105,8 @@ sourceSets.main { java.srcDir(generateAvro) }
 | Workflow | Triggers on changes in | What it verifies |
 |---|---|---|
 | [`api.yml`](../.github/workflows/api.yml) | `apps/api/**`, `build-logic/**`, `contracts/**`, `gradle/**` | Unit, ArchUnit, Spring Modulith, OpenAPI contract, and real Postgres/Kafka Testcontainers ITs |
-| [`web.yml`](../.github/workflows/web.yml) | `apps/web/**`, `design/tokens.json`, `contracts/openapi/**` | `pnpm install --frozen-lockfile`, `check:messages`, `typecheck`, `pnpm build` |
-| [`e2e.yml`](../.github/workflows/e2e.yml) | `apps/**`, `contracts/**`, `build-logic/**`, `infra/compose.yaml` | Boots Compose stack + API + production Web build and runs full multi-device Playwright E2E |
+| [`web.yml`](../.github/workflows/web.yml) | `apps/web/**`, `design/tokens.json`, `contracts/openapi/**` | `pnpm install --frozen-lockfile`, Go 1.26 setup, `check:messages`, `typecheck`, `pnpm build` |
+| [`e2e.yml`](../.github/workflows/e2e.yml) | `apps/**`, `contracts/**`, `build-logic/**`, `infra/compose.yaml` | Boots Compose stack + API + Go-enabled production Web build and runs multi-device Playwright E2E |
 
 </details>
 

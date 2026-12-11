@@ -29,6 +29,9 @@ jobs:
           node-version: 24
           cache: pnpm
           cache-dependency-path: apps/web/pnpm-lock.yaml
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
 
       - run: docker compose -f infra/compose.yaml up -d --wait postgres kafka schema-registry mailpit
       - run: ./gradlew :apps:api:classes --no-configuration-cache

@@ -25,6 +25,9 @@ jobs:
           node-version: 24
           cache: pnpm
           cache-dependency-path: apps/web/pnpm-lock.yaml
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:messages
       - run: pnpm typecheck

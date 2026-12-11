@@ -10,8 +10,8 @@ local development.
 | Tool | macOS | Why |
 |---|---|---|
 | Container runtime | `brew install --cask orbstack` (or Docker Desktop, Colima) | PostgreSQL, Kafka and Schema Registry, Testcontainers |
-| [mise](https://mise.jdx.dev) | `brew install mise` | Installs the exact JDK and Node versions from `.mise.toml` |
-| JDK 25 and Node 24 | `mise install` inside the repository | API and web |
+| [mise](https://mise.jdx.dev) | `brew install mise` | Installs the exact JDK, Node, and Go versions from `.mise.toml` |
+| JDK 25, Node 24, and Go 1.26 | `mise install` inside the repository | API and web (`route.go` handlers) |
 | pnpm | `corepack enable` | Web package manager (version pinned in `apps/web/package.json`) |
 
 Gradle comes with the repository (`./gradlew`), so you don't install it.

@@ -9,10 +9,11 @@ test("SEO routes, structured data, use-case pages, and private noindex rules wor
   expect(robots.status()).toBe(200);
   const robotsText = await robots.text();
   expect(robotsText).toContain("/waitless/sitemap.xml");
+  expect(robotsText).toContain("/waitless/status");
   expect(robotsText).toContain("/waitless/admin");
   expect(robotsText).toContain("/waitless/t/");
 
-  // 2. sitemap.xml indexes home, use-case pages, /new, and /docs.
+  // 2. sitemap.xml indexes home, use-case pages, /new, /docs, and /status.
   const sitemap = await request.get("/waitless/sitemap.xml");
   expect(sitemap.status()).toBe(200);
   const sitemapXml = await sitemap.text();
@@ -25,6 +26,7 @@ test("SEO routes, structured data, use-case pages, and private noindex rules wor
     "/waitless/for/events",
     "/waitless/new",
     "/waitless/docs",
+    "/waitless/status",
   ]) {
     expect(sitemapXml).toContain(suffix);
   }

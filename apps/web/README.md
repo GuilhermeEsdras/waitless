@@ -14,6 +14,7 @@
 
 <p align="center">
   <img alt="Next.js 16.5" src="https://img.shields.io/badge/Next.js_16.5-000000?style=flat-square&logo=nextdotjs&logoColor=white">
+  <img alt="Go 1.26" src="https://img.shields.io/badge/Go_1.26-00ADD8?style=flat-square&logo=go&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React_19-149ECA?style=flat-square&logo=react&logoColor=white">
   <img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript_5.9-3178C6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
@@ -163,6 +164,8 @@ renders incoming Web Push alerts:
 | `/` | Marketing landing (logged-out) or tailored Customer / Signed-In / Business hub | Yes (demo / tickets) | [`app/page.tsx`](app/page.tsx) |
 | `/for` & `/for/{slug}` | SEO use-case guides (`barbershops`, `clinics`, `food-trucks`, `events`) | No | [`app/for/page.tsx`](app/for/page.tsx) |
 | `/docs` | Public engineering overview | No | [`app/docs/page.tsx`](app/docs/page.tsx) |
+| `/status` | Branded live status, cold-wake probe, keep-alive liveness latency, SVG badge previews | 30s (5s waking) | [`app/status/page.tsx`](app/status/page.tsx) |
+| `/api/status` & `/api/badge/{code}` | Go 1.26 Route Handlers (`route.go`) probing backend health/demo and rendering flat-square SVGs | Live (`Go`) | [`app/api/status/route.go`](app/api/status/route.go) |
 | `/robots.txt` & `/sitemap.xml` | Dynamic crawler rules and canonical URL index under `/waitless` | No | [`app/sitemap.ts`](app/sitemap.ts) |
 | `/app` | Owner/manager dashboard: onboarding, rename, locations, recent activity | No | [`app/app/page.tsx`](app/app/page.tsx) |
 | `/app/team` | Team directory, roles, invites | No | [`app/app/team/page.tsx`](app/app/team/page.tsx) |
@@ -186,11 +189,15 @@ renders incoming Web Push alerts:
 
 ```text
 apps/web
-├── app/                       App Router pages (incl. /for, /for/[slug], robots.ts, sitemap.ts),
+├── app/                       App Router pages (incl. /status, /for, /for/[slug], robots.ts, sitemap.ts),
+│                              Go Route Handlers (api/status/route.go, api/badge/[code]/route.go),
 │                              globals.css, motion.css, manifest.ts, not-found.tsx, error.tsx
+├── internal/waitlessapi/      Go 1.26 shared HTTP health/board prober and SVG badge generator
 ├── components/
 │   ├── Header.tsx, HeaderShell.tsx, SiteMenu.tsx, SectionNav.tsx, AccountLink.tsx
 │   ├── ActiveTicketDock.tsx   Floating pill & resume dock for active device tickets
+│   ├── WakeBanner.tsx         Floating pill shown when API calls wait >3.5s on cold container wake
+│   ├── StatusView.tsx         System status page UI with waking countdown & SVG badge copy cards
 │   ├── PageVisitTracker.tsx   Privacy-safe page view beacon emitter
 │   ├── Skeleton.tsx           Accessible skeleton loaders for every backend-loading screen
 │   ├── PushToggle.tsx         Web Push subscription toggle inside /t/[token]
@@ -238,6 +245,7 @@ apps/web
 | Places & Home Hub | Organization onboarding, location creation, queue claiming, tailored home hubs | [`places.spec.ts`](e2e/places.spec.ts) |
 | Admin Governance | Role guard, `DEMO42` controls, business/location/queue/team governance, audit trail | [`admin.spec.ts`](e2e/admin.spec.ts) |
 | SEO & Use Cases | `robots.txt`, `sitemap.xml`, JSON-LD schemas, `/for` guides, `noindex` headers | [`seo.spec.ts`](e2e/seo.spec.ts) |
+| Status & Go Routes | Go `route.go` JSON probe, dynamic SVG status/queue badges, `/status` page | [`status.spec.ts`](e2e/status.spec.ts) |
 | Team | Role-based invites, acceptance flow, role updates, member removal | [`team.spec.ts`](e2e/team.spec.ts) |
 | Display Pairing | TV pairing code issuance, console binding, live update, unpairing reset | [`display-pairing.spec.ts`](e2e/display-pairing.spec.ts) |
 | Poster | Printable QR poster rendering across A4 and Letter layouts | [`poster.spec.ts`](e2e/poster.spec.ts) |
@@ -264,6 +272,7 @@ Running `pnpm generate` executes three steps cleanly in order:
 ```bash
 pnpm --dir apps/web install
 pnpm --dir apps/web dev             # http://localhost:3000/waitless
+cd apps/web && go vet ./internal/... ./app/api/status && go vet "./app/api/badge/[code]/route.go"
 pnpm --dir apps/web check:messages  # Verify EN and PT-BR translation keys match
 pnpm --dir apps/web typecheck       # Regenerates tokens/schema/sw + runs tsc
 pnpm --dir apps/web build           # Production Next.js build

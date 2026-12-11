@@ -35,5 +35,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    {
+      url: absoluteUrl("/status"),
+      lastModified: now,
+      changeFrequency: "hourly",
+      priority: 0.6,
+    },
   ];
 }

@@ -10,8 +10,8 @@ nuvem nem de nenhuma senha.
 | Ferramenta | macOS | Para quê |
 |---|---|---|
 | Container runtime | `brew install --cask orbstack` (ou Docker Desktop, Colima) | PostgreSQL, Kafka e Schema Registry, Testcontainers |
-| [mise](https://mise.jdx.dev) | `brew install mise` | Instala as versões exatas de JDK e Node do `.mise.toml` |
-| JDK 25 e Node 24 | `mise install` dentro do repositório | API e web |
+| [mise](https://mise.jdx.dev) | `brew install mise` | Instala as versões exatas de JDK, Node e Go do `.mise.toml` |
+| JDK 25, Node 24 e Go 1.26 | `mise install` dentro do repositório | API e web (handlers `route.go`) |
 | pnpm | `corepack enable` | Gerenciador de pacotes da web (versão fixada em `apps/web/package.json`) |
 
 O Gradle vem com o repositório (`./gradlew`), não precisa instalar.

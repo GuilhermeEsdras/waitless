@@ -16,7 +16,9 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeToggle": "Dark theme",
-    "languageLabel": "Language"
+    "languageLabel": "Language",
+    "wakingServer": "Waking up the API server, hang tight...",
+    "statusLink": "Check status"
   },
   "errors": {
     "QUEUE_NOT_FOUND": "We couldn't find that queue. Check the code on the poster.",
@@ -509,6 +511,8 @@
     "createBody": "Name it, print the QR code and start calling people.",
     "engineering": "Engineering",
     "engineeringBody": "How it is built: events, Kafka, PostgreSQL and the tests that hold it together.",
+    "status": "System status",
+    "statusBody": "Live API health, liveness probe latency, demo queue status and SVG badges.",
     "source": "Source code",
     "sourceBody": "Every line is open on GitHub.",
     "story": "The idea",
@@ -1018,6 +1022,63 @@
           "q": "Is there a ticket cost for charities or events?",
           "a": "No. Waitless is open source under MIT and free to use."
         }
+      }
+    }
+  },
+  "status": {
+    "back": "← Back to home",
+    "title": "System status",
+    "lead": "Live service telemetry served by Go route handlers. Replaces the raw platform splash screen with clear probes, wake detection, and embeddable SVG badges.",
+    "loading": "Checking system status",
+    "refresh": "Check again",
+    "checking": "Checking...",
+    "runtimeTag": "Served by {runtime} route.go",
+    "lastChecked": "Last checked at {time}",
+    "fetchError": "Could not reach the status probe route right now.",
+    "latency": "{ms} ms round-trip",
+    "demoMetrics": "{status} · {waiting} waiting",
+    "demoMetricsWithPace": "{status} · {waiting} waiting · ~{seconds}s avg pace",
+    "badgesTitle": "Live SVG badges",
+    "badgesLead": "Generated directly in Go with SVG headers and 15-second edge caching. Embed in any README or dashboard.",
+    "badgeStatusTitle": "Waitless API status",
+    "badgeDemoTitle": "Public DEMO42 queue",
+    "copyMarkdown": "Copy Markdown",
+    "copied": "Copied",
+    "overall": {
+      "operational": {
+        "label": "All systems operational",
+        "body": "The Spring Boot API, liveness probe, and live DEMO42 queue are responding normally."
+      },
+      "waking": {
+        "label": "API server waking up",
+        "body": "The free container spun down after idle traffic and is booting now ({seconds}s elapsed). Checking automatically every 5 seconds."
+      },
+      "degraded": {
+        "label": "Partially degraded",
+        "body": "One of the backend probes returned a degraded or partial response."
+      },
+      "down": {
+        "label": "Service unreachable",
+        "body": "The API did not answer the probe in time. Check your monitor or try again in a few seconds."
+      }
+    },
+    "cards": {
+      "api": {
+        "title": "Waitless API",
+        "body": "Primary Spring Boot readiness endpoint covering database, Kafka, and Modulith health."
+      },
+      "liveness": {
+        "title": "Liveness probe",
+        "body": "Lightweight endpoint for UptimeRobot or cron-job.org keep-alive pings without checking external brokers."
+      },
+      "demo": {
+        "title": "Demo line (DEMO42)",
+        "body": "Always-on virtual queue run by a background bot to verify real tickets and SSE flow.",
+        "cta": "Open demo line →"
+      },
+      "goEdge": {
+        "title": "Go Route Handlers",
+        "body": "Compiled native net/http endpoints inside Next.js 16.5 Turbopack for status checks and SVG rendering."
       }
     }
   }
