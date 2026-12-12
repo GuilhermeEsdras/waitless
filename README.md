@@ -59,7 +59,6 @@
 - [Working today](#working-today)
 - [Why it's interesting to build](#why-its-interesting-to-build)
 - [How it fits together](#how-it-fits-together)
-- [How the live SVG cover works](#how-the-live-svg-cover-works)
 - [Stack](#stack)
 - [Run it locally](#run-it-locally)
 - [Deployment](#deployment)
@@ -144,13 +143,15 @@ One Spring Boot deployable (a modular monolith whose module boundaries are verif
 Modulith and ArchUnit), hexagonal inside each module. More in
 [Architecture](docs/en/ARCHITECTURE.md) and [Decisions](docs/en/DECISIONS.md).
 
-## How the live SVG cover works
+<details>
+<summary>How the live SVG cover and badges work</summary>
 
-The animated hero banner at the top of this README — along with the live status and queue badges below it — is not a static image. It is rendered on demand by **Go 1.26 Route Handlers (`route.go`)** running natively alongside Next.js 16.5 on Vercel:
+The animated banner at the top and the status badges below it are generated on demand by **Go 1.26 Route Handlers (`route.go`)** running alongside Next.js 16.5 on Vercel:
 
-- **Dynamic cover (`GET /api/cover`):** [`apps/web/app/api/cover/route.go`](apps/web/app/api/cover/route.go) runs two concurrent goroutines (`sync.WaitGroup`) to probe the live `DEMO42` queue and `/actuator/health`, then outputs a pure SVG with CSS `@keyframes` animations (zero JavaScript, compatible with GitHub's image proxy) cached at the edge (`max-age=30, s-maxage=30, stale-while-revalidate=60`).
-- **Live badges (`GET /api/badge/[code]`):** [`apps/web/app/api/badge/[code]/route.go`](apps/web/app/api/badge/[code]/route.go) reuses the same Go probe layer to serve `status` and queue-count badges as `image/svg+xml`.
-- **Automatic dark/light switching:** The README wraps the cover in a `<picture>` element with `<source media="(prefers-color-scheme: dark|light)">` pointing to `?theme=dark` and `?theme=light` (plus `lang=en` or `lang=pt-BR`), so GitHub picks the matching theme automatically.
+- [`GET /api/cover`](apps/web/app/api/cover/route.go) checks the live `DEMO42` queue and `/actuator/health` in parallel using goroutines, then returns a pure SVG animated with CSS `@keyframes` (no JavaScript, cached for 30s at the edge).
+- [`GET /api/badge/[code]`](apps/web/app/api/badge/[code]/route.go) reuses the same Go code to serve the live `status` and `DEMO42` SVG badges.
+
+</details>
 
 ## Stack
 

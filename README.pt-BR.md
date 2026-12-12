@@ -59,7 +59,6 @@
 - [Já funciona](#já-funciona)
 - [Por que é interessante de construir](#por-que-é-interessante-de-construir)
 - [Como as peças se encaixam](#como-as-peças-se-encaixam)
-- [Como funciona a capa SVG ao vivo](#como-funciona-a-capa-svg-ao-vivo)
 - [Tecnologias](#tecnologias)
 - [Rodar localmente](#rodar-localmente)
 - [Deploy](#deploy)
@@ -144,13 +143,15 @@ Um único deploy Spring Boot (monólito modular, com as fronteiras dos módulos 
 Spring Modulith e pelo ArchUnit), hexagonal dentro de cada módulo. Mais em
 [Arquitetura](docs/en/ARCHITECTURE.md) e [Decisões](docs/en/DECISIONS.md) (em inglês).
 
-## Como funciona a capa SVG ao vivo
+<details>
+<summary>Como funcionam a capa e os badges SVG ao vivo</summary>
 
-A capa animada no topo deste README — junto com os badges ao vivo de status e da fila logo abaixo — não é uma imagem estática. Ela é gerada sob demanda por **Route Handlers em Go 1.26 (`route.go`)** rodando nativamente junto com o Next.js 16.5 na Vercel:
+O banner animado no topo e os badges de status logo abaixo são gerados na hora por **Route Handlers em Go 1.26 (`route.go`)** rodando junto com o Next.js 16.5 na Vercel:
 
-- **Capa dinâmica (`GET /api/cover`):** [`apps/web/app/api/cover/route.go`](apps/web/app/api/cover/route.go) dispara duas goroutines concorrentes (`sync.WaitGroup`) para consultar a fila `DEMO42` e `/actuator/health`, devolvendo um SVG puro animado com CSS `@keyframes` (zero JavaScript, compatível com o proxy de imagens do GitHub) e cache curto na borda (`max-age=30, s-maxage=30, stale-while-revalidate=60`).
-- **Badges ao vivo (`GET /api/badge/[code]`):** [`apps/web/app/api/badge/[code]/route.go`](apps/web/app/api/badge/[code]/route.go) reaproveita a mesma camada em Go para servir os badges `status` e `DEMO42` como `image/svg+xml`.
-- **Tema claro/escuro automático:** O README envolve a capa em um `<picture>` com `<source media="(prefers-color-scheme: dark|light)">` apontando para `?theme=dark` e `?theme=light` (além de `lang=en` ou `lang=pt-BR`), permitindo ao GitHub alternar o tema automaticamente.
+- [`GET /api/cover`](apps/web/app/api/cover/route.go) consulta a fila `DEMO42` e `/actuator/health` em paralelo com goroutines e devolve um SVG puro animado só com CSS `@keyframes` (sem JavaScript, com cache de 30s na borda).
+- [`GET /api/badge/[code]`](apps/web/app/api/badge/[code]/route.go) reaproveita o mesmo código em Go para servir os badges ao vivo de `status` e `DEMO42`.
+
+</details>
 
 ## Tecnologias
 
