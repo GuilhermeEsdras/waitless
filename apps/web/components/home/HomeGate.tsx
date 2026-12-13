@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Header } from "@/components/Header";
 import { DashboardSkeleton } from "@/components/Skeleton";
@@ -9,9 +10,24 @@ import { currentOrganization, myTickets, ticketCache } from "@/lib/storage";
 import { useActiveTickets } from "@/lib/useActiveTickets";
 import { useLiveRefresh } from "@/lib/useLiveRefresh";
 import { hasSignedInHint, useSession } from "@/lib/useSession";
-import { BusinessHome } from "./BusinessHome";
 import { CustomerHome } from "./CustomerHome";
 import { SignedInHome } from "./SignedInHome";
+
+// Only a signed-in owner sees it, so the landing page does not carry its code.
+const loadBusinessHome = () => import("./BusinessHome").then((m) => m.BusinessHome);
+const BusinessHome = dynamic(loadBusinessHome, { loading: () => <HomeSkeleton /> });
+
+function HomeSkeleton() {
+  const tc = useTranslations("common");
+  return (
+    <>
+      <Header />
+      <main className="mx-auto w-full max-w-3xl px-5 pb-24">
+        <DashboardSkeleton label={tc("loading")} />
+      </main>
+    </>
+  );
+}
 
 type BusinessData = {
   memberships: Membership[];
@@ -28,7 +44,6 @@ type BusinessData = {
  * - Signed out with no active tickets: the public marketing landing page
  */
 export function HomeGate({ children }: { children: ReactNode }) {
-  const tc = useTranslations("common");
   const { session, loading: sessionLoading } = useSession();
   const activeTickets = useActiveTickets();
   const [hasHints, setHasHints] = useState(false);
@@ -42,6 +57,7 @@ export function HomeGate({ children }: { children: ReactNode }) {
 
   const loadBusiness = useCallback(async (preferredId?: string) => {
     setBusinessLoading(true);
+    void loadBusinessHome();
     try {
       const memberships = await places.mine();
       const orgId =
@@ -97,14 +113,7 @@ export function HomeGate({ children }: { children: ReactNode }) {
     if (!hasHints && !session?.account) {
       return <>{children}</>;
     }
-    return (
-      <>
-        <Header />
-        <main className="mx-auto w-full max-w-3xl px-5 pb-24">
-          <DashboardSkeleton label={tc("loading")} />
-        </main>
-      </>
-    );
+    return <HomeSkeleton />;
   }
 
   if (session?.account && business) {

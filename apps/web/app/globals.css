@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./motion.css";
+@import "./ui.css";
 
 @layer base {
   html {
@@ -39,6 +40,9 @@
       opacity 160ms;
     touch-action: manipulation;
     user-select: none;
+  }
+  .btn > svg {
+    flex-shrink: 0;
   }
   .btn:active:not(:disabled) {
     transform: scale(0.97);

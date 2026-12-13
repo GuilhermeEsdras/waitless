@@ -91,6 +91,9 @@ trucks, community events.
     <td align="center" width="50%"><img src="docs/screenshots/en/console.png" alt="Staff console"><br><sub><b>Staff console</b>: call next, call again, served, missed</sub></td>
     <td align="center" width="50%"><img src="docs/screenshots/en/display.png" alt="TV board"><br><sub><b>TV board</b>: now serving, next up and a QR code to join</sub></td>
   </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/screenshots/en/dashboard.png" alt="Dashboard"><br><sub><b>Dashboard</b>: every queue as a ticket, with who is waiting, who is at each desk and the last seven days</sub></td>
+  </tr>
 </table>
 
 <p align="center"><img src="docs/screenshots/en/landing.png" alt="Landing page" width="85%"></p>
@@ -167,6 +170,8 @@ The animated banner at the top and the status badges below it are generated on d
   <img alt="React 19" src="https://img.shields.io/badge/React_19-149ECA?style=flat-square&logo=react&logoColor=white">
   <img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript_5.9-3178C6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
+  <img alt="Base UI" src="https://img.shields.io/badge/Base_UI-000000?style=flat-square">
+  <img alt="Motion" src="https://img.shields.io/badge/Motion-FFF312?style=flat-square&logo=framer&logoColor=black">
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white">
   <img alt="Serwist PWA" src="https://img.shields.io/badge/Serwist_PWA-5A0FC8?style=flat-square&logo=pwa&logoColor=white">
   <img alt="Playwright" src="https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white">
@@ -181,7 +186,7 @@ The animated banner at the top and the status badges below it are generated on d
 | Write side | Java 25, Spring Boot 4.2, Spring Modulith, JdbcClient, Flyway, PostgreSQL |
 | Events | Apache Kafka 4 (KRaft), Avro, Schema Registry (Karapace in the cloud) |
 | Real time & push | Kotlin 2.5, Spring MVC on virtual threads, Server-Sent Events, Web Push (VAPID) |
-| Web & PWA | Next.js 16.5 (Node + Go 1.26 `route.go`), React 19, TypeScript, Tailwind CSS 4, next-intl, Serwist, Three.js, GSAP |
+| Web & PWA | Next.js 16.5 (Node + Go 1.26 `route.go`), React 19, TypeScript, Tailwind CSS 4, Base UI, Motion, next-intl, Serwist, Three.js, GSAP |
 | Quality | JUnit 5, Testcontainers (real PostgreSQL and Kafka), ArchUnit, Spring Modulith tests, Playwright, Vitest, Storybook, Oxlint, Error Prone |
 | Delivery | Docker, Vercel (web), Render (API), Aiven (managed Kafka and PostgreSQL) |
 

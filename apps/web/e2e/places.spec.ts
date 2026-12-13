@@ -1,5 +1,6 @@
 import { devices, expect, test } from "@playwright/test";
 import { signIn, uniqueEmail } from "./mail";
+import { choose } from "./ui";
 
 // A real business from zero: sign in, set up the place in two fields, and run the line from the
 // dashboard with the session alone. No staff key anywhere.
@@ -17,8 +18,9 @@ test("an owner sets up a place and runs its first queue in under two minutes", a
 
   await expect(page.getByRole("heading", { name: "E2E Barbershop" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Haircut" })).toBeVisible();
-  await page.getByLabel("Add a queue").fill("Beard");
-  await page.getByRole("button", { name: "Add", exact: true }).first().click();
+  await page.getByRole("button", { name: "Add a queue" }).click();
+  await page.getByLabel("Queue name").fill("Beard");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Beard" })).toBeVisible();
 
   // A customer joins the first queue from its code.
@@ -94,11 +96,13 @@ test("the dashboard follows the line by itself and manages desks, pauses and his
 
   // Three rooms in one go, and one more carries on from the last number.
   await queue.getByRole("button", { name: "Set up" }).click();
-  const deskForm = queue.locator("[data-desks]");
+  const deskForm = page.getByRole("dialog", { name: "Queue settings" }).locator("[data-desks]");
   await deskForm.getByLabel("Name").fill("Room");
-  await deskForm.getByLabel("How many").selectOption("3");
+  await choose(page, deskForm.getByRole("combobox", { name: "How many" }), "3");
   await expect(deskForm.getByText("Creates Room 1 to Room 3.")).toBeVisible();
   await deskForm.getByRole("button", { name: "Add 3" }).click();
+  await expect(deskForm.getByText("Room 3", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
   const desks = queue.getByRole("list", { name: "Who is at each desk" });
   await expect(desks.getByRole("listitem")).toHaveCount(3);
   await expect(desks.getByText("Free")).toHaveCount(3);
@@ -122,14 +126,11 @@ test("the dashboard follows the line by itself and manages desks, pauses and his
   // Serve Ana from the console, then find her in the history and filter her out.
   await queue.getByRole("link", { name: "Open console" }).click();
   await page.getByRole("button", { name: "Call next · A001" }).click();
-  await page
-    .getByRole("button", { name: /^Served/ })
-    .first()
-    .click();
+  await page.getByRole("button", { name: "Served", exact: true }).click();
   await page.goto("app");
   const history = page.getByRole("region", { name: "Recent services" });
   await expect(history.getByText("Ana")).toBeVisible();
-  await history.getByLabel("Filter by outcome").selectOption({ label: "Missed" });
+  await choose(page, history.getByRole("combobox", { name: "Filter by outcome" }), "Missed");
   await expect(history.getByText("Nothing matches this filter yet.")).toBeVisible();
   await expect(page.getByRole("region", { name: "Last 7 days" }).getByText("1 served, 0 missed.")).toBeVisible();
 });

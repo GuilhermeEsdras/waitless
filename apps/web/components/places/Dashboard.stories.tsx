@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn } from "storybook/test";
+import { expect, fn, screen, waitFor, within } from "storybook/test";
 import type { DaySummary, QueueSummary } from "@/lib/api";
-import { AddForm } from "./AddForm";
+import { AddButton } from "./AddButton";
 import { DeskEditor } from "./DeskEditor";
 import { QueueItem } from "./QueueItem";
 import { StatBand } from "./StatBand";
@@ -37,9 +37,7 @@ const queue: QueueSummary = {
 } as QueueSummary;
 
 const item = (overrides: Partial<QueueSummary> = {}, canManage = true) => (
-  <ul>
-    <QueueItem queue={{ ...queue, ...overrides }} canManage={canManage} csrfToken="" onChanged={() => {}} />
-  </ul>
+  <QueueItem queue={{ ...queue, ...overrides }} canManage={canManage} csrfToken="" onChanged={() => {}} />
 );
 
 export const OpenQueue: StoryObj = { render: () => item() };
@@ -58,8 +56,8 @@ export const Numbers: StoryObj = {
   render: () => (
     <StatBand
       label="Today"
+      waiting={{ label: "Waiting now", value: 4 }}
       stats={[
-        { label: "Waiting now", value: 4 },
         { label: "Served today", value: 18 },
         { label: "Average wait", value: null, empty: "No data yet" },
         { label: "Watching", value: 3, live: true },
@@ -85,21 +83,24 @@ export const Desks: StoryObj = {
   play: async ({ canvas, userEvent }) => {
     changeDesks.mockClear();
     await userEvent.type(canvas.getByRole("textbox"), "Chair");
-    await userEvent.selectOptions(canvas.getByRole("combobox"), "2");
-    const submit = canvas.getAllByRole("button").at(-1)!;
-    await userEvent.click(submit);
+    await userEvent.click(canvas.getByRole("combobox"));
+    await userEvent.click(await screen.findByRole("option", { name: "2" }));
+    await userEvent.click(canvas.getByRole("button", { name: /^Add/ }));
     await expect(changeDesks).toHaveBeenCalledWith(["Chair 1", "Chair 2", "Chair 3"]);
   },
 };
 
 const add = fn(async () => {});
 export const AddQueue: StoryObj = {
-  render: () => <AddForm label="Add a queue" placeholder="Beard" onAdd={add} />,
+  render: () => (
+    <AddButton label="Add a queue" field="Queue name" placeholder="Beard" hint="What people line up for." onAdd={add} />
+  ),
   play: async ({ canvas, userEvent }) => {
-    const field = canvas.getByRole("textbox");
-    await userEvent.type(field, "Beard{Enter}");
+    add.mockClear();
+    await userEvent.click(canvas.getByRole("button", { name: "Add a queue" }));
+    const dialog = within(await screen.findByRole("dialog", { name: "Add a queue" }));
+    await userEvent.type(dialog.getByRole("textbox", { name: "Queue name" }), "Beard{Enter}");
     await expect(add).toHaveBeenCalledWith("Beard");
-    // The field clears itself, ready for the next one.
-    await expect(field).toHaveValue("");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   },
 };

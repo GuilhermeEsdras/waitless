@@ -18,6 +18,8 @@
   <img alt="React 19" src="https://img.shields.io/badge/React_19-149ECA?style=flat-square&logo=react&logoColor=white">
   <img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript_5.9-3178C6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
+  <img alt="Base UI" src="https://img.shields.io/badge/Base_UI_1.9-000000?style=flat-square">
+  <img alt="Motion" src="https://img.shields.io/badge/Motion_15-FFF312?style=flat-square&logo=framer&logoColor=black">
   <img alt="next-intl" src="https://img.shields.io/badge/next--intl-4.16-2f4ae0?style=flat-square">
   <img alt="Serwist PWA" src="https://img.shields.io/badge/Serwist_PWA-5A0FC8?style=flat-square&logo=pwa&logoColor=white">
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white">
@@ -53,6 +55,7 @@ numbers. Shipping three separate frontend repos for those surfaces would slow do
 `/waitless` basePath ([`next.config.ts`](next.config.ts)), while keeping strict boundaries:
 - API requests and long-lived SSE streams go **directly from the browser to the API** (never through Vercel serverless functions, keeping costs at $0 and streams alive).
 - All types are generated straight from `waitless-api.yaml` (`pnpm generate`), so breaking backend changes fail TypeScript before code ships.
+- Staff screens share one set of accessible parts ([`components/ui`](components/ui)): Base UI for behavior, Motion for lists, Sonner for toasts, all styled by [`app/ui.css`](app/ui.css). Customer pages load none of it, so the ticket stays light.
 - Every user-facing string lives in [`messages/en.json`](messages/en.json) and [`messages/pt-BR.json`](messages/pt-BR.json), with CI failing on missing keys.
 
 ## Real screens in action
@@ -191,7 +194,7 @@ renders incoming Web Push alerts:
 apps/web
 ├── app/                       App Router pages (incl. /status, /for, /for/[slug], robots.ts, sitemap.ts),
 │                              Go Route Handlers (api/status/route.go, api/badge/[code]/route.go, api/cover/route.go),
-│                              globals.css, motion.css, manifest.ts, not-found.tsx, error.tsx
+│                              globals.css, motion.css, ui.css, manifest.ts, not-found.tsx, error.tsx
 ├── internal/waitlessapi/      Go 1.26 shared HTTP health/board prober and SVG badge generator
 ├── components/
 │   ├── Header.tsx, HeaderShell.tsx, SiteMenu.tsx, SectionNav.tsx, AccountLink.tsx
@@ -205,11 +208,16 @@ apps/web
 │   ├── Ticket.tsx, Mark.tsx, LineDots.tsx, ThemeToggle.tsx, LanguageSwitch.tsx
 │   ├── home/                  HomeGate, CustomerHome, SignedInHome, BusinessHome
 │   ├── admin/                 DemoControlCard, AdminQueuesTab, AdminOrgsTab, AdminOrgDetailPanel, AdminAccountsTab, AdminAuditTab
-│   ├── places/                Onboarding, QueueItem, AddForm, LocationSettings, RecentActivity
-│   ├── console/               Screens (pair/unpair TVs from the staff console)
+│   ├── ui/                    Select, Combobox, Menu, Modal, Sheet, Confirm, Tabs, Tooltip, AnimatedList, icons,
+│   │                          and StaffShell, which provides them to the staff layouts
+│   ├── LeaveDialog.tsx        "Leave the line?" on a native <dialog>, with no library
+│   ├── places/                Onboarding, QueueTicket, QueueItem, QueueSettings, AddButton, DeskEditor,
+│   │                          LocationSettings, StatBand, WeekChart, RecentActivity
+│   ├── team/                  Initials
+│   ├── console/               Stage (now serving + call next), DeskPicker, WaitingList, RecentList, Screens (TVs)
 │   ├── display/               Board (shared TV board component)
 │   └── landing/               HeroTicket, LineStory, HowItWorks, DeviceTrio, LiveDemo,
-│                              ForBusiness, Spotlight, Magnetic, LandingScene & scene.ts
+│                              ForBusiness, FeatureList, FeaturePreview, Spotlight, Magnetic, LandingScene & scene.ts
 ├── worker/
 │   ├── sw.ts                  Serwist service worker source (precache, Background Sync, Web Push)
 │   └── tsconfig.json
@@ -240,7 +248,7 @@ apps/web
 
 | Spec | What it drives | Source |
 |---|---|---|
-| Live Queue | Staff laptop, TV display, two phones, and active-ticket resume from `/` | [`live-queue.spec.ts`](e2e/live-queue.spec.ts) |
+| Live Queue | Staff laptop, TV display, two phones, two desks on one line, and active-ticket resume from `/` | [`live-queue.spec.ts`](e2e/live-queue.spec.ts) |
 | Sign-In | Magic-link email read via Mailpit API, single-use check, sign-out | [`sign-in.spec.ts`](e2e/sign-in.spec.ts) |
 | Places & Home Hub | Organization onboarding, location creation, queue claiming, tailored home hubs | [`places.spec.ts`](e2e/places.spec.ts) |
 | Admin Governance | Role guard, `DEMO42` controls, business/location/queue/team governance, audit trail | [`admin.spec.ts`](e2e/admin.spec.ts) |

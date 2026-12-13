@@ -2,22 +2,23 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { AdminListSkeleton } from "@/components/Skeleton";
 import { Spinner } from "@/components/Spinner";
+import { useConfirm } from "@/components/ui/Confirm";
 import { admin, type AdminAccountItem } from "@/lib/api";
 
 export function AdminAccountsTab({
   csrf,
   selfEmail,
   onError,
-  onNotice,
 }: {
   csrf: string;
   selfEmail: string;
   onError: (err: unknown) => void;
-  onNotice: (message: string) => void;
 }) {
   const t = useTranslations("admin");
+  const confirm = useConfirm();
   const tc = useTranslations("common");
   const locale = useLocale();
   const [search, setSearch] = useState("");
@@ -42,18 +43,25 @@ export function AdminAccountsTab({
   }, [load]);
 
   async function toggleSuspend(account: AdminAccountItem) {
-    const message = account.suspended
-      ? t("accountUnsuspendConfirm", { email: account.email })
-      : t("accountSuspendConfirm", { email: account.email });
-    if (!window.confirm(message)) return;
+    const yes = await confirm(
+      account.suspended
+        ? { title: t("accountUnsuspendTitle", { email: account.email }), action: t("actionUnsuspend") }
+        : {
+            title: t("accountSuspendTitle", { email: account.email }),
+            body: t("accountSuspendBody"),
+            action: t("actionSuspend"),
+            danger: true,
+          },
+    );
+    if (!yes) return;
     setBusyAction(`${account.id}:suspend`);
     try {
       if (account.suspended) {
         await admin.unsuspendAccount(csrf, account.id);
-        onNotice(t("accountUnsuspendedNotice", { email: account.email }));
+        toast.success(t("accountUnsuspendedNotice", { email: account.email }));
       } else {
         await admin.suspendAccount(csrf, account.id);
-        onNotice(t("accountSuspendedNotice", { email: account.email }));
+        toast.success(t("accountSuspendedNotice", { email: account.email }));
       }
       await load();
     } catch (e) {
@@ -67,7 +75,7 @@ export function AdminAccountsTab({
     setBusyAction(`${account.id}:revoke`);
     try {
       const res = await admin.revokeSessions(csrf, account.id);
-      onNotice(t("sessionsRevokedNotice", { count: res.revoked, email: account.email }));
+      toast.success(t("sessionsRevokedNotice", { count: res.revoked, email: account.email }));
       await load();
     } catch (e) {
       onError(e);
@@ -104,7 +112,7 @@ export function AdminAccountsTab({
             const isSelf = account.email.toLowerCase() === selfEmail.toLowerCase();
             const busy = busyAction?.startsWith(`${account.id}:`) ?? false;
             return (
-              <li key={account.id} className="rounded-lg bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]">
+              <li key={account.id} className="panel p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { signIn, uniqueEmail } from "./mail";
+import { choose, confirmWith } from "./ui";
 
 test("regular users are blocked from /admin while superadmin has full governance control", async ({
   page,
@@ -49,8 +50,8 @@ test("regular users are blocked from /admin while superadmin has full governance
 
   // Dedicated demo control card is present and works.
   await expect(page.getByRole("heading", { name: "Public demonstration line" })).toBeVisible();
-  page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Reset DEMO42 now" }).click();
+  await confirmWith(page, "Reset DEMO42 now");
   await expect(page.getByText("DEMO42 reset with fresh tickets.")).toBeVisible();
 
   // Manage business directly from Overview's Recent businesses card -> Businesses detail panel.
@@ -86,7 +87,7 @@ test("regular users are blocked from /admin while superadmin has full governance
   await expect(renamedCard.getByText("Downtown", { exact: true })).toBeVisible();
 
   await renamedCard.getByRole("button", { name: "+ Create queue" }).click();
-  await renamedCard.locator("form select").first().selectOption({ label: "Downtown" });
+  await choose(page, renamedCard.getByRole("combobox").first(), "Downtown");
   await renamedCard.getByPlaceholder("Queue name (e.g. Haircut)").fill("VIP Cut");
   await renamedCard.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Queue created.")).toBeVisible();
@@ -96,38 +97,38 @@ test("regular users are blocked from /admin while superadmin has full governance
     .filter({ has: page.getByText("VIP Cut") })
     .first();
   await expect(vipQueueRow).toBeVisible();
-  page.once("dialog", (d) => d.accept());
   await vipQueueRow.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText(/deleted permanently/)).toBeVisible();
+  await confirmWith(page, "Delete");
+  await expect(page.getByText(/^Queue .* deleted permanently/).first()).toBeVisible();
 
   const downtownRow = renamedCard
     .getByRole("listitem")
     .filter({ has: page.getByText("Downtown") })
     .first();
-  page.once("dialog", (d) => d.accept());
   await downtownRow.getByRole("button", { name: "Delete", exact: true }).click();
+  await confirmWith(page, "Delete");
   await expect(page.getByText("Location Downtown deleted.")).toBeVisible();
 
-  page.once("dialog", (d) => d.accept());
   await renamedCard.getByRole("button", { name: "Delete", exact: true }).first().click();
+  await confirmWith(page, "Delete");
   await expect(page.getByText("Business E2E Barber Studio deleted permanently.")).toBeVisible();
 
   // Queues tab lists the quick queue and lets superadmin delete it permanently.
-  await page.getByRole("button", { name: "Queues", exact: true }).click();
+  await page.getByRole("tab", { name: "Queues", exact: true }).click();
   const row = page
     .getByRole("listitem")
     .filter({ has: page.getByText("E2E Moderated Line") })
     .first();
   await expect(row).toBeVisible();
-  page.once("dialog", (d) => d.accept());
   await row.getByRole("button", { name: "Delete" }).click();
-  await expect(page.getByText(/deleted permanently/)).toBeVisible();
+  await confirmWith(page, "Delete");
+  await expect(page.getByText(/^Queue .* deleted permanently/).first()).toBeVisible();
 
   // Accounts & Audit tabs render live entries cleanly.
-  await page.getByRole("button", { name: "Accounts", exact: true }).click();
+  await page.getByRole("tab", { name: "Accounts", exact: true }).click();
   await expect(page.getByText(regularEmail)).toBeVisible();
 
-  await page.getByRole("button", { name: "Audit log", exact: true }).click();
+  await page.getByRole("tab", { name: "Audit log", exact: true }).click();
   await expect(page.getByText("ADMIN_LOCATION_CREATED").first()).toBeVisible();
   await expect(page.getByText("ADMIN_ORG_DELETED").first()).toBeVisible();
   await expect(page.getByText("ADMIN_QUEUE_DELETED").first()).toBeVisible();

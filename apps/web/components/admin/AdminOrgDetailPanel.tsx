@@ -3,28 +3,32 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { admin, type AdminLocationItem, type AdminOrgDetail, type AdminOrgQueueItem, type Role } from "@/lib/api";
 import { QUEUE_STATUS_STYLE, toQueueStatus } from "@/components/admin/queueStatus";
 import { AdminDetailSkeleton } from "@/components/Skeleton";
 import { Spinner } from "@/components/Spinner";
+import { useConfirm } from "@/components/ui/Confirm";
+import { Select } from "@/components/ui/Select";
 
 const ROLES: Role[] = ["OWNER", "MANAGER", "STAFF"];
+const LANGUAGES = ["en", "pt-BR"] as const;
 
 export function AdminOrgDetailPanel({
   orgId,
   csrf,
   onError,
-  onNotice,
   onOrgChanged,
 }: {
   orgId: string;
   csrf: string;
   onError: (err: unknown) => void;
-  onNotice: (message: string) => void;
   onOrgChanged: () => void;
 }) {
   const t = useTranslations("admin");
+  const confirm = useConfirm();
   const tp = useTranslations("places");
+  const tt = useTranslations("team");
   const tc = useTranslations("common");
   const locale = useLocale();
 
@@ -90,7 +94,7 @@ export function AdminOrgDetailPanel({
       await fn();
       await load();
       onOrgChanged();
-      onNotice(noticeMsg);
+      toast.success(noticeMsg);
     } catch (err) {
       onError(err);
     } finally {
@@ -141,7 +145,15 @@ export function AdminOrgDetailPanel({
   }
 
   async function handleDeleteLocation(loc: AdminLocationItem) {
-    if (!window.confirm(t("locationDeleteConfirm", { name: loc.name }))) return;
+    if (
+      !(await confirm({
+        title: t("locationDeleteTitle", { name: loc.name }),
+        body: t("locationDeleteBody"),
+        action: t("actionDelete"),
+        danger: true,
+      }))
+    )
+      return;
     await runAction(
       `loc-${loc.id}`,
       async () => {
@@ -200,12 +212,28 @@ export function AdminOrgDetailPanel({
   }
 
   async function handleArchiveQueue(code: string) {
-    if (!window.confirm(t("queueArchiveConfirm", { code }))) return;
+    if (
+      !(await confirm({
+        title: t("queueArchiveTitle", { code }),
+        body: t("queueArchiveBody"),
+        action: t("actionArchive"),
+        danger: true,
+      }))
+    )
+      return;
     await runAction(`q-${code}`, () => admin.archiveQueue(csrf, code), t("queueArchivedNotice", { code }));
   }
 
   async function handleDeleteQueue(code: string) {
-    if (!window.confirm(t("queueDeleteConfirm", { code }))) return;
+    if (
+      !(await confirm({
+        title: t("queueDeleteTitle", { code }),
+        body: t("queueDeleteBody"),
+        action: t("actionDelete"),
+        danger: true,
+      }))
+    )
+      return;
     await runAction(`q-${code}`, () => admin.deleteQueue(csrf, code), t("queueDeletedNotice", { code }));
   }
 
@@ -236,7 +264,7 @@ export function AdminOrgDetailPanel({
   }
 
   async function handleRemoveMember(accountId: string, email: string) {
-    if (!window.confirm(t("memberRemoveConfirm", { email }))) return;
+    if (!(await confirm({ title: t("memberRemoveTitle", { email }), action: t("actionRemove"), danger: true }))) return;
     await runAction(
       `m-${accountId}`,
       () => admin.removeMember(csrf, orgId, accountId),
@@ -300,14 +328,14 @@ export function AdminOrgDetailPanel({
               onChange={(e) => setNewLocZone(e.target.value)}
             />
             <div className="flex items-center gap-2">
-              <select
-                className="field min-h-9 text-xs"
+              <Select
+                label={tp("language")}
+                hideLabel
+                className="min-h-9 text-xs"
                 value={newLocLang}
-                onChange={(e) => setNewLocLang(e.target.value === "pt-BR" ? "pt-BR" : "en")}
-              >
-                <option value="en">{tp("languageen")}</option>
-                <option value="pt-BR">{tp("languagept-BR")}</option>
-              </select>
+                options={LANGUAGES.map((tag) => ({ value: tag, label: tp(`language${tag}`) }))}
+                onChange={setNewLocLang}
+              />
               <button
                 type="submit"
                 className="btn btn-primary min-h-9 px-3 text-xs"
@@ -345,14 +373,14 @@ export function AdminOrgDetailPanel({
                         value={editLocZone}
                         onChange={(e) => setEditLocZone(e.target.value)}
                       />
-                      <select
-                        className="field min-h-9 text-xs"
+                      <Select
+                        label={tp("language")}
+                        hideLabel
+                        className="min-h-9 text-xs"
                         value={editLocLang}
-                        onChange={(e) => setEditLocLang(e.target.value === "pt-BR" ? "pt-BR" : "en")}
-                      >
-                        <option value="en">{tp("languageen")}</option>
-                        <option value="pt-BR">{tp("languagept-BR")}</option>
-                      </select>
+                        options={LANGUAGES.map((tag) => ({ value: tag, label: tp(`language${tag}`) }))}
+                        onChange={setEditLocLang}
+                      />
                       <div className="flex items-center gap-1.5">
                         <button
                           type="submit"
@@ -432,17 +460,14 @@ export function AdminOrgDetailPanel({
             onSubmit={handleCreateQueue}
             className="grid gap-2.5 rounded-md bg-bg p-3 shadow-[inset_0_0_0_1px_var(--hairline)] sm:grid-cols-4"
           >
-            <select
-              className="field min-h-9 text-xs"
+            <Select
+              label={tp("locationName")}
+              hideLabel
+              className="min-h-9 text-xs"
               value={newQueueLocId}
-              onChange={(e) => setNewQueueLocId(e.target.value)}
-            >
-              {detail.locations.map((loc) => (
-                <option key={loc.id} value={loc.id}>
-                  {loc.name}
-                </option>
-              ))}
-            </select>
+              options={detail.locations.map((loc) => ({ value: loc.id, label: loc.name }))}
+              onChange={setNewQueueLocId}
+            />
             <input
               className="field min-h-9 text-xs sm:col-span-2"
               placeholder={t("queueNamePlaceholder")}
@@ -653,17 +678,14 @@ export function AdminOrgDetailPanel({
                 required
               />
               <div className="flex items-center gap-2">
-                <select
-                  className="field min-h-9 text-xs"
+                <Select
+                  label={tt("role")}
+                  hideLabel
+                  className="min-h-9 text-xs"
                   value={newMemberRole}
-                  onChange={(e) => setNewMemberRole(e.target.value as Role)}
-                >
-                  {ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {tp(`role${r}`)}
-                    </option>
-                  ))}
-                </select>
+                  options={ROLES.map((r) => ({ value: r, label: tp(`role${r}`) }))}
+                  onChange={setNewMemberRole}
+                />
                 <button
                   type="submit"
                   className="btn btn-primary min-h-9 px-3 text-xs"
@@ -698,19 +720,15 @@ export function AdminOrgDetailPanel({
                       )}
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <select
-                        aria-label={t("memberRoleLabel", { email: m.email })}
-                        className="field min-h-8 text-xs"
+                      <Select
+                        label={t("memberRoleLabel", { email: m.email })}
+                        hideLabel
+                        className="min-h-9 w-32 text-xs"
                         disabled={busy}
                         value={m.role}
-                        onChange={(e) => void handleRoleChange(m.accountId, m.email, e.target.value as Role)}
-                      >
-                        {ROLES.map((r) => (
-                          <option key={r} value={r}>
-                            {tp(`role${r}`)}
-                          </option>
-                        ))}
-                      </select>
+                        options={ROLES.map((r) => ({ value: r, label: tp(`role${r}`) }))}
+                        onChange={(next) => void handleRoleChange(m.accountId, m.email, next)}
+                      />
                       <button
                         type="button"
                         className="btn btn-quiet min-h-8 px-2.5 text-xs text-danger"

@@ -149,7 +149,7 @@ and a separate sign-up before accepting (one more email for no extra proof).
 ## 17. TVs pair with a code on their own screen
 
 **Decision:** a TV opens `/display`, gets a random token and a 6-character pairing code, and shows
-the code. Staff type the code under "TV screens" in the queue's console. The TV's token then
+the code. Staff type the code in the "TVs" tab of the queue's console. The TV's token then
 reads which queue to show and nothing else; it lives in the TV's local storage, so a reload or a
 power cut brings back the same board. The TV asks every 2 seconds while waiting and checks in once
 a minute once paired, which is how it notices being unpaired. The console lists paired TVs with
@@ -210,3 +210,18 @@ from the components.
 Husky with lint-staged (Node only), detekt (no stable release for this Kotlin version yet), Stylelint (Prettier and the
 tokens already cover the little handwritten CSS).
 **Revisit when:** a rule we need exists only as an ESLint plugin.
+
+## 22. Headless components under our own design
+
+**Decision:** Base UI gives the staff screens their behavior (focus, keyboard, screen readers, positioning) for
+dialogs, sheets, menus, selects, tabs and tooltips. Motion animates lists whose rows leave, Sonner shows toasts and
+Phosphor draws the icons. All of it is wrapped in `components/ui`, styled in `app/ui.css` from the design tokens, and
+provided by `StaffShell` in the staff layouts. Customer pages (join and ticket) load none of it and use the browser's
+own `<dialog>`.
+**Why:** a correct menu or combobox is mostly behavior nobody sees, and that is the part worth borrowing. The look is
+the part worth owning: the ticket, the ink block and the perforation come from the brand, not from a component kit. The
+wrappers keep every library behind one file, so replacing one touches one place.
+**Alternatives rejected:** shadcn/ui (copies a look we would undo), Radix (Base UI covers the combobox and the drawer
+in one package), native `<select>` and `window.confirm` (cannot be styled, and the confirmation blocks the live updates
+behind it), GSAP for product screens (scroll stories are its job, not list rows).
+**Revisit when:** the browser's customizable `<select>` and `closedby` dialogs work everywhere we support.

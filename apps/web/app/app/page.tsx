@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
-import { AddForm } from "@/components/places/AddForm";
-import { LocationSettings } from "@/components/places/LocationSettings";
+import { AddButton } from "@/components/places/AddButton";
 import { Onboarding } from "@/components/places/Onboarding";
 import { QueueItem } from "@/components/places/QueueItem";
 import { RecentActivity } from "@/components/places/RecentActivity";
@@ -14,10 +15,15 @@ import { StatBand } from "@/components/places/StatBand";
 import { WeekChart } from "@/components/places/WeekChart";
 import { PlacesSkeleton } from "@/components/Skeleton";
 import { Spinner } from "@/components/Spinner";
+import { AnimatedItem, AnimatedList } from "@/components/ui/AnimatedList";
+import { GearSixIcon, PencilSimpleIcon, UsersIcon } from "@/components/ui/icons";
+import { Select } from "@/components/ui/Select";
+import { Tooltip } from "@/components/ui/Tooltip";
 import {
   auth,
   type Claimable,
   type DaySummary,
+  type Location,
   type Membership,
   type Organization,
   places,
@@ -26,6 +32,11 @@ import {
 } from "@/lib/api";
 import { currentOrganization, staffKeys } from "@/lib/storage";
 import { useLiveRefresh } from "@/lib/useLiveRefresh";
+
+// Opened now and then: its sheet loads after the page is usable.
+const LocationSettings = dynamic(() => import("@/components/places/LocationSettings").then((m) => m.LocationSettings), {
+  ssr: false,
+});
 
 type Dashboard = {
   memberships: Membership[];
@@ -45,7 +56,6 @@ export default function PlacesPage() {
   const [session, setSession] = useState<Session>();
   const [data, setData] = useState<Dashboard>();
   const [error, setError] = useState<unknown>();
-  const [notice, setNotice] = useState("");
   const [renaming, setRenaming] = useState(false);
   const [orgName, setOrgName] = useState("");
   const [renameBusy, setRenameBusy] = useState(false);
@@ -124,7 +134,7 @@ export default function PlacesPage() {
     try {
       await places.rename(csrf, organization.id, orgName.trim());
       setRenaming(false);
-      setNotice(t("businessRenamed"));
+      toast.success(t("businessRenamed"));
       await load(organization.id);
     } catch (err) {
       setError(err);
@@ -171,8 +181,8 @@ export default function PlacesPage() {
 
         {organization && data && (
           <>
-            <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
-              <div className="min-w-0 flex-1">
+            <div className="mt-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+              <div className="min-w-0 flex-1 basis-full sm:basis-0">
                 <p className="text-sm font-medium text-fg-muted">{t("title")}</p>
                 {renaming ? (
                   <form onSubmit={saveBusinessName} className="mt-1 flex flex-wrap items-center gap-2">
@@ -217,51 +227,53 @@ export default function PlacesPage() {
                     </button>
                   </form>
                 ) : (
-                  <div className="flex flex-wrap items-baseline gap-3">
-                    <h1 className="text-[clamp(2rem,8vw,2.25rem)] leading-tight font-semibold tracking-[-0.03em] [overflow-wrap:anywhere]">
+                  <div className="flex items-center gap-1">
+                    <h1 className="text-[clamp(2rem,7vw,3rem)] leading-[1.05] font-semibold tracking-[-0.035em] [overflow-wrap:anywhere]">
                       {organization.name}
                     </h1>
                     {canManage && (
-                      <button
-                        type="button"
-                        className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-fg"
-                        onClick={() => {
-                          setOrgName(organization.name);
-                          setRenaming(true);
-                        }}
-                      >
-                        {t("rename")}
-                      </button>
+                      <Tooltip label={t("rename")}>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label={t("rename")}
+                          onClick={() => {
+                            setOrgName(organization.name);
+                            setRenaming(true);
+                          }}
+                        >
+                          <PencilSimpleIcon size={20} />
+                        </button>
+                      </Tooltip>
                     )}
                   </div>
                 )}
-                <p className="mt-1 text-sm text-fg-muted">
-                  {t("youAre", { role: organization.role })}{" "}
-                  <Link href="/app/team" className="font-semibold text-accent underline underline-offset-4">
-                    {t("team")}
-                  </Link>
-                </p>
+                <p className="mt-1.5 text-sm text-fg-muted">{t("youAre", { role: organization.role })}</p>
               </div>
-              {data.memberships.length > 1 && (
-                <label className="grid gap-1 text-sm">
-                  <span className="text-fg-muted">{t("business")}</span>
-                  <select className="field min-h-11" value={organization.id} onChange={(e) => load(e.target.value)}>
-                    {data.memberships.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {data.memberships.length > 1 && (
+                  <Select
+                    label={t("business")}
+                    hideLabel
+                    className="min-h-11 max-w-64"
+                    value={organization.id}
+                    options={data.memberships.map((m) => ({ value: m.id, label: m.name }))}
+                    onChange={(id) => load(id)}
+                  />
+                )}
+                <Link href="/app/team" className="btn btn-quiet min-h-11">
+                  <UsersIcon size={16} />
+                  {t("team")}
+                </Link>
+              </div>
             </div>
 
             {data.queues.length > 0 && (
               <StatBand
                 className="mt-6"
                 label={t("overview")}
+                waiting={{ label: t("metricWaiting"), value: totalWaiting }}
                 stats={[
-                  { label: t("metricWaiting"), value: totalWaiting },
                   { label: t("metricServed"), value: totalServed },
                   {
                     label: t("metricWait"),
@@ -276,18 +288,8 @@ export default function PlacesPage() {
               />
             )}
 
-            {notice && (
-              <p
-                key={notice}
-                role="status"
-                className="row-in mt-6 rounded-md bg-surface p-4 text-sm shadow-[inset_0_0_0_1px_var(--hairline)]"
-              >
-                {notice}
-              </p>
-            )}
-
             {firstLocation && data.claimable.length > 0 && (
-              <section className="mt-8 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
+              <section className="panel mt-8 p-5">
                 <h2 className="text-lg font-semibold">{t("claimTitle")}</h2>
                 <p className="mt-1 text-sm text-fg-muted">{t("claimBody")}</p>
                 <ul className="mt-4 grid gap-3">
@@ -307,7 +309,7 @@ export default function PlacesPage() {
                           setClaimBusyCode(queue.code);
                           try {
                             await places.claim(csrf, queue.code, key, firstLocation.id);
-                            setNotice(t("claimed", { name: queue.name, location: firstLocation.name }));
+                            toast.success(t("claimed", { name: queue.name, location: firstLocation.name }));
                             await load(organization.id);
                           } catch (e) {
                             setError(e);
@@ -325,74 +327,25 @@ export default function PlacesPage() {
               </section>
             )}
 
-            <div className="mt-10 grid grid-cols-1 gap-x-7 gap-y-12 lg:grid-cols-[minmax(0,1fr)_21rem]">
+            <div className="mt-10 grid grid-cols-1 gap-x-7 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
               <div className="grid min-w-0 grid-cols-1 content-start gap-10">
-                {organization.locations.map((location) => {
-                  const queues = data.queues.filter((q) => q.locationId === location.id);
-                  return (
-                    <section key={location.id} aria-labelledby={`location-${location.id}`}>
-                      <div className="mb-4">
-                        <div className="flex flex-wrap items-baseline justify-between gap-3">
-                          <h2
-                            id={`location-${location.id}`}
-                            className="text-2xl font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]"
-                          >
-                            {organization.locations.length > 1 ? location.name : t("queuesTitle")}
-                          </h2>
-                          {queues.length > 0 && (
-                            <p className="text-sm text-fg-muted tabular-nums">
-                              {t("queuesOpen", {
-                                open: queues.filter((q) => q.status === "OPEN").length,
-                                total: queues.length,
-                              })}
-                            </p>
-                          )}
-                        </div>
-                        {canManage && (
-                          <LocationSettings
-                            location={location}
-                            csrfToken={csrf}
-                            onSaved={() => load(organization.id)}
-                          />
-                        )}
-                      </div>
-                      {queues.length === 0 ? (
-                        <p className="rounded-lg p-5 text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
-                          {t("emptyQueues")}
-                        </p>
-                      ) : (
-                        <ul className="grid gap-4">
-                          {queues.map((queue) => (
-                            <QueueItem
-                              key={queue.code}
-                              queue={queue}
-                              canManage={canManage}
-                              csrfToken={csrf}
-                              onChanged={() => load(organization.id)}
-                            />
-                          ))}
-                        </ul>
-                      )}
-                      {canManage && (
-                        <div className="mt-5 max-w-md">
-                          <AddForm
-                            label={t("addQueue")}
-                            placeholder={t("addQueuePlaceholder")}
-                            onAdd={async (name) => {
-                              await places.createQueue(csrf, location.id, name);
-                              await load(organization.id);
-                            }}
-                          />
-                        </div>
-                      )}
-                    </section>
-                  );
-                })}
+                {organization.locations.map((location) => (
+                  <LocationSection
+                    key={location.id}
+                    location={location}
+                    title={organization.locations.length > 1 ? location.name : t("queuesTitle")}
+                    queues={data.queues.filter((q) => q.locationId === location.id)}
+                    canManage={canManage}
+                    csrfToken={csrf}
+                    onChanged={() => load(organization.id)}
+                  />
+                ))}
 
                 {canManage && (
-                  <section className="max-w-md border-t border-hairline pt-8">
-                    <AddForm
+                  <div className="border-t border-hairline pt-6">
+                    <AddButton
                       label={t("addLocation")}
+                      field={t("locationName")}
                       placeholder={t("locationPlaceholder")}
                       hint={t("addLocationHint")}
                       onAdd={async (name) => {
@@ -401,10 +354,11 @@ export default function PlacesPage() {
                           timeZone: firstLocation?.timeZone,
                           language: firstLocation?.language,
                         });
+                        toast.success(t("locationCreated", { name }));
                         await load(organization.id);
                       }}
                     />
-                  </section>
+                  </div>
                 )}
               </div>
               <aside className="grid min-w-0 grid-cols-1 content-start gap-5" aria-label={t("overview")}>
@@ -427,5 +381,91 @@ export default function PlacesPage() {
         )}
       </main>
     </>
+  );
+}
+
+/** One address with its queues. With a single address, the heading simply says "Queues". */
+function LocationSection({
+  location,
+  title,
+  queues,
+  canManage,
+  csrfToken,
+  onChanged,
+}: {
+  location: Location;
+  title: string;
+  queues: QueueSummary[];
+  canManage: boolean;
+  csrfToken: string;
+  onChanged: () => Promise<unknown>;
+}) {
+  const t = useTranslations("places");
+  const tc = useTranslations("create");
+  const [settings, setSettings] = useState(false);
+
+  return (
+    <section aria-labelledby={`location-${location.id}`}>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+          <h2
+            id={`location-${location.id}`}
+            className="text-2xl font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]"
+          >
+            {title}
+          </h2>
+          {queues.length > 0 && (
+            <p className="text-sm text-fg-muted tabular-nums">
+              {t("queuesOpen", { open: queues.filter((q) => q.status === "OPEN").length, total: queues.length })}
+            </p>
+          )}
+        </div>
+        {canManage && (
+          <div className="flex items-center gap-1">
+            <AddButton
+              label={t("addQueue")}
+              field={tc("name")}
+              placeholder={t("addQueuePlaceholder")}
+              hint={t("addQueueHint")}
+              onAdd={async (name) => {
+                await places.createQueue(csrfToken, location.id, name);
+                toast.success(t("queueCreated", { name }));
+                await onChanged();
+              }}
+            />
+            <Tooltip label={t("locationSettings")}>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={t("locationSettings")}
+                onClick={() => setSettings(true)}
+              >
+                <GearSixIcon size={20} />
+              </button>
+            </Tooltip>
+            <LocationSettings
+              location={location}
+              csrfToken={csrfToken}
+              open={settings}
+              onOpenChange={setSettings}
+              onSaved={onChanged}
+            />
+          </div>
+        )}
+      </div>
+      {queues.length === 0 ? (
+        <p className="rounded-lg border-2 border-dashed border-hairline px-6 py-10 text-center text-fg-muted">
+          {t("emptyQueues")}
+        </p>
+      ) : (
+        <AnimatedList className="grid gap-5">
+          {queues.map((queue) => (
+            <AnimatedItem key={queue.code}>
+              <QueueItem queue={queue} canManage={canManage} csrfToken={csrfToken} onChanged={onChanged} />
+            </AnimatedItem>
+          ))}
+        </AnimatedList>
+      )}
+    </section>
   );
 }

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { choose } from "./ui";
 
 // The poster prints as one sheet, in the queue's language, with the controls left off the paper.
 
@@ -15,12 +16,12 @@ test("a queue's poster prints on one page in the chosen language", async ({ page
   await expect(sheet.getByText("E2E food bank")).toBeVisible();
   await expect(sheet.getByText(code)).toBeVisible();
 
-  await page.getByLabel("Poster language").selectOption("pt-BR");
+  await choose(page, page.getByRole("combobox", { name: "Poster language" }), "Português");
   await expect(sheet.getByRole("heading", { name: "Saia da fila. Sem perder a vez." })).toBeVisible();
   await expect(sheet).toHaveAttribute("lang", "pt-BR");
   await expect(page.getByRole("heading", { name: "Print the poster" })).toBeVisible();
 
-  await page.getByLabel("Paper").selectOption("letter");
+  await choose(page, page.getByRole("combobox", { name: "Paper" }), "Letter");
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("heading", { name: "Print the poster" })).toBeHidden();
   const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1");

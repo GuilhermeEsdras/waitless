@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Spinner } from "@/components/Spinner";
+import { useConfirm } from "@/components/ui/Confirm";
 import { admin, type AdminDemoStatus } from "@/lib/api";
 
 export function DemoControlCard({
@@ -11,15 +13,14 @@ export function DemoControlCard({
   csrf,
   onUpdated,
   onError,
-  onNotice,
 }: {
   demo: AdminDemoStatus;
   csrf: string;
   onUpdated: () => Promise<void>;
   onError: (err: unknown) => void;
-  onNotice: (message: string) => void;
 }) {
   const t = useTranslations("admin");
+  const confirm = useConfirm();
   const [busy, setBusy] = useState<"toggle" | "reset" | null>(null);
 
   async function toggleBot() {
@@ -27,10 +28,10 @@ export function DemoControlCard({
     try {
       if (demo.botRunning) {
         await admin.pauseDemo(csrf);
-        onNotice(t("demoPausedNotice"));
+        toast.success(t("demoPausedNotice"));
       } else {
         await admin.resumeDemo(csrf);
-        onNotice(t("demoResumedNotice"));
+        toast.success(t("demoResumedNotice"));
       }
       await onUpdated();
     } catch (e) {
@@ -41,11 +42,19 @@ export function DemoControlCard({
   }
 
   async function resetDemo() {
-    if (!window.confirm(t("demoResetConfirm", { code: demo.code }))) return;
+    if (
+      !(await confirm({
+        title: t("demoResetTitle", { code: demo.code }),
+        body: t("demoResetBody"),
+        action: t("demoResetNow"),
+        danger: true,
+      }))
+    )
+      return;
     setBusy("reset");
     try {
       await admin.resetDemo(csrf);
-      onNotice(t("demoResetNotice", { code: demo.code }));
+      toast.success(t("demoResetNotice", { code: demo.code }));
       await onUpdated();
     } catch (e) {
       onError(e);
@@ -55,10 +64,7 @@ export function DemoControlCard({
   }
 
   return (
-    <section
-      aria-labelledby="demo-control-title"
-      className="mt-6 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]"
-    >
+    <section aria-labelledby="demo-control-title" className="panel mt-6 p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">

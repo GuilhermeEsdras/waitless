@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { USE_CASES } from "@/lib/useCases";
+import { FeatureList } from "./FeatureList";
+import { type FeatureKey, FeaturePreview } from "./FeaturePreview";
 
-const FEATURES = ["poster", "tv", "team", "places", "noApp", "openSource"] as const;
+const FEATURES: FeatureKey[] = ["poster", "tv", "team", "places", "noApp", "openSource"];
 export const HOME_FAQ_KEYS = ["install", "closed", "pause", "data", "start"] as const;
 
 /** What a business gets, in concrete terms, and the questions owners actually ask. */
@@ -20,15 +22,14 @@ export async function ForBusiness() {
           {t("bizTitle")}
         </h2>
       </div>
-      <ol className="biz-list mt-12 grid gap-px overflow-hidden rounded-[var(--radius-lg)] bg-hairline md:grid-cols-2">
-        {FEATURES.map((key, i) => (
-          <li key={key} className="biz-item reveal" style={{ "--i": i } as React.CSSProperties}>
-            <span className="font-mono text-xs text-fg-muted">{String(i + 1).padStart(2, "0")}</span>
-            <h3 className="mt-3 text-xl font-semibold tracking-[-0.02em]">{t(`biz.${key}.title`)}</h3>
-            <p className="mt-2 text-fg-muted">{t(`biz.${key}.body`)}</p>
-          </li>
-        ))}
-      </ol>
+      <FeatureList
+        features={FEATURES.map((key) => ({
+          key,
+          title: t(`biz.${key}.title`),
+          body: t(`biz.${key}.body`),
+          preview: <FeaturePreview feature={key} />,
+        }))}
+      />
 
       <div className="reveal mt-12 rounded-[var(--radius-lg)] bg-surface p-6 shadow-[inset_0_0_0_1px_var(--hairline)]">
         <div className="flex flex-wrap items-baseline justify-between gap-3">

@@ -1,4 +1,5 @@
 import { type Browser, devices, expect, type Page, test } from "@playwright/test";
+import { confirmWith } from "./ui";
 
 // One line, four devices at once: the staff console on a laptop, the board on a TV and two
 // customers on phones. Nobody reloads a page: every change has to arrive over Server-Sent Events.
@@ -54,11 +55,55 @@ test("staff, TV and phones stay in sync while the line moves", async ({ browser,
   await staff.getByRole("button", { name: "Served", exact: true }).click();
   await expect(ana.getByText("Served. Thanks for waiting less.")).toBeVisible();
 
-  bruno.once("dialog", (dialog) => dialog.accept());
   await bruno.getByRole("button", { name: "Leave the line" }).click();
+  await bruno.getByRole("dialog", { name: "Leave the line?" }).getByRole("button", { name: "Leave the line" }).click();
   await expect(bruno.getByText("You left the line.")).toBeVisible();
   await expect(staff.getByText("The line is empty.")).toBeVisible();
   await expect(tv.getByText("Nobody waiting")).toBeVisible();
+});
+
+test("two desks work the same line, and either can finish the other's ticket", async ({
+  browser,
+  request,
+  baseURL,
+}) => {
+  const created = await request.post(`${apiUrl}/api/queues`, { data: { name: "E2E two desks", prefix: "T" } });
+  const { code, staffKey } = (await created.json()) as { code: string; staffKey: string };
+  for (const firstName of ["Ana", "Bruno", "Carla"]) {
+    const joined = await request.post(`${apiUrl}/api/queues/${code}/tickets`, {
+      headers: { "Idempotency-Key": `e2e-desks-${code}-${firstName}` },
+      data: { firstName },
+    });
+    expect(joined.ok()).toBe(true);
+  }
+
+  const one = await device(browser, { baseURL, viewport: { width: 1280, height: 800 } });
+  const two = await device(browser, { baseURL, ...devices["Pixel 7"] });
+  for (const [staff, desk, next] of [
+    [one, "Desk 1", "T001"],
+    [two, "Desk 2", "T002"],
+  ] as const) {
+    await staff.goto(`console/${code}#key=${staffKey}`);
+    await staff.getByRole("textbox", { name: "Desk" }).fill(desk);
+    await staff.getByRole("button", { name: `Call next · ${next}` }).click();
+    await expect(staff.getByRole("region", { name: `Now serving · ${desk}` }).getByText(next)).toBeVisible();
+  }
+
+  // Desk 1 keeps its own customer on the stage and sees the other one in the list.
+  await expect(one.getByRole("region", { name: "Now serving · Desk 1" }).getByText("T001")).toBeVisible();
+  const others = one.getByRole("region", { name: "At the desks" });
+  await expect(others.getByText("T002")).toBeVisible();
+  await others.getByRole("button", { name: "Served: T002" }).click();
+  await expect(others).toBeHidden();
+  await expect(two.getByRole("region", { name: "Now serving" }).getByText("T002")).toBeHidden();
+
+  // Taking someone off the line asks first, and keeping them changes nothing.
+  await one.getByRole("button", { name: "Remove T003" }).click();
+  await one.getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click();
+  await expect(one.getByText("Carla")).toBeVisible();
+  await one.getByRole("button", { name: "Remove T003" }).click();
+  await confirmWith(one, "Remove");
+  await expect(one.getByText("The line is empty.")).toBeVisible();
 });
 
 test("a retried ticket request never creates a second ticket", async ({ request }) => {
