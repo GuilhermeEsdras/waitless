@@ -65,7 +65,9 @@ export function AdminAuditTab({ onError }: { onError: (err: unknown) => void }) 
       {loading && items.length === 0 ? (
         <AdminListSkeleton label={tc("loading")} rows={6} actions={false} />
       ) : items.length === 0 ? (
-        <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{t("empty")}</p>
+        <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
+          {t("empty")}
+        </p>
       ) : (
         <ul className="divide-y divide-hairline rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)]">
           {items.map((item) => (
@@ -76,13 +78,9 @@ export function AdminAuditTab({ onError }: { onError: (err: unknown) => void }) 
                     {item.eventType}
                   </span>
                   {item.targetLabel && <span className="font-medium">{item.targetLabel}</span>}
-                  {item.targetId && (
-                    <span className="font-mono text-xs text-fg-muted">{item.targetId}</span>
-                  )}
+                  {item.targetId && <span className="font-mono text-xs text-fg-muted">{item.targetId}</span>}
                 </div>
-                <time className="font-mono text-xs text-fg-muted tabular-nums">
-                  {formatDateTime(item.createdAt)}
-                </time>
+                <time className="font-mono text-xs text-fg-muted tabular-nums">{formatDateTime(item.createdAt)}</time>
               </div>
               <p className="text-xs text-fg-muted">
                 <span>{item.actorEmail ?? "anonymous"}</span>

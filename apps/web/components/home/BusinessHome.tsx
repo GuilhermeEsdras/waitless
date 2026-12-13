@@ -4,13 +4,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Header } from "@/components/Header";
 import { StatBand } from "@/components/places/StatBand";
-import {
-  type ActivityItem,
-  type Membership,
-  type Organization,
-  type QueueStatus,
-  type QueueSummary,
-} from "@/lib/api";
+import { type ActivityItem, type Membership, type Organization, type QueueStatus, type QueueSummary } from "@/lib/api";
 import { type ActiveTicket } from "@/lib/useActiveTickets";
 
 const QUEUE_STATUS_STYLE: Record<QueueStatus, string> = {
@@ -62,8 +56,7 @@ export function BusinessHome({
   const totalViewers = queues.reduce((sum, q) => sum + q.viewers, 0);
   const recentItems = activity.slice(0, 5);
 
-  const formatTime = (iso: string) =>
-    new Date(iso).toLocaleString(locale, { hour: "2-digit", minute: "2-digit" });
+  const formatTime = (iso: string) => new Date(iso).toLocaleString(locale, { hour: "2-digit", minute: "2-digit" });
 
   return (
     <>
@@ -82,7 +75,7 @@ export function BusinessHome({
 
           <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.16em] text-fg-muted">{th("businessEyebrow")}</p>
+              <p className="font-mono text-xs tracking-[0.16em] text-fg-muted uppercase">{th("businessEyebrow")}</p>
               <h1 className="mt-1 text-4xl font-semibold tracking-[-0.03em]">{organization.name}</h1>
               <p className="mt-1.5 text-sm text-fg-muted">{th("businessLead")}</p>
             </div>
@@ -107,7 +100,10 @@ export function BusinessHome({
 
           <div className="mt-6 flex flex-wrap gap-2.5">
             <Link href="/app" className="btn btn-primary min-h-11 px-4 text-sm">
-              {th("managePlaces")} <span className="arrow" aria-hidden>→</span>
+              {th("managePlaces")}{" "}
+              <span className="arrow" aria-hidden>
+                →
+              </span>
             </Link>
             <Link href="/app/team" className="btn btn-quiet min-h-11 px-4 text-sm">
               {th("manageTeam")}
@@ -128,7 +124,7 @@ export function BusinessHome({
 
         {activeTickets.length > 0 && (
           <section role="region" aria-label={ta("region")} className="mt-7 grid gap-2.5">
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-fg-muted">{th("activeTicketsTitle")}</p>
+            <p className="font-mono text-xs tracking-[0.16em] text-fg-muted uppercase">{th("activeTicketsTitle")}</p>
             {activeTickets.map((ticket) => {
               const called = ticket.status === "CALLED";
               return (
@@ -142,7 +138,9 @@ export function BusinessHome({
                   }
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="font-display text-3xl font-extrabold leading-none tabular-nums">{ticket.number}</span>
+                    <span className="font-display text-3xl leading-none font-extrabold tabular-nums">
+                      {ticket.number}
+                    </span>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{ticket.queueName}</p>
                       <p className={`text-xs ${called ? "text-white/90" : "text-fg-muted"}`}>
@@ -156,9 +154,7 @@ export function BusinessHome({
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 text-sm font-semibold">
-                    {called ? ta("openCalled") : ta("open")} →
-                  </span>
+                  <span className="shrink-0 text-sm font-semibold">{called ? ta("openCalled") : ta("open")} →</span>
                 </Link>
               );
             })}
@@ -204,12 +200,15 @@ export function BusinessHome({
                         <span className="rounded bg-bg px-2 py-0.5 font-mono text-xs text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
                           {q.code}
                         </span>
-                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${QUEUE_STATUS_STYLE[q.status]}`}>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${QUEUE_STATUS_STYLE[q.status]}`}
+                        >
                           {tp(`status${q.status}`)}
                         </span>
                       </div>
                       <p className="mt-1 text-sm text-fg-muted tabular-nums">
-                        {tp("waiting", { count: q.waiting })} · {tp("servedToday", { count: q.servedToday })} · {tp("viewers", { count: q.viewers })}
+                        {tp("waiting", { count: q.waiting })} · {tp("servedToday", { count: q.servedToday })} ·{" "}
+                        {tp("viewers", { count: q.viewers })}
                       </p>
                     </div>
                   </div>
@@ -239,7 +238,10 @@ export function BusinessHome({
               <h2 id="home-recent-title" className="text-xl font-semibold tracking-[-0.02em]">
                 {th("recentTitle")}
               </h2>
-              <Link href="/app" className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-fg">
+              <Link
+                href="/app"
+                className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-fg"
+              >
                 {th("viewAllPlaces")}
               </Link>
             </div>
@@ -252,7 +254,7 @@ export function BusinessHome({
                     className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="font-display text-2xl font-bold leading-none tabular-nums">{item.number}</span>
+                      <span className="font-display text-2xl leading-none font-bold tabular-nums">{item.number}</span>
                       <div className="min-w-0">
                         <p className="truncate font-medium">
                           {item.queueName}
@@ -264,7 +266,9 @@ export function BusinessHome({
                         </p>
                       </div>
                     </div>
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${ACTIVITY_STATUS_STYLE[item.status]}`}>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${ACTIVITY_STATUS_STYLE[item.status]}`}
+                    >
                       {tcon(`ticketStatus${item.status}`)}
                     </span>
                   </li>

@@ -92,7 +92,12 @@ export function Onboarding({ csrfToken, onDone }: { csrfToken: string; onDone: (
             </label>
             <label className="grid gap-2">
               <span className="font-medium">{t("timeZone")}</span>
-              <input className="field" list="time-zones" value={timeZone} onChange={(e) => setTimeZone(e.target.value)} />
+              <input
+                className="field"
+                list="time-zones"
+                value={timeZone}
+                onChange={(e) => setTimeZone(e.target.value)}
+              />
               <datalist id="time-zones">
                 {zones.map((zone) => (
                   <option key={zone} value={zone} />
@@ -103,7 +108,11 @@ export function Onboarding({ csrfToken, onDone }: { csrfToken: string; onDone: (
         ) : (
           <p className="text-sm text-fg-muted">
             {t("settingsSummary", { language: t(`language${language}`), timeZone: timeZone.replace(/_/g, " ") })}{" "}
-            <button type="button" className="font-semibold text-accent underline underline-offset-4" onClick={() => setEditing(true)}>
+            <button
+              type="button"
+              className="font-semibold text-accent underline underline-offset-4"
+              onClick={() => setEditing(true)}
+            >
               {t("change")}
             </button>
           </p>
@@ -111,7 +120,12 @@ export function Onboarding({ csrfToken, onDone }: { csrfToken: string; onDone: (
         <ErrorNote error={error} />
         <button className="btn btn-primary" disabled={busy} aria-busy={busy}>
           {busy && <Spinner />}
-          {busy ? t("creating") : t("create")} {!busy && <span className="arrow" aria-hidden>→</span>}
+          {busy ? t("creating") : t("create")}{" "}
+          {!busy && (
+            <span className="arrow" aria-hidden>
+              →
+            </span>
+          )}
         </button>
       </form>
     </div>

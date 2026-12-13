@@ -6,9 +6,7 @@ import { useEffect } from "react";
 export function ServiceWorker() {
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
-    navigator.serviceWorker
-      .register("/waitless/sw.js", { scope: "/waitless/" })
-      .catch(() => undefined);
+    navigator.serviceWorker.register("/waitless/sw.js", { scope: "/waitless/" }).catch(() => undefined);
   }, []);
 
   return null;

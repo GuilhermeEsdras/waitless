@@ -107,16 +107,7 @@
     "trioJoin": "Put back",
     "trioHint": "Press Call next, on the console or the button above. Left alone, the line moves by itself.",
     "trioPlace": "Corner Barbershop",
-    "trioNames": [
-      "Ana",
-      "Bruno",
-      "Carla",
-      "Diego",
-      "Elisa",
-      "Fabio",
-      "Gabi",
-      "Hugo"
-    ],
+    "trioNames": ["Ana", "Bruno", "Carla", "Diego", "Elisa", "Fabio", "Gabi", "Hugo"],
     "bizEyebrow": "For your business",
     "bizTitle": "Everything a line needs, nothing in the way.",
     "useCasesEyebrow": "By venue",

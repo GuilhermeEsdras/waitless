@@ -14,7 +14,10 @@ export function WeekChart({ days }: { days: DaySummary[] }) {
   const at = (day: string) => new Date(`${day}T12:00:00`);
 
   return (
-    <section aria-labelledby="week-title" className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
+    <section
+      aria-labelledby="week-title"
+      className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]"
+    >
       <h2 id="week-title" className="text-lg font-semibold tracking-[-0.02em]">
         {t("weekTitle")}
       </h2>

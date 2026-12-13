@@ -98,7 +98,11 @@ test("a crowded room waits for its ticket instead of seeing an error", async ({ 
   expect(new Set(keys).size).toBe(1);
 });
 
-test("a customer who returns to the home page sees their active ticket and can jump back in", async ({ browser, request, baseURL }) => {
+test("a customer who returns to the home page sees their active ticket and can jump back in", async ({
+  browser,
+  request,
+  baseURL,
+}) => {
   const created = await request.post(`${apiUrl}/api/queues`, { data: { name: "E2E return", prefix: "A" } });
   expect(created.ok()).toBeTruthy();
   const { code, staffKey } = (await created.json()) as { code: string; staffKey: string };
@@ -123,7 +127,10 @@ test("a customer who returns to the home page sees their active ticket and can j
   await phone.goto("docs");
   await expect(phone.getByRole("region", { name: "Your active ticket" })).toBeVisible();
 
-  await phone.getByRole("region", { name: "Your active ticket" }).getByRole("link", { name: /Return to ticket/ }).click();
+  await phone
+    .getByRole("region", { name: "Your active ticket" })
+    .getByRole("link", { name: /Return to ticket/ })
+    .click();
   await expect(phone).toHaveURL(ticketUrl);
 
   // Once the ticket ends, returning home restores the marketing landing page and cleans up the old ticket.

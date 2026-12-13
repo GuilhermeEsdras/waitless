@@ -1,7 +1,20 @@
 /** The Waitless mark: a W drawn as a line of people, the last one floating above it. */
-export function Mark({ className, label = "Waitless", animated }: { className?: string; label?: string; animated?: boolean }) {
+export function Mark({
+  className,
+  label = "Waitless",
+  animated,
+}: {
+  className?: string;
+  label?: string;
+  animated?: boolean;
+}) {
   return (
-    <svg viewBox="0 0 96 96" role="img" aria-label={label} className={`${animated ? "mark-draw" : ""} ${className ?? ""}`}>
+    <svg
+      viewBox="0 0 96 96"
+      role="img"
+      aria-label={label}
+      className={`${animated ? "mark-draw" : ""} ${className ?? ""}`}
+    >
       <path
         d="M12 24 L29 70 L48 36 L67 70 L75 49"
         pathLength={1}

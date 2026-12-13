@@ -24,7 +24,7 @@ export function Header({ right, account = true, menu = true, sections }: Props) 
   const t = useTranslations("nav");
   return (
     <HeaderShell>
-      <div className="site-header-bar relative mx-auto flex w-full max-w-5xl items-center justify-between gap-3 rounded-[var(--radius-pill)] py-2 pl-4 pr-2">
+      <div className="site-header-bar relative mx-auto flex w-full max-w-5xl items-center justify-between gap-3 rounded-[var(--radius-pill)] py-2 pr-2 pl-4">
         <Link href="/" className="rounded-md" aria-label="Waitless">
           <Wordmark animated />
         </Link>

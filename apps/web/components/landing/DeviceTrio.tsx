@@ -73,7 +73,12 @@ export function DeviceTrio({ joinUrl }: { joinUrl: string }) {
   useEffect(() => {
     const el = root.current;
     const g = group.current;
-    if (!el || !g || !matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    if (
+      !el ||
+      !g ||
+      !matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches
+    )
+      return;
     const stage = el.querySelector<HTMLElement>(".trio-stage");
     if (!stage) return;
     let raf = 0;
@@ -151,7 +156,11 @@ export function DeviceTrio({ joinUrl }: { joinUrl: string }) {
   const place = t("trioPlace");
   const nameOf = (n: number) => names[n % names.length];
   const label: Record<Device, string> = { console: t("trioConsole"), tv: t("trioTv"), phone: t("trioPhone") };
-  const spec: Record<Device, string> = { console: t("trioConsoleSpec"), tv: t("trioTvSpec"), phone: t("trioPhoneSpec") };
+  const spec: Record<Device, string> = {
+    console: t("trioConsoleSpec"),
+    tv: t("trioTvSpec"),
+    phone: t("trioPhoneSpec"),
+  };
 
   return (
     <div
@@ -165,13 +174,7 @@ export function DeviceTrio({ joinUrl }: { joinUrl: string }) {
       <div className="trio-controls">
         <div className="trio-tabs" role="group" aria-label={t("trioFocusLabel")}>
           {DEVICES.map((d) => (
-            <button
-              key={d}
-              type="button"
-              aria-pressed={shown === d}
-              className="trio-tab"
-              onClick={() => pick(d)}
-            >
+            <button key={d} type="button" aria-pressed={shown === d} className="trio-tab" onClick={() => pick(d)}>
               <DeviceIcon device={d} />
               <span>{label[d]}</span>
             </button>
@@ -186,7 +189,8 @@ export function DeviceTrio({ joinUrl }: { joinUrl: string }) {
               callNext();
             }}
           >
-            {tc("callNext")} <span className="font-mono text-sm opacity-80">{ticket(serving >= LAST ? FIRST : serving + 1)}</span>
+            {tc("callNext")}{" "}
+            <span className="font-mono text-sm opacity-80">{ticket(serving >= LAST ? FIRST : serving + 1)}</span>
           </button>
           <button
             type="button"
@@ -224,7 +228,9 @@ export function DeviceTrio({ joinUrl }: { joinUrl: string }) {
                     <span>{tc("servedToday", { count: 12 + serving - FIRST })}</span>
                   </div>
                   <p className="cu-num" aria-live="polite">
-                    <span key={serving} className="trio-roll">{ticket(serving)}</span>
+                    <span key={serving} className="trio-roll">
+                      {ticket(serving)}
+                    </span>
                   </p>
                   <div className="cu-chips" aria-hidden>
                     <span>{tc("served")}</span>
@@ -270,7 +276,9 @@ export function DeviceTrio({ joinUrl }: { joinUrl: string }) {
                 <div className="tv-main">
                   <p className="tv-label">{td("nowServing")}</p>
                   <p className="tv-num">
-                    <span key={serving} className="trio-roll">{ticket(serving)}</span>
+                    <span key={serving} className="trio-roll">
+                      {ticket(serving)}
+                    </span>
                   </p>
                   <p className="tv-desk">{desk}</p>
                 </div>
@@ -356,10 +364,22 @@ export function DeviceTrio({ joinUrl }: { joinUrl: string }) {
 
 function DeviceIcon({ device }: { device: Device }) {
   return (
-    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg
+      viewBox="0 0 16 16"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
       {device === "console" && <path d="M3 3.5h10v6.5H3zM1.5 12.5h13" />}
       {device === "tv" && <path d="M1.75 2.75h12.5v8.5H1.75zM5.5 14h5" />}
-      {device === "phone" && <path d="M5 1.5h6a.5.5 0 0 1 .5.5v12a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V2a.5.5 0 0 1 .5-.5zM7.25 12.5h1.5" />}
+      {device === "phone" && (
+        <path d="M5 1.5h6a.5.5 0 0 1 .5.5v12a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V2a.5.5 0 0 1 .5-.5zM7.25 12.5h1.5" />
+      )}
     </svg>
   );
 }

@@ -71,21 +71,38 @@ export default function InvitePage() {
           </>
         ) : preview ? (
           <div className="stagger">
-            <h1 className="mt-6 text-4xl font-semibold tracking-[-0.03em] [overflow-wrap:anywhere]" style={{ "--i": 0 } as React.CSSProperties}>
+            <h1
+              className="mt-6 text-4xl font-semibold tracking-[-0.03em] [overflow-wrap:anywhere]"
+              style={{ "--i": 0 } as React.CSSProperties}
+            >
               {t("title", { organization: preview.organizationName })}
             </h1>
             <p className="mt-3 text-lg" style={{ "--i": 1 } as React.CSSProperties}>
-              {preview.invitedBy ? t("invitedBy", { name: preview.invitedBy, role: preview.role }) : t("invited", { role: preview.role })}
+              {preview.invitedBy
+                ? t("invitedBy", { name: preview.invitedBy, role: preview.role })
+                : t("invited", { role: preview.role })}
             </p>
-            <p className="mt-2 text-fg-muted [overflow-wrap:anywhere]" style={{ "--i": 2 } as React.CSSProperties}>
+            <p className="mt-2 [overflow-wrap:anywhere] text-fg-muted" style={{ "--i": 2 } as React.CSSProperties}>
               {t("signedInAs", { email: preview.email })}
             </p>
             <div className="mt-6">
               <ErrorNote error={error} />
             </div>
-            <button type="button" className="btn btn-primary mt-4 w-full" disabled={busy} aria-busy={busy} onClick={join} style={{ "--i": 3 } as React.CSSProperties}>
+            <button
+              type="button"
+              className="btn btn-primary mt-4 w-full"
+              disabled={busy}
+              aria-busy={busy}
+              onClick={join}
+              style={{ "--i": 3 } as React.CSSProperties}
+            >
               {busy && <Spinner />}
-              {busy ? t("joining") : t("join")} {!busy && <span className="arrow" aria-hidden>→</span>}
+              {busy ? t("joining") : t("join")}{" "}
+              {!busy && (
+                <span className="arrow" aria-hidden>
+                  →
+                </span>
+              )}
             </button>
           </div>
         ) : error ? (

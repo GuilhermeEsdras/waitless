@@ -10,7 +10,8 @@ export function Magnetic({ children, strength = 0.22 }: { children: React.ReactN
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el || !matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+    if (!el || !matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches)
+      return;
     let raf = 0;
     let x = 0;
     let y = 0;

@@ -4,13 +4,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Header } from "@/components/Header";
 import { DashboardSkeleton } from "@/components/Skeleton";
-import {
-  type ActivityItem,
-  type Membership,
-  type Organization,
-  places,
-  type QueueSummary,
-} from "@/lib/api";
+import { type ActivityItem, type Membership, type Organization, places, type QueueSummary } from "@/lib/api";
 import { currentOrganization, myTickets, ticketCache } from "@/lib/storage";
 import { useActiveTickets } from "@/lib/useActiveTickets";
 import { useLiveRefresh } from "@/lib/useLiveRefresh";
@@ -81,7 +75,9 @@ export function HomeGate({ children }: { children: ReactNode }) {
   const businessId = business?.organization?.id;
   useLiveRefresh(async () => {
     if (!businessId) return;
-    const [queues, activity] = await Promise.all([places.queues(businessId), places.activity(businessId)]).catch(() => []);
+    const [queues, activity] = await Promise.all([places.queues(businessId), places.activity(businessId)]).catch(
+      () => [],
+    );
     // The numbers on screen stay when a refresh fails; the next one tries again.
     if (!queues || !activity) return;
     setBusiness((current) => (current?.organization?.id === businessId ? { ...current, queues, activity } : current));

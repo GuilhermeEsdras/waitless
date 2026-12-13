@@ -41,7 +41,10 @@ test("SEO routes, structured data, use-case pages, and private noindex rules wor
   // 4. Use-case hub links to all four venues and opens Barbershops cleanly.
   await page.goto("/waitless/for");
   await expect(page.getByRole("heading", { name: "Built for lines in the real world." })).toBeVisible();
-  await page.getByRole("link", { name: /Read guide/ }).first().click();
+  await page
+    .getByRole("link", { name: /Read guide/ })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/waitless\/for\/barbershops$/);
   await expect(page.getByRole("heading", { name: "Full chairs, zero crowded waiting benches." })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/waitless\/for\/barbershops$/);

@@ -54,11 +54,17 @@ test("regular users are blocked from /admin while superadmin has full governance
   await expect(page.getByText("DEMO42 reset with fresh tickets.")).toBeVisible();
 
   // Manage business directly from Overview's Recent businesses card -> Businesses detail panel.
-  const recentOrgRow = page.getByRole("listitem").filter({ has: page.getByText("E2E Barber Co") }).first();
+  const recentOrgRow = page
+    .getByRole("listitem")
+    .filter({ has: page.getByText("E2E Barber Co") })
+    .first();
   await expect(recentOrgRow).toBeVisible();
   await recentOrgRow.getByRole("button", { name: "Manage", exact: true }).click();
 
-  const orgCard = page.getByRole("listitem").filter({ has: page.getByText("E2E Barber Co") }).first();
+  const orgCard = page
+    .getByRole("listitem")
+    .filter({ has: page.getByText("E2E Barber Co") })
+    .first();
   await expect(orgCard.getByRole("region", { name: "Locations" })).toBeVisible();
 
   // Rename business
@@ -67,7 +73,10 @@ test("regular users are blocked from /admin while superadmin has full governance
   await orgCard.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Business name updated.")).toBeVisible();
 
-  const renamedCard = page.getByRole("listitem").filter({ has: page.getByText("E2E Barber Studio") }).first();
+  const renamedCard = page
+    .getByRole("listitem")
+    .filter({ has: page.getByText("E2E Barber Studio") })
+    .first();
 
   // Add location "Downtown", create queue "VIP Cut" inside it, then clean up queue, location, and org.
   await renamedCard.getByRole("button", { name: "+ Add location" }).click();
@@ -82,13 +91,19 @@ test("regular users are blocked from /admin while superadmin has full governance
   await renamedCard.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Queue created.")).toBeVisible();
 
-  const vipQueueRow = renamedCard.getByRole("listitem").filter({ has: page.getByText("VIP Cut") }).first();
+  const vipQueueRow = renamedCard
+    .getByRole("listitem")
+    .filter({ has: page.getByText("VIP Cut") })
+    .first();
   await expect(vipQueueRow).toBeVisible();
   page.once("dialog", (d) => d.accept());
   await vipQueueRow.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText(/deleted permanently/)).toBeVisible();
 
-  const downtownRow = renamedCard.getByRole("listitem").filter({ has: page.getByText("Downtown") }).first();
+  const downtownRow = renamedCard
+    .getByRole("listitem")
+    .filter({ has: page.getByText("Downtown") })
+    .first();
   page.once("dialog", (d) => d.accept());
   await downtownRow.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText("Location Downtown deleted.")).toBeVisible();
@@ -99,7 +114,10 @@ test("regular users are blocked from /admin while superadmin has full governance
 
   // Queues tab lists the quick queue and lets superadmin delete it permanently.
   await page.getByRole("button", { name: "Queues", exact: true }).click();
-  const row = page.getByRole("listitem").filter({ has: page.getByText("E2E Moderated Line") }).first();
+  const row = page
+    .getByRole("listitem")
+    .filter({ has: page.getByText("E2E Moderated Line") })
+    .first();
   await expect(row).toBeVisible();
   page.once("dialog", (d) => d.accept());
   await row.getByRole("button", { name: "Delete" }).click();

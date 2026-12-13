@@ -37,10 +37,7 @@ export function AccountLink() {
   }
 
   return (
-    <Link
-      href="/signin"
-      className="rounded-md px-2 py-1 text-sm font-medium text-fg-muted hover:text-fg"
-    >
+    <Link href="/signin" className="rounded-md px-2 py-1 text-sm font-medium text-fg-muted hover:text-fg">
       {t("headerSignIn")}
     </Link>
   );

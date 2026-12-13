@@ -59,10 +59,16 @@ export function SiteMenu({ sections }: { sections?: Section[] }) {
     setThemePref(choice, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
   };
 
-  const segment = "min-h-10 rounded-full px-4 text-sm font-medium transition-colors aria-pressed:bg-fg aria-pressed:text-bg";
+  const segment =
+    "min-h-10 rounded-full px-4 text-sm font-medium transition-colors aria-pressed:bg-fg aria-pressed:text-bg";
   return (
     <>
-      <button type="button" className="menu-button btn btn-quiet min-h-10 gap-3 px-4 text-sm" aria-haspopup="dialog" onClick={open}>
+      <button
+        type="button"
+        className="menu-button btn btn-quiet min-h-10 gap-3 px-4 text-sm"
+        aria-haspopup="dialog"
+        onClick={open}
+      >
         {t("open")}
         <span className="menu-lines" aria-hidden>
           <span />
@@ -71,8 +77,8 @@ export function SiteMenu({ sections }: { sections?: Section[] }) {
       </button>
 
       <dialog ref={dialog} className="site-menu" aria-label={t("label")}>
-        <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col px-3 pb-8 pt-3">
-          <div className="flex items-center justify-between py-2 pl-4 pr-3">
+        <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col px-3 pt-3 pb-8">
+          <div className="flex items-center justify-between py-2 pr-3 pl-4">
             <Link href="/" onClick={close} className="rounded-md" aria-label="Waitless">
               <Wordmark />
             </Link>
@@ -117,8 +123,8 @@ export function SiteMenu({ sections }: { sections?: Section[] }) {
             </ol>
 
             <aside className="menu-ticket hidden md:block" aria-hidden>
-              <div className="ticket px-7 pb-7 pt-6">
-                <p className="font-mono text-xs uppercase tracking-[0.18em] text-fg-muted">{display("nowServing")}</p>
+              <div className="ticket px-7 pt-6 pb-7">
+                <p className="font-mono text-xs tracking-[0.18em] text-fg-muted uppercase">{display("nowServing")}</p>
                 <div key={focus} className="ticket-number roll-in mt-3 text-[5.5rem]">
                   {number(focus)}
                 </div>
@@ -132,7 +138,7 @@ export function SiteMenu({ sections }: { sections?: Section[] }) {
 
           {sections && (
             <nav aria-label={t("sections")} className="menu-fade px-2 pb-6">
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-fg-muted">{t("sections")}</p>
+              <p className="font-mono text-xs tracking-[0.18em] text-fg-muted uppercase">{t("sections")}</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {sections.map((s) => (
                   <li key={s.id}>
@@ -152,14 +158,26 @@ export function SiteMenu({ sections }: { sections?: Section[] }) {
                   <span className="size-2 rounded-full bg-emerald-500" aria-hidden />
                   {th("menuSignedIn", { email: account.email })}
                 </span>
-                <Link href="/app/team" onClick={close} className="text-fg-muted underline underline-offset-4 hover:text-fg">
+                <Link
+                  href="/app/team"
+                  onClick={close}
+                  className="text-fg-muted underline underline-offset-4 hover:text-fg"
+                >
                   {th("menuTeam")}
                 </Link>
-                <Link href="/account" onClick={close} className="text-fg-muted underline underline-offset-4 hover:text-fg">
+                <Link
+                  href="/account"
+                  onClick={close}
+                  className="text-fg-muted underline underline-offset-4 hover:text-fg"
+                >
                   {th("menuAccount")}
                 </Link>
                 {account.admin && (
-                  <Link href="/admin" onClick={close} className="font-semibold text-accent underline underline-offset-4">
+                  <Link
+                    href="/admin"
+                    onClick={close}
+                    className="font-semibold text-accent underline underline-offset-4"
+                  >
                     {th("menuAdmin")}
                   </Link>
                 )}
@@ -175,23 +193,38 @@ export function SiteMenu({ sections }: { sections?: Section[] }) {
 
           <div className="menu-fade flex flex-wrap items-end justify-between gap-6 border-t border-hairline px-2 pt-6">
             <fieldset>
-              <legend className="font-mono text-xs uppercase tracking-[0.18em] text-fg-muted">{tc("theme")}</legend>
+              <legend className="font-mono text-xs tracking-[0.18em] text-fg-muted uppercase">{tc("theme")}</legend>
               <div className="mt-3 flex gap-1 rounded-full p-1 shadow-[inset_0_0_0_1px_var(--hairline)]">
                 {(["system", "light", "dark"] as const).map((choice) => (
-                  <button key={choice} type="button" className={segment} aria-pressed={pref === choice} onClick={(e) => pick(choice, e)}>
+                  <button
+                    key={choice}
+                    type="button"
+                    className={segment}
+                    aria-pressed={pref === choice}
+                    onClick={(e) => pick(choice, e)}
+                  >
                     {tc(`theme${choice[0].toUpperCase()}${choice.slice(1)}` as "themeSystem")}
                   </button>
                 ))}
               </div>
             </fieldset>
             <fieldset>
-              <legend className="font-mono text-xs uppercase tracking-[0.18em] text-fg-muted">{tc("languageLabel")}</legend>
+              <legend className="font-mono text-xs tracking-[0.18em] text-fg-muted uppercase">
+                {tc("languageLabel")}
+              </legend>
               <div className="mt-3 flex gap-1 rounded-full p-1 shadow-[inset_0_0_0_1px_var(--hairline)]">
                 {[
                   ["en", "English"],
                   ["pt-BR", "Português"],
                 ].map(([code, name]) => (
-                  <button key={code} type="button" lang={code} className={segment} aria-pressed={locale === code} onClick={() => setLocale(code)}>
+                  <button
+                    key={code}
+                    type="button"
+                    lang={code}
+                    className={segment}
+                    aria-pressed={locale === code}
+                    onClick={() => setLocale(code)}
+                  >
                     {name}
                   </button>
                 ))}

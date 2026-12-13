@@ -38,7 +38,10 @@ export function LandingScene() {
         root.dataset.scene = "on";
       });
     // Safari has no requestIdleCallback; a short timeout after load does the same job there.
-    const idle = typeof requestIdleCallback === "function" ? requestIdleCallback(start, { timeout: 2500 }) : setTimeout(start, 1200);
+    const idle =
+      typeof requestIdleCallback === "function"
+        ? requestIdleCallback(start, { timeout: 2500 })
+        : setTimeout(start, 1200);
 
     return () => {
       cancelled = true;

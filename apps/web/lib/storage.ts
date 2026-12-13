@@ -1,7 +1,7 @@
 "use client";
 
 // Small pieces of state kept on the device: staff keys and the ticket taken per queue.
-const safe = <T,>(fn: () => T, fallback: T) => {
+const safe = <T>(fn: () => T, fallback: T) => {
   try {
     return fn();
   } catch {
@@ -37,13 +37,16 @@ export const displayToken = {
   clear: () => safe(() => localStorage.removeItem("waitless:display"), undefined),
 };
 
-const notifyTicketsChanged = () =>
-  safe(() => window.dispatchEvent(new Event("waitless:tickets-changed")), undefined);
+const notifyTicketsChanged = () => safe(() => window.dispatchEvent(new Event("waitless:tickets-changed")), undefined);
 
 export const myTickets = {
   get: (code: string) =>
     safe(
-      () => JSON.parse(localStorage.getItem(`waitless:ticket:${code.toUpperCase()}`) ?? "null") as { token: string; number: string } | null,
+      () =>
+        JSON.parse(localStorage.getItem(`waitless:ticket:${code.toUpperCase()}`) ?? "null") as {
+          token: string;
+          number: string;
+        } | null,
       null,
     ),
   set: (code: string, ticket: { token: string; number: string }) =>
@@ -57,17 +60,20 @@ export const myTickets = {
       notifyTicketsChanged();
     }, undefined),
   all: () =>
-    safe(() => {
-      const items: { code: string; token: string; number: string }[] = [];
-      for (const key of Object.keys(localStorage)) {
-        if (!key.startsWith("waitless:ticket:")) continue;
-        const parsed = JSON.parse(localStorage.getItem(key) ?? "null") as { token?: string; number?: string } | null;
-        if (parsed?.token && parsed?.number) {
-          items.push({ code: key.slice("waitless:ticket:".length), token: parsed.token, number: parsed.number });
+    safe(
+      () => {
+        const items: { code: string; token: string; number: string }[] = [];
+        for (const key of Object.keys(localStorage)) {
+          if (!key.startsWith("waitless:ticket:")) continue;
+          const parsed = JSON.parse(localStorage.getItem(key) ?? "null") as { token?: string; number?: string } | null;
+          if (parsed?.token && parsed?.number) {
+            items.push({ code: key.slice("waitless:ticket:".length), token: parsed.token, number: parsed.number });
+          }
         }
-      }
-      return items;
-    }, [] as { code: string; token: string; number: string }[]),
+        return items;
+      },
+      [] as { code: string; token: string; number: string }[],
+    ),
 };
 
 export const selectedDesk = {
@@ -81,15 +87,18 @@ export const selectedDesk = {
 };
 
 export const ticketCache = {
-  get: <T,>(token: string) =>
+  get: <T>(token: string) =>
     safe(() => JSON.parse(localStorage.getItem(`waitless:ticket-cache:${token}`) ?? "null") as T | null, null),
-  set: <T,>(token: string, view: T) =>
+  set: <T>(token: string, view: T) =>
     safe(() => {
       localStorage.setItem(`waitless:ticket-cache:${token}`, JSON.stringify(view));
       localStorage.setItem("waitless:ticket-latest", JSON.stringify({ token, view }));
     }, undefined),
-  latest: <T,>() =>
-    safe(() => JSON.parse(localStorage.getItem("waitless:ticket-latest") ?? "null") as { token: string; view: T } | null, null),
+  latest: <T>() =>
+    safe(
+      () => JSON.parse(localStorage.getItem("waitless:ticket-latest") ?? "null") as { token: string; view: T } | null,
+      null,
+    ),
   clear: (token: string) =>
     safe(() => {
       localStorage.removeItem(`waitless:ticket-cache:${token}`);

@@ -33,7 +33,9 @@ function arrayBufferToBase64Url(buffer: ArrayBuffer | null): string {
 function isIosNonStandalone(): boolean {
   if (typeof navigator === "undefined" || typeof window === "undefined") return false;
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
-  const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+  const standalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (navigator as { standalone?: boolean }).standalone === true;
   return ios && !standalone;
 }
 
@@ -179,7 +181,13 @@ export function PushToggle({ token }: { token: string }) {
               {t("error")}
             </p>
           )}
-          <button type="button" className="btn btn-quiet mt-3 min-h-11 w-full" disabled={busy} aria-busy={busy} onClick={enable}>
+          <button
+            type="button"
+            className="btn btn-quiet mt-3 min-h-11 w-full"
+            disabled={busy}
+            aria-busy={busy}
+            onClick={enable}
+          >
             {busy && <Spinner />}
             {busy ? t("enabling") : t("enable")}
           </button>

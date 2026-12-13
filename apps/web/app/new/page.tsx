@@ -21,7 +21,10 @@ export default function NewQueuePage() {
   const [signedIn, setSignedIn] = useState(false);
 
   useEffect(() => {
-    auth.session().then((s) => setSignedIn(Boolean(s.account)), () => undefined);
+    auth.session().then(
+      (s) => setSignedIn(Boolean(s.account)),
+      () => undefined,
+    );
   }, []);
 
   async function submit(event: React.FormEvent) {

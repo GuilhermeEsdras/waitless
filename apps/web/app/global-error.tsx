@@ -6,13 +6,7 @@ import { useEffect, useState } from "react";
  * Root-level fallback for catastrophic errors outside the layout boundary.
  * Self-contained with Waitless brand tokens so it renders cleanly even without globals.css or NextIntl.
  */
-export default function GlobalError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const [pt, setPt] = useState(false);
 
   useEffect(() => {
@@ -111,15 +105,23 @@ export default function GlobalError({
           <h1 style={{ margin: "2rem 0 0", fontSize: "1.75rem", fontWeight: 600, letterSpacing: "-0.03em" }}>
             {copy.title}
           </h1>
-          <p className="wl-muted" style={{ margin: "0.75rem auto 0", maxWidth: "38ch", lineHeight: 1.6, color: "#4a5468" }}>
+          <p
+            className="wl-muted"
+            style={{ margin: "0.75rem auto 0", maxWidth: "38ch", lineHeight: 1.6, color: "#4a5468" }}
+          >
             {copy.body}
           </p>
           {error.digest && (
-            <p className="wl-muted" style={{ marginTop: "0.75rem", fontFamily: "monospace", fontSize: "0.75rem", color: "#4a5468" }}>
+            <p
+              className="wl-muted"
+              style={{ marginTop: "0.75rem", fontFamily: "monospace", fontSize: "0.75rem", color: "#4a5468" }}
+            >
               {copy.ref}: {error.digest}
             </p>
           )}
-          <div style={{ marginTop: "2rem", display: "flex", flexWrap: "wrap", gap: "0.75rem", justifyContent: "center" }}>
+          <div
+            style={{ marginTop: "2rem", display: "flex", flexWrap: "wrap", gap: "0.75rem", justifyContent: "center" }}
+          >
             <button
               type="button"
               onClick={reset}

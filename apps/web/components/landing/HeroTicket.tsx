@@ -92,7 +92,11 @@ export function HeroTicket() {
     );
 
   return (
-    <div ref={tiltRef} className="hero-ticket mx-auto w-full max-w-sm will-change-transform" style={{ transform: "rotate(-2deg)" }}>
+    <div
+      ref={tiltRef}
+      className="hero-ticket mx-auto w-full max-w-sm will-change-transform"
+      style={{ transform: "rotate(-2deg)" }}
+    >
       <div className="print-in" style={{ "--delay": "450ms" } as React.CSSProperties}>
         <Ticket
           number={label}

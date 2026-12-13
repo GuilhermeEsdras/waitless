@@ -138,7 +138,9 @@ export function AdminQueuesTab({
       {loading && items.length === 0 ? (
         <AdminListSkeleton label={tc("loading")} />
       ) : items.length === 0 ? (
-        <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{t("empty")}</p>
+        <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
+          {t("empty")}
+        </p>
       ) : (
         <ul className="grid gap-3">
           {items.map((q) => {
@@ -156,11 +158,20 @@ export function AdminQueuesTab({
                       onChange={(e) => setDraftName(e.target.value)}
                       autoFocus
                     />
-                    <button type="submit" className="btn btn-primary min-h-10 px-4 text-xs" disabled={busy} aria-busy={busyAction === `${q.code}:rename`}>
+                    <button
+                      type="submit"
+                      className="btn btn-primary min-h-10 px-4 text-xs"
+                      disabled={busy}
+                      aria-busy={busyAction === `${q.code}:rename`}
+                    >
                       {busyAction === `${q.code}:rename` && <Spinner className="size-3.5" />}
                       {t("save")}
                     </button>
-                    <button type="button" className="btn btn-quiet min-h-10 px-4 text-xs" onClick={() => setEditingCode(null)}>
+                    <button
+                      type="button"
+                      className="btn btn-quiet min-h-10 px-4 text-xs"
+                      onClick={() => setEditingCode(null)}
+                    >
                       {t("cancel")}
                     </button>
                   </form>
@@ -192,7 +203,9 @@ export function AdminQueuesTab({
                       </div>
                       <p className="mt-1 text-xs text-fg-muted tabular-nums">
                         {q.organizationName}
-                        {q.ownerEmail ? ` · ${q.ownerEmail}` : ""} · {t("queueStats", { waiting: q.waiting, served: q.servedTotal, total: q.ticketsTotal })} · {formatDate(q.createdAt)}
+                        {q.ownerEmail ? ` · ${q.ownerEmail}` : ""} ·{" "}
+                        {t("queueStats", { waiting: q.waiting, served: q.servedTotal, total: q.ticketsTotal })} ·{" "}
+                        {formatDate(q.createdAt)}
                       </p>
                     </div>
 
@@ -216,25 +229,49 @@ export function AdminQueuesTab({
                         </button>
                       )}
                       {!q.archived && q.status !== "OPEN" && (
-                        <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} aria-busy={busyAction === `${q.code}:open`} onClick={() => setStatus(q.code, "open")}>
+                        <button
+                          type="button"
+                          className="btn btn-quiet min-h-9 px-3 text-xs"
+                          disabled={busy}
+                          aria-busy={busyAction === `${q.code}:open`}
+                          onClick={() => setStatus(q.code, "open")}
+                        >
                           {busyAction === `${q.code}:open` && <Spinner className="size-3" />}
                           {t("actionOpen")}
                         </button>
                       )}
                       {!q.archived && q.status === "OPEN" && (
-                        <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} aria-busy={busyAction === `${q.code}:pause`} onClick={() => setStatus(q.code, "pause")}>
+                        <button
+                          type="button"
+                          className="btn btn-quiet min-h-9 px-3 text-xs"
+                          disabled={busy}
+                          aria-busy={busyAction === `${q.code}:pause`}
+                          onClick={() => setStatus(q.code, "pause")}
+                        >
                           {busyAction === `${q.code}:pause` && <Spinner className="size-3" />}
                           {t("actionPause")}
                         </button>
                       )}
                       {!q.archived && q.status !== "CLOSED" && (
-                        <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} aria-busy={busyAction === `${q.code}:close`} onClick={() => setStatus(q.code, "close")}>
+                        <button
+                          type="button"
+                          className="btn btn-quiet min-h-9 px-3 text-xs"
+                          disabled={busy}
+                          aria-busy={busyAction === `${q.code}:close`}
+                          onClick={() => setStatus(q.code, "close")}
+                        >
                           {busyAction === `${q.code}:close` && <Spinner className="size-3" />}
                           {t("actionClose")}
                         </button>
                       )}
                       {!q.archived && !q.demo && (
-                        <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" disabled={busy} aria-busy={busyAction === `${q.code}:archive`} onClick={() => archive(q.code)}>
+                        <button
+                          type="button"
+                          className="btn btn-quiet min-h-9 px-3 text-xs"
+                          disabled={busy}
+                          aria-busy={busyAction === `${q.code}:archive`}
+                          onClick={() => archive(q.code)}
+                        >
                           {busyAction === `${q.code}:archive` && <Spinner className="size-3" />}
                           {t("actionArchive")}
                         </button>

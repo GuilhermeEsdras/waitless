@@ -176,7 +176,9 @@ export function StatusView() {
     <div className="mt-8 grid gap-6">
       <section className="grid gap-4 rounded-lg bg-surface p-6 shadow-[inset_0_0_0_1px_var(--hairline)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold ${style.pill}`}>
+          <span
+            className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold ${style.pill}`}
+          >
             <span className={`size-2.5 rounded-full ${style.dot}`} aria-hidden />
             {t(`overall.${resolvedStatus}.label`)}
           </span>
@@ -222,9 +224,7 @@ export function StatusView() {
         <article className="flex flex-col gap-2 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">{t("cards.api.title")}</h2>
-            <span className="font-mono text-xs uppercase text-fg-muted">
-              {data?.api.status ?? "DOWN"}
-            </span>
+            <span className="font-mono text-xs text-fg-muted uppercase">{data?.api.status ?? "DOWN"}</span>
           </div>
           <p className="text-sm leading-relaxed text-fg-muted">{t("cards.api.body")}</p>
           <p className="mt-auto pt-2 font-mono text-xs text-fg-muted">
@@ -235,9 +235,7 @@ export function StatusView() {
         <article className="flex flex-col gap-2 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">{t("cards.liveness.title")}</h2>
-            <span className="font-mono text-xs uppercase text-fg-muted">
-              {data?.liveness.status ?? "DOWN"}
-            </span>
+            <span className="font-mono text-xs text-fg-muted uppercase">{data?.liveness.status ?? "DOWN"}</span>
           </div>
           <p className="text-sm leading-relaxed text-fg-muted">{t("cards.liveness.body")}</p>
           <p className="mt-auto pt-2 font-mono text-xs text-fg-muted">
@@ -248,9 +246,7 @@ export function StatusView() {
         <article className="flex flex-col gap-2 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">{t("cards.demo.title")}</h2>
-            <span className="font-mono text-xs uppercase text-fg-muted">
-              {data?.demo.status ?? "UNAVAILABLE"}
-            </span>
+            <span className="font-mono text-xs text-fg-muted uppercase">{data?.demo.status ?? "UNAVAILABLE"}</span>
           </div>
           <p className="text-sm leading-relaxed text-fg-muted">{t("cards.demo.body")}</p>
           <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
@@ -264,7 +260,7 @@ export function StatusView() {
         <article className="flex flex-col gap-2 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">{t("cards.goEdge.title")}</h2>
-            <span className="font-mono text-xs uppercase text-accent">route.go</span>
+            <span className="font-mono text-xs text-accent uppercase">route.go</span>
           </div>
           <p className="text-sm leading-relaxed text-fg-muted">{t("cards.goEdge.body")}</p>
           <p className="mt-auto pt-2 font-mono text-xs text-fg-muted">

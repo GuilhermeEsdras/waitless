@@ -67,101 +67,116 @@ export default async function Home() {
       <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
         <Header sections={sections} />
-      <main className="overflow-x-clip">
-        <section id="top" className="relative isolate">
-          <div className="aurora" aria-hidden />
-          <div className="dot-grid absolute inset-0 -z-10 opacity-70" aria-hidden />
-          <Spotlight />
-          <LandingScene />
-          <div className="mx-auto grid w-full max-w-5xl items-center gap-14 px-5 pb-20 pt-12 md:min-h-[calc(100dvh-5rem)] md:grid-cols-[1.1fr_0.9fr] md:pt-6">
-            <div data-scene-quiet>
-              <p className="stagger font-mono text-sm text-fg-muted">
-                <span className="inline-flex items-center gap-2 rounded-full bg-surface/70 px-3 py-1 shadow-[inset_0_0_0_1px_var(--hairline)] backdrop-blur">
-                  <span className="live-dot text-accent" aria-hidden />
-                  {t("eyebrow")}
-                </span>
-              </p>
-              <h1 className="rise-words mt-5 text-balance text-[clamp(2.75rem,6.4vw,4.75rem)] font-semibold leading-[1.0] tracking-[-0.04em]">
-                <RisingWords text={t("title")} />
-              </h1>
-              <div className="stagger" style={{ "--delay": "450ms" } as React.CSSProperties}>
-                <p className="mt-6 max-w-[50ch] text-lg leading-relaxed text-fg-muted" style={{ "--i": 0 } as React.CSSProperties}>
-                  {t("lead")}
+        <main className="overflow-x-clip">
+          <section id="top" className="relative isolate">
+            <div className="aurora" aria-hidden />
+            <div className="dot-grid absolute inset-0 -z-10 opacity-70" aria-hidden />
+            <Spotlight />
+            <LandingScene />
+            <div className="mx-auto grid w-full max-w-5xl items-center gap-14 px-5 pt-12 pb-20 md:min-h-[calc(100dvh-5rem)] md:grid-cols-[1.1fr_0.9fr] md:pt-6">
+              <div data-scene-quiet>
+                <p className="stagger font-mono text-sm text-fg-muted">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-surface/70 px-3 py-1 shadow-[inset_0_0_0_1px_var(--hairline)] backdrop-blur">
+                    <span className="live-dot text-accent" aria-hidden />
+                    {t("eyebrow")}
+                  </span>
                 </p>
-                <div className="mt-8 flex flex-wrap gap-3" style={{ "--i": 1 } as React.CSSProperties}>
-                  <Magnetic>
-                    <Link href={`/join/${DEMO_CODE}`} className="btn btn-primary">
-                      {t("tryDemo")} <span className="arrow" aria-hidden>→</span>
+                <h1 className="rise-words mt-5 text-[clamp(2.75rem,6.4vw,4.75rem)] leading-[1.0] font-semibold tracking-[-0.04em] text-balance">
+                  <RisingWords text={t("title")} />
+                </h1>
+                <div className="stagger" style={{ "--delay": "450ms" } as React.CSSProperties}>
+                  <p
+                    className="mt-6 max-w-[50ch] text-lg leading-relaxed text-fg-muted"
+                    style={{ "--i": 0 } as React.CSSProperties}
+                  >
+                    {t("lead")}
+                  </p>
+                  <div className="mt-8 flex flex-wrap gap-3" style={{ "--i": 1 } as React.CSSProperties}>
+                    <Magnetic>
+                      <Link href={`/join/${DEMO_CODE}`} className="btn btn-primary">
+                        {t("tryDemo")}{" "}
+                        <span className="arrow" aria-hidden>
+                          →
+                        </span>
+                      </Link>
+                    </Magnetic>
+                    <Link href="/new" className="btn btn-quiet">
+                      {t("create")}
                     </Link>
-                  </Magnetic>
-                  <Link href="/new" className="btn btn-quiet">
-                    {t("create")}
-                  </Link>
+                  </div>
+                  <p className="mt-4 text-sm text-fg-muted" style={{ "--i": 2 } as React.CSSProperties}>
+                    {t("demoNote")}
+                  </p>
                 </div>
-                <p className="mt-4 text-sm text-fg-muted" style={{ "--i": 2 } as React.CSSProperties}>
-                  {t("demoNote")}
-                </p>
               </div>
+              <HeroTicket />
             </div>
-            <HeroTicket />
+          </section>
+
+          <div
+            className="marquee border-y border-hairline py-5 text-xl font-semibold tracking-[-0.02em] text-fg-muted"
+            aria-label={places.join(", ")}
+          >
+            {[0, 1].map((copy) => (
+              <ul key={copy} className="marquee-track" aria-hidden>
+                {places.map((place) => (
+                  <li key={place} className="flex items-center gap-12 whitespace-nowrap">
+                    {place}
+                    <Mark className="size-5 text-fg/30" label="" />
+                  </li>
+                ))}
+              </ul>
+            ))}
           </div>
-        </section>
 
-        <div className="marquee border-y border-hairline py-5 text-xl font-semibold tracking-[-0.02em] text-fg-muted" aria-label={places.join(", ")}>
-          {[0, 1].map((copy) => (
-            <ul key={copy} className="marquee-track" aria-hidden>
-              {places.map((place) => (
-                <li key={place} className="flex items-center gap-12 whitespace-nowrap">
-                  {place}
-                  <Mark className="size-5 text-fg/30" label="" />
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
+          <LineStory />
+          <HowItWorks />
+          <Screens />
+          <LiveDemo code={DEMO_CODE} />
+          <ForBusiness />
 
-        <LineStory />
-        <HowItWorks />
-        <Screens />
-        <LiveDemo code={DEMO_CODE} />
-        <ForBusiness />
+          <section id="start" className="reveal relative isolate mx-auto w-full max-w-5xl px-5 pt-10 pb-16 text-center">
+            <h2 className="mx-auto max-w-[16ch] text-[clamp(2.25rem,5.5vw,4rem)] leading-[1.02] font-semibold tracking-[-0.04em]">
+              {t("closingTitle")}
+            </h2>
+            <p className="mx-auto mt-5 max-w-[46ch] text-lg text-fg-muted">{t("closingBody")}</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link href="/new" className="btn btn-primary">
+                {t("create")}{" "}
+                <span className="arrow" aria-hidden>
+                  →
+                </span>
+              </Link>
+              <Link href={`/join/${DEMO_CODE}`} className="btn btn-quiet">
+                {t("tryDemo")}
+              </Link>
+            </div>
+          </section>
+        </main>
 
-        <section id="start" className="reveal relative isolate mx-auto w-full max-w-5xl px-5 pb-16 pt-10 text-center">
-          <h2 className="mx-auto max-w-[16ch] text-[clamp(2.25rem,5.5vw,4rem)] font-semibold leading-[1.02] tracking-[-0.04em]">
-            {t("closingTitle")}
-          </h2>
-          <p className="mx-auto mt-5 max-w-[46ch] text-lg text-fg-muted">{t("closingBody")}</p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/new" className="btn btn-primary">
-              {t("create")} <span className="arrow" aria-hidden>→</span>
+        <footer className="relative mx-auto w-full max-w-5xl overflow-hidden px-5 pb-10">
+          <p
+            className="reveal text-center text-[clamp(4.5rem,21vw,15rem)] leading-[0.8] font-semibold tracking-[-0.06em] text-fg/[0.06] select-none"
+            aria-hidden
+          >
+            waitless
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 text-sm text-fg-muted">
+            <p>{t("footer")}</p>
+            <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/for">
+              {t("useCasesLink")}
             </Link>
-            <Link href={`/join/${DEMO_CODE}`} className="btn btn-quiet">
-              {t("tryDemo")}
+            <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/docs">
+              {t("engineering")}
             </Link>
+            <a
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
+              href="https://github.com/GuilhermeEsdras/waitless"
+            >
+              GitHub
+            </a>
           </div>
-        </section>
-      </main>
-
-      <footer className="relative mx-auto w-full max-w-5xl overflow-hidden px-5 pb-10">
-        <p
-          className="reveal select-none text-center text-[clamp(4.5rem,21vw,15rem)] font-semibold leading-[0.8] tracking-[-0.06em] text-fg/[0.06]"
-          aria-hidden
-        >
-          waitless
-        </p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 text-sm text-fg-muted">
-          <p>{t("footer")}</p>
-          <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/for">
-            {t("useCasesLink")}
-          </Link>
-          <Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/docs">
-            {t("engineering")}
-          </Link>
-          <a className="inline-flex min-h-11 items-center underline underline-offset-4" href="https://github.com/GuilhermeEsdras/waitless">
-            GitHub
-          </a>
-        </div>
-      </footer>
+        </footer>
       </>
     </HomeGate>
   );

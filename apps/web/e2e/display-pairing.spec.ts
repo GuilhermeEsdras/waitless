@@ -8,7 +8,10 @@ test("a TV pairs with a short code and survives a reload", async ({ page, browse
   await page.getByLabel("Queue name").fill("E2E clinic");
   await page.getByRole("button", { name: "Create queue" }).click();
   await expect(page.getByRole("heading", { name: "Your queue is ready" })).toBeVisible();
-  await page.getByRole("link", { name: /console/i }).first().click();
+  await page
+    .getByRole("link", { name: /console/i })
+    .first()
+    .click();
   await expect(page.getByRole("heading", { name: "E2E clinic" })).toBeVisible();
 
   const tv = await (await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: "en-US" })).newPage();

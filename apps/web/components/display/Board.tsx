@@ -25,7 +25,7 @@ function Clock() {
     return () => window.clearTimeout(timer);
   }, []);
   return (
-    <time className="font-mono text-[2.6vh] tabular-nums text-snow/60" suppressHydrationWarning>
+    <time className="font-mono text-[2.6vh] text-snow/60 tabular-nums" suppressHydrationWarning>
       {now?.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}
     </time>
   );
@@ -70,7 +70,7 @@ export function Board({ code }: { code: string }) {
           </span>
         </div>
         <div>
-          <p className="text-[3vh] font-medium uppercase tracking-[0.12em] text-cobalt-lift">{t("nowServing")}</p>
+          <p className="text-[3vh] font-medium tracking-[0.12em] text-cobalt-lift uppercase">{t("nowServing")}</p>
           {loading ? (
             <div className="mt-[2vh] grid gap-[2vh]" aria-busy="true" aria-hidden="true">
               <div className="sk h-[24vh] w-[42vh] max-w-full rounded-xl" />
@@ -79,7 +79,7 @@ export function Board({ code }: { code: string }) {
           ) : current ? (
             <div key={callKey} className="relative">
               {/* A cobalt pulse behind every new call, so it is noticed from across the room. */}
-              <span className="pulse-ring -left-[10vh] -top-[10vh] h-[50vh] w-[50vh]" aria-hidden />
+              <span className="pulse-ring -top-[10vh] -left-[10vh] h-[50vh] w-[50vh]" aria-hidden />
               <div className="overflow-hidden">
                 <div className="ticket-number roll-in text-[clamp(8rem,30vh,24rem)]">{current.number}</div>
               </div>
@@ -108,7 +108,7 @@ export function Board({ code }: { code: string }) {
       </section>
       <aside className="flex flex-col justify-between bg-[#151d31] p-[4vh_3vw]">
         <div>
-          <p className="text-[2.6vh] font-medium uppercase tracking-[0.12em] text-snow/60">{t("next")}</p>
+          <p className="text-[2.6vh] font-medium tracking-[0.12em] text-snow/60 uppercase">{t("next")}</p>
           {loading ? (
             <div className="mt-[2vh] grid gap-[1.4vh]" aria-busy="true" aria-hidden="true">
               {[0, 1, 2, 3].map((i) => (
@@ -118,7 +118,11 @@ export function Board({ code }: { code: string }) {
           ) : (
             <ul className="mt-[2vh] grid gap-[1.2vh]">
               {board?.waiting.slice(0, 6).map((n, i) => (
-                <li key={n} className="row-in font-display text-[6vh] font-bold leading-none" style={{ opacity: 1 - i * 0.12 }}>
+                <li
+                  key={n}
+                  className="row-in font-display text-[6vh] leading-none font-bold"
+                  style={{ opacity: 1 - i * 0.12 }}
+                >
                   {n}
                 </li>
               ))}

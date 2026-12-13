@@ -35,7 +35,12 @@ export function LiveDemo({ code }: { code: string }) {
   const current = board?.nowServing[0];
   const waiting = board?.waiting ?? [];
   return (
-    <section ref={root} id="live" className="reveal relative mx-auto w-full max-w-5xl px-5 py-24" aria-labelledby="live-title">
+    <section
+      ref={root}
+      id="live"
+      className="reveal relative mx-auto w-full max-w-5xl px-5 py-24"
+      aria-labelledby="live-title"
+    >
       <div className="relative overflow-hidden rounded-[var(--radius-lg)] bg-ink p-8 text-snow shadow-[var(--shadow-lift)] ring-1 ring-white/10 md:p-12">
         <div className="dot-grid pointer-events-none absolute inset-0 opacity-60 [--fg:#f8f9fb]" aria-hidden />
         <div className="relative grid gap-10 md:grid-cols-[1.1fr_0.9fr] md:items-end">
@@ -44,18 +49,24 @@ export function LiveDemo({ code }: { code: string }) {
               <span className={connected ? "live-dot" : "live-dot opacity-40"} aria-hidden />
               {connected ? t("liveEyebrow") : t("liveConnecting")}
             </p>
-            <h2 id="live-title" className="mt-4 max-w-[18ch] text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
+            <h2
+              id="live-title"
+              className="mt-4 max-w-[18ch] text-[clamp(2rem,4vw,3rem)] leading-[1.05] font-semibold tracking-[-0.03em]"
+            >
               {t("liveTitle")}
             </h2>
             <p className="mt-4 max-w-[48ch] text-snow/70">{t("liveBody")}</p>
             <Link href={`/join/${code}`} className="btn btn-primary mt-8">
-              {t("tryDemo")} <span className="arrow" aria-hidden>→</span>
+              {t("tryDemo")}{" "}
+              <span className="arrow" aria-hidden>
+                →
+              </span>
             </Link>
           </div>
 
           <div aria-live="polite" className={loading ? "skeleton-dark" : undefined}>
             <LoadingStatus loading={loading} label={tc("loading")} />
-            <p className="text-sm font-medium uppercase tracking-[0.14em] text-cobalt-lift">{t("liveServing")}</p>
+            <p className="text-sm font-medium tracking-[0.14em] text-cobalt-lift uppercase">{t("liveServing")}</p>
             <div className="h-[clamp(6rem,14vw,9rem)] overflow-hidden">
               {loading ? (
                 <div className="sk mt-2 h-[clamp(4.5rem,11vw,7rem)] w-48" aria-hidden="true" />
@@ -69,13 +80,21 @@ export function LiveDemo({ code }: { code: string }) {
               <div>
                 <dt className="text-sm text-snow/60">{t("liveWaiting")}</dt>
                 <dd className="font-display text-4xl font-bold tabular-nums">
-                  {loading ? <span className="sk mt-1 inline-block h-9 w-12" aria-hidden="true" /> : <NumberFlow value={waiting.length} />}
+                  {loading ? (
+                    <span className="sk mt-1 inline-block h-9 w-12" aria-hidden="true" />
+                  ) : (
+                    <NumberFlow value={waiting.length} />
+                  )}
                 </dd>
               </div>
               <div>
                 <dt className="text-sm text-snow/60">{t("liveServed")}</dt>
                 <dd className="font-display text-4xl font-bold tabular-nums">
-                  {loading ? <span className="sk mt-1 inline-block h-9 w-12" aria-hidden="true" /> : <NumberFlow value={board?.servedToday ?? 0} />}
+                  {loading ? (
+                    <span className="sk mt-1 inline-block h-9 w-12" aria-hidden="true" />
+                  ) : (
+                    <NumberFlow value={board?.servedToday ?? 0} />
+                  )}
                 </dd>
               </div>
             </dl>

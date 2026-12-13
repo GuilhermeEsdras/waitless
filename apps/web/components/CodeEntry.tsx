@@ -26,7 +26,7 @@ export function CodeEntry() {
       <div className="flex gap-2">
         <input
           id="queue-code"
-          className="field font-mono uppercase tracking-[0.2em]"
+          className="field font-mono tracking-[0.2em] uppercase"
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}

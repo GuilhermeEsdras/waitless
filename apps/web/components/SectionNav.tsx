@@ -61,13 +61,20 @@ export function SectionNav({ sections, label }: { sections: Section[]; label: st
               onClick={(e) => {
                 e.preventDefault();
                 scrollToSection(s.id);
-              }} aria-current={active === s.id ? "location" : undefined} className={`${item} text-fg-muted transition-colors hover:text-fg`}>
+              }}
+              aria-current={active === s.id ? "location" : undefined}
+              className={`${item} text-fg-muted transition-colors hover:text-fg`}
+            >
               {s.label}
             </a>
           </li>
         ))}
       </ul>
-      <ul aria-hidden className="section-nav-active pointer-events-none absolute inset-0 flex" style={{ clipPath: clip }}>
+      <ul
+        aria-hidden
+        className="section-nav-active pointer-events-none absolute inset-0 flex"
+        style={{ clipPath: clip }}
+      >
         {sections.map((s) => (
           <li key={s.id}>
             <span className={`${item} bg-fg text-bg`}>{s.label}</span>

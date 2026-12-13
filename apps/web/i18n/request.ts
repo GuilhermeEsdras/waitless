@@ -9,7 +9,6 @@ export const LOCALE_COOKIE = "WAITLESS_LOCALE";
 export default getRequestConfig(async () => {
   const saved = (await cookies()).get(LOCALE_COOKIE)?.value;
   const accept = (await headers()).get("accept-language") ?? "";
-  const locale: Locale =
-    saved === "en" || saved === "pt-BR" ? saved : /^pt\b|,\s*pt\b/i.test(accept) ? "pt-BR" : "en";
+  const locale: Locale = saved === "en" || saved === "pt-BR" ? saved : /^pt\b|,\s*pt\b/i.test(accept) ? "pt-BR" : "en";
   return { locale, messages: (await import(`../messages/${locale}.json`)).default };
 });

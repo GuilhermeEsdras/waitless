@@ -44,17 +44,32 @@ export default function SignInPage() {
       <main className="mx-auto w-full max-w-md px-5 pb-20">
         {sentTo ? (
           <section aria-live="polite" className="stagger">
-            <h1 className="mt-6 text-4xl font-semibold tracking-[-0.03em]" style={{ "--i": 0 } as React.CSSProperties}>{t("sentTitle")}</h1>
-            <p className="mt-3 text-fg-muted" style={{ "--i": 1 } as React.CSSProperties}>{t("sentBody", { email: sentTo })}</p>
-            <p className="mt-3 text-sm text-fg-muted" style={{ "--i": 2 } as React.CSSProperties}>{t("sentHint")}</p>
-            <button type="button" className="btn btn-quiet mt-8" style={{ "--i": 3 } as React.CSSProperties} onClick={() => setSentTo(undefined)}>
+            <h1 className="mt-6 text-4xl font-semibold tracking-[-0.03em]" style={{ "--i": 0 } as React.CSSProperties}>
+              {t("sentTitle")}
+            </h1>
+            <p className="mt-3 text-fg-muted" style={{ "--i": 1 } as React.CSSProperties}>
+              {t("sentBody", { email: sentTo })}
+            </p>
+            <p className="mt-3 text-sm text-fg-muted" style={{ "--i": 2 } as React.CSSProperties}>
+              {t("sentHint")}
+            </p>
+            <button
+              type="button"
+              className="btn btn-quiet mt-8"
+              style={{ "--i": 3 } as React.CSSProperties}
+              onClick={() => setSentTo(undefined)}
+            >
               {t("otherEmail")}
             </button>
           </section>
         ) : (
           <div className="stagger">
-            <h1 className="mt-6 text-4xl font-semibold tracking-[-0.03em]" style={{ "--i": 0 } as React.CSSProperties}>{t("title")}</h1>
-            <p className="mt-3 text-fg-muted" style={{ "--i": 1 } as React.CSSProperties}>{t("lead")}</p>
+            <h1 className="mt-6 text-4xl font-semibold tracking-[-0.03em]" style={{ "--i": 0 } as React.CSSProperties}>
+              {t("title")}
+            </h1>
+            <p className="mt-3 text-fg-muted" style={{ "--i": 1 } as React.CSSProperties}>
+              {t("lead")}
+            </p>
             {session?.account && (
               <p className="mt-6 text-sm">
                 <Link href="/app" className="font-semibold text-accent underline underline-offset-4">
@@ -78,11 +93,20 @@ export default function SignInPage() {
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </label>
-              {googleFailed && <p role="alert" className="text-sm text-danger">{t("googleError")}</p>}
+              {googleFailed && (
+                <p role="alert" className="text-sm text-danger">
+                  {t("googleError")}
+                </p>
+              )}
               <ErrorNote error={error} />
               <button className="btn btn-primary" disabled={busy || !session} aria-busy={busy}>
                 {busy && <Spinner />}
-                {busy ? t("sending") : t("send")} {!busy && <span className="arrow" aria-hidden>→</span>}
+                {busy ? t("sending") : t("send")}{" "}
+                {!busy && (
+                  <span className="arrow" aria-hidden>
+                    →
+                  </span>
+                )}
               </button>
             </form>
             {session?.google && (

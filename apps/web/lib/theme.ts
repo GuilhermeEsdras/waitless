@@ -20,7 +20,11 @@ const subscribe = (onChange: () => void) => {
 
 /** The theme on screen and the visitor's choice; undefined while server rendering. */
 export function useTheme() {
-  const theme = useSyncExternalStore(subscribe, () => document.documentElement.dataset.theme as Theme, () => undefined);
+  const theme = useSyncExternalStore(
+    subscribe,
+    () => document.documentElement.dataset.theme as Theme,
+    () => undefined,
+  );
   const pref = useSyncExternalStore(
     subscribe,
     () => (document.documentElement.dataset.themePref as ThemePref) ?? "system",

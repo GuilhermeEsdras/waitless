@@ -48,7 +48,10 @@ export default function PosterPage() {
   }, [code, locale]);
 
   const p = useMemo(
-    () => (language ? createTranslator({ locale: language, messages: POSTER_MESSAGES[language], namespace: "poster" }) : undefined),
+    () =>
+      language
+        ? createTranslator({ locale: language, messages: POSTER_MESSAGES[language], namespace: "poster" })
+        : undefined,
     [language],
   );
   const size = PAPER[paper];
@@ -57,19 +60,27 @@ export default function PosterPage() {
     <>
       {/* The browser's print dialog picks this paper size by default. */}
       <style>{`@page { size: ${size.width} ${size.height}; margin: 0; }`}</style>
-      <div className="no-print mx-auto flex max-w-3xl flex-wrap items-end justify-between gap-4 px-5 pb-6 pt-6">
+      <div className="no-print mx-auto flex max-w-3xl flex-wrap items-end justify-between gap-4 px-5 pt-6 pb-6">
         <div className="min-w-0">
-          <button type="button" className="text-sm font-medium text-fg-muted hover:text-fg" onClick={() => router.back()}>
+          <button
+            type="button"
+            className="text-sm font-medium text-fg-muted hover:text-fg"
+            onClick={() => router.back()}
+          >
             <span aria-hidden>←&nbsp;</span>
             {t("back")}
           </button>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">{t("title")}</h1>
-          {card && <p className="mt-1 text-fg-muted [overflow-wrap:anywhere]">{t("lead", { queue: card.name })}</p>}
+          {card && <p className="mt-1 [overflow-wrap:anywhere] text-fg-muted">{t("lead", { queue: card.name })}</p>}
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <label className="grid gap-1 text-sm">
             <span className="font-medium">{t("language")}</span>
-            <select className="field min-h-11 w-auto" value={language ?? ""} onChange={(e) => setLanguage(e.target.value as Language)}>
+            <select
+              className="field min-h-11 w-auto"
+              value={language ?? ""}
+              onChange={(e) => setLanguage(e.target.value as Language)}
+            >
               <option value="en">English</option>
               <option value="pt-BR">Português</option>
             </select>
@@ -101,21 +112,29 @@ export default function PosterPage() {
             style={{ width: size.width, height: size.height, padding: "16mm 16mm 12mm" }}
           >
             <header className="flex items-start justify-between gap-[8mm]">
-              <p className="text-[15pt] font-semibold leading-tight [overflow-wrap:anywhere]">{card.placeName}</p>
+              <p className="text-[15pt] leading-tight font-semibold [overflow-wrap:anywhere]">{card.placeName}</p>
               <Mark className="size-[14mm] shrink-0 text-ink" label="" />
             </header>
 
-            <h2 className="mt-[10mm] font-display text-[34pt] font-bold leading-[1.02] tracking-[-0.03em]">{p("headline")}</h2>
+            <h2 className="mt-[10mm] font-display text-[34pt] leading-[1.02] font-bold tracking-[-0.03em]">
+              {p("headline")}
+            </h2>
 
             <div className="mt-[10mm] flex flex-1 flex-col items-center justify-center text-center">
-              <p className="inline-flex max-w-full items-center gap-[3mm] text-[20pt] font-semibold leading-tight">
+              <p className="inline-flex max-w-full items-center gap-[3mm] text-[20pt] leading-tight font-semibold">
                 <span className="grid size-[11mm] shrink-0 place-items-center rounded-full bg-cobalt font-display text-[16pt] text-white">
                   {card.prefix}
                 </span>
                 <span className="[overflow-wrap:anywhere]">{card.name}</span>
               </p>
               <div className="mt-[7mm] rounded-[6mm] p-[5mm] shadow-[inset_0_0_0_0.6mm_var(--color-ink)]">
-                <QRCodeSVG value={joinUrl} size={512} marginSize={0} level="M" style={{ width: "92mm", height: "92mm" }} />
+                <QRCodeSVG
+                  value={joinUrl}
+                  size={512}
+                  marginSize={0}
+                  level="M"
+                  style={{ width: "92mm", height: "92mm" }}
+                />
               </div>
               <p className="mt-[6mm] text-[18pt] font-semibold">{p("scan")}</p>
               <p className="mt-[5mm] text-[10.5pt] text-graphite">{p("noCamera")}</p>
@@ -128,8 +147,8 @@ export default function PosterPage() {
             <ol className="mt-[8mm] grid grid-cols-3 gap-[6mm] border-t-[0.4mm] border-fog pt-[6mm]">
               {([1, 2, 3] as const).map((n) => (
                 <li key={n}>
-                  <p className="font-display text-[22pt] font-bold leading-none text-cobalt">{n}</p>
-                  <p className="mt-[2mm] text-[12pt] font-semibold leading-tight">{p(`step${n}Title`)}</p>
+                  <p className="font-display text-[22pt] leading-none font-bold text-cobalt">{n}</p>
+                  <p className="mt-[2mm] text-[12pt] leading-tight font-semibold">{p(`step${n}Title`)}</p>
                   <p className="mt-[1mm] text-[9.5pt] leading-snug text-graphite">{p(`step${n}`)}</p>
                 </li>
               ))}

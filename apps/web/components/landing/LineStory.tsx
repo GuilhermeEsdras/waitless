@@ -43,13 +43,28 @@ export function LineStory() {
           defaults: { ease: "power2.inOut" },
           scrollTrigger: { trigger: ".story-pin", start: "top top", end: "+=160%", pin: true, scrub: 0.6 },
         });
-        tl.to(dots.slice(0, 5), { attr: { cy: LINE_Y - 4 }, duration: 0.15, stagger: 0.03, yoyo: true, repeat: 1, ease: "sine.inOut" });
+        tl.to(dots.slice(0, 5), {
+          attr: { cy: LINE_Y - 4 },
+          duration: 0.15,
+          stagger: 0.03,
+          yoyo: true,
+          repeat: 1,
+          ease: "sine.inOut",
+        });
         CORNERS.forEach(([cx, cy], i) => tl.to(dots[i], { attr: { cx, cy, r: 5.5 }, duration: 0.5 }, 0.3 + i * 0.04));
-        tl.to(captions[0], { autoAlpha: 0, y: -16, duration: 0.15 }, 0.45).to(captions[1], { autoAlpha: 1, y: 0, duration: 0.15 }, 0.55);
+        tl.to(captions[0], { autoAlpha: 0, y: -16, duration: 0.15 }, 0.45).to(
+          captions[1],
+          { autoAlpha: 1, y: 0, duration: 0.15 },
+          0.55,
+        );
         tl.to(".story-path", { strokeDashoffset: 0, duration: 0.45, ease: "power1.inOut" }, 0.75);
         tl.to(dots[5], { attr: { cx: FLOAT[0], cy: FLOAT[1], r: 9 }, duration: 0.4, ease: "back.out(2)" }, 1.15);
         tl.to(".story-float-accent", { opacity: 1, duration: 0.15 }, 1.45);
-        tl.to(captions[1], { autoAlpha: 0, y: -16, duration: 0.15 }, 1.15).to(captions[2], { autoAlpha: 1, y: 0, duration: 0.15 }, 1.3);
+        tl.to(captions[1], { autoAlpha: 0, y: -16, duration: 0.15 }, 1.15).to(
+          captions[2],
+          { autoAlpha: 1, y: 0, duration: 0.15 },
+          1.3,
+        );
         tl.to({}, { duration: 0.3 });
       }, root);
       revert = () => ctx.revert();
@@ -65,11 +80,14 @@ export function LineStory() {
       <div className="story-pin mx-auto grid min-h-dvh w-full max-w-5xl items-center gap-10 px-5 py-20 md:grid-cols-[1fr_1fr]">
         <div>
           <p className="font-mono text-sm text-accent">{t("storyEyebrow")}</p>
-          <h2 id="story-title" className="mt-4 text-[clamp(2rem,4.5vw,3.5rem)] font-semibold leading-[1.04] tracking-[-0.035em]">
+          <h2
+            id="story-title"
+            className="mt-4 text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.04] font-semibold tracking-[-0.035em]"
+          >
             {t("storyTitle")}
           </h2>
           <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-fg-muted">{t("storyBody")}</p>
-          <ol className="story-captions mt-10 text-balance font-display text-[clamp(1.6rem,3vw,2.4rem)] font-bold uppercase leading-tight">
+          <ol className="story-captions mt-10 font-display text-[clamp(1.6rem,3vw,2.4rem)] leading-tight font-bold text-balance uppercase">
             <li className="story-caption">{t("story1")}</li>
             <li className="story-caption">{t("story2")}</li>
             <li className="story-caption text-accent">{t("story3")}</li>

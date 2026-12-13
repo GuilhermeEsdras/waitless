@@ -84,7 +84,11 @@ export default function TeamPage() {
           <ErrorNote error={error} />
         </div>
         {notice && (
-          <p key={notice} role="status" className="row-in mt-4 rounded-md bg-surface p-4 text-sm shadow-[inset_0_0_0_1px_var(--hairline)]">
+          <p
+            key={notice}
+            role="status"
+            className="row-in mt-4 rounded-md bg-surface p-4 text-sm shadow-[inset_0_0_0_1px_var(--hairline)]"
+          >
             {notice}
           </p>
         )}
@@ -98,12 +102,15 @@ export default function TeamPage() {
                 const label = member.name ?? member.email;
                 const manageable = !member.you && mine !== "STAFF" && canGrant(mine, member.role);
                 return (
-                  <li key={member.accountId} className="row-in grid gap-3 px-5 py-4 sm:flex sm:items-center sm:justify-between">
+                  <li
+                    key={member.accountId}
+                    className="row-in grid gap-3 px-5 py-4 sm:flex sm:items-center sm:justify-between"
+                  >
                     <div className="min-w-0">
                       <p className="font-semibold [overflow-wrap:anywhere]">
                         {label} {member.you && <span className="font-normal text-fg-muted">({t("you")})</span>}
                       </p>
-                      {member.name && <p className="text-sm text-fg-muted [overflow-wrap:anywhere]">{member.email}</p>}
+                      {member.name && <p className="text-sm [overflow-wrap:anywhere] text-fg-muted">{member.email}</p>}
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
                       {mine === "OWNER" && !member.you ? (
@@ -112,7 +119,11 @@ export default function TeamPage() {
                           aria-label={`${t("role")}: ${label}`}
                           value={member.role}
                           disabled={busy}
-                          onChange={(e) => run(`role-${member.accountId}`, () => team.changeRole(csrf, organization.id, member.accountId, e.target.value as Role))}
+                          onChange={(e) =>
+                            run(`role-${member.accountId}`, () =>
+                              team.changeRole(csrf, organization.id, member.accountId, e.target.value as Role),
+                            )
+                          }
                         >
                           {ROLES.map((r) => (
                             <option key={r} value={r}>
@@ -131,7 +142,9 @@ export default function TeamPage() {
                           aria-busy={busyAction === `remove-${member.accountId}`}
                           onClick={() => {
                             if (window.confirm(t("removeConfirm", { name: label })))
-                              run(`remove-${member.accountId}`, () => team.remove(csrf, organization.id, member.accountId));
+                              run(`remove-${member.accountId}`, () =>
+                                team.remove(csrf, organization.id, member.accountId),
+                              );
                           }}
                         >
                           {busyAction === `remove-${member.accountId}` && <Spinner className="size-3.5" />}
@@ -180,8 +193,17 @@ export default function TeamPage() {
                     <fieldset className="grid gap-2">
                       <legend className="mb-2 font-medium">{t("role")}</legend>
                       {grantable.map((r) => (
-                        <label key={r} className="flex items-start gap-3 rounded-md p-3 shadow-[inset_0_0_0_1px_var(--hairline)] has-[:checked]:shadow-[inset_0_0_0_2px_var(--accent)]">
-                          <input type="radio" name="role" className="mt-1 accent-[var(--accent)]" checked={role === r} onChange={() => setRole(r)} />
+                        <label
+                          key={r}
+                          className="flex items-start gap-3 rounded-md p-3 shadow-[inset_0_0_0_1px_var(--hairline)] has-[:checked]:shadow-[inset_0_0_0_2px_var(--accent)]"
+                        >
+                          <input
+                            type="radio"
+                            name="role"
+                            className="mt-1 accent-[var(--accent)]"
+                            checked={role === r}
+                            onChange={() => setRole(r)}
+                          />
                           <span>
                             <span className="block font-medium">{p(`role${r}`)}</span>
                             <span className="block text-sm text-fg-muted">{t(`roleHint${r}`)}</span>
@@ -208,7 +230,12 @@ export default function TeamPage() {
                         <p className="font-semibold [overflow-wrap:anywhere]">{invite.email}</p>
                         <p className="text-sm text-fg-muted">
                           {p(`role${invite.role}`)} ·{" "}
-                          {t("expires", { date: new Date(invite.expiresAt).toLocaleDateString(locale, { day: "numeric", month: "short" }) })}
+                          {t("expires", {
+                            date: new Date(invite.expiresAt).toLocaleDateString(locale, {
+                              day: "numeric",
+                              month: "short",
+                            }),
+                          })}
                         </p>
                       </div>
                       {canGrant(mine, invite.role) && (

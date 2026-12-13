@@ -45,7 +45,9 @@ export function HowItWorks() {
         });
         tl.to(".how-progress", { scaleY: 1, ease: "none", duration: 3 }, 0);
         tl.to(".how-poster", { autoAlpha: 1, y: 0, rotate: -4, duration: 0.6 }, 0);
-        tl.to(".how-scan", { autoAlpha: 1, duration: 0.1 }, 0.4).to(".how-scan", { yPercent: 900, duration: 0.5, ease: "none" }, 0.4).to(".how-scan", { autoAlpha: 0, duration: 0.1 }, 0.85);
+        tl.to(".how-scan", { autoAlpha: 1, duration: 0.1 }, 0.4)
+          .to(".how-scan", { yPercent: 900, duration: 0.5, ease: "none" }, 0.4)
+          .to(".how-scan", { autoAlpha: 0, duration: 0.1 }, 0.85);
         tl.to(steps[0], { opacity: 0.3, duration: 0.2 }, 1).to(steps[1], { opacity: 1, duration: 0.2 }, 1);
         tl.to(".how-phone", { autoAlpha: 1, y: 0, duration: 0.6 }, 1);
         tl.to(".how-phone-ticket", { clipPath: "inset(0 0 0% 0)", duration: 0.6, ease: "power2.out" }, 1.3);
@@ -69,12 +71,18 @@ export function HowItWorks() {
       <div className="how-pin mx-auto grid min-h-dvh w-full max-w-5xl items-center gap-12 px-5 py-20 md:grid-cols-[0.9fr_1.1fr]">
         <div>
           <p className="font-mono text-sm text-accent">{t("howEyebrow")}</p>
-          <h2 id="how" className="mt-4 text-[clamp(2rem,4.5vw,3.5rem)] font-semibold leading-[1.04] tracking-[-0.035em]">
+          <h2
+            id="how"
+            className="mt-4 text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.04] font-semibold tracking-[-0.035em]"
+          >
             {t("howTitle")}
           </h2>
           <ol className="relative mt-10 grid gap-7 pl-6">
-            <span className="absolute left-0 top-1 h-[calc(100%-0.5rem)] w-px bg-hairline" aria-hidden />
-            <span className="how-progress absolute left-0 top-1 h-[calc(100%-0.5rem)] w-px origin-top bg-accent" aria-hidden />
+            <span className="absolute top-1 left-0 h-[calc(100%-0.5rem)] w-px bg-hairline" aria-hidden />
+            <span
+              className="how-progress absolute top-1 left-0 h-[calc(100%-0.5rem)] w-px origin-top bg-accent"
+              aria-hidden
+            />
             {STEPS.map((step) => (
               <li key={step} className="how-step">
                 <span className="font-display text-3xl font-bold text-accent">{step}</span>
@@ -87,19 +95,29 @@ export function HowItWorks() {
 
         <div className="how-stage relative mx-auto aspect-[1.05] w-full max-w-[34rem]" aria-hidden>
           {/* The poster with its QR code. */}
-          <div style={{ transform: "rotate(-4deg)" }} className="how-poster absolute left-0 top-[6%] w-[44%] rounded-lg bg-white p-[5%] text-ink shadow-[var(--shadow-ticket)]">
+          <div
+            style={{ transform: "rotate(-4deg)" }}
+            className="how-poster absolute top-[6%] left-0 w-[44%] rounded-lg bg-white p-[5%] text-ink shadow-[var(--shadow-ticket)]"
+          >
             <div className="relative overflow-hidden rounded-md">
-              <QRCodeSVG value="https://lab.esdras.tech/waitless/join/DEMO42" size={160} marginSize={0} className="h-auto w-full" />
+              <QRCodeSVG
+                value="https://lab.esdras.tech/waitless/join/DEMO42"
+                size={160}
+                marginSize={0}
+                className="h-auto w-full"
+              />
               <span className="how-scan absolute inset-x-0 top-0 h-[10%] bg-gradient-to-b from-transparent via-cobalt/50 to-transparent" />
             </div>
-            <p className="mt-3 text-center text-[0.7rem] font-semibold leading-tight">{td("join")}</p>
+            <p className="mt-3 text-center text-[0.7rem] leading-tight font-semibold">{td("join")}</p>
             <p className="mt-1 text-center font-mono text-[0.7rem] tracking-[0.2em] text-cobalt">DEMO42</p>
           </div>
 
           {/* The TV board. */}
-          <div className="how-tv absolute right-0 top-0 w-[58%] rounded-lg bg-ink p-[3%] shadow-[var(--shadow-lift)] ring-1 ring-white/10">
+          <div className="how-tv absolute top-0 right-0 w-[58%] rounded-lg bg-ink p-[3%] shadow-[var(--shadow-lift)] ring-1 ring-white/10">
             <div className="rounded-md bg-[#151d31] px-[8%] py-[7%] text-snow">
-              <p className="text-[0.6rem] font-medium uppercase tracking-[0.14em] text-cobalt-lift">{td("nowServing")}</p>
+              <p className="text-[0.6rem] font-medium tracking-[0.14em] text-cobalt-lift uppercase">
+                {td("nowServing")}
+              </p>
               <div className="mt-1 h-[3.2rem] overflow-hidden">
                 <div className="how-tv-roll ticket-number text-[3.2rem]" style={{ transform: "translateY(-50%)" }}>
                   <div className="h-[3.2rem]">A041</div>
@@ -122,7 +140,9 @@ export function HowItWorks() {
                 <p className="text-[0.6rem] font-semibold">{tt("next")}</p>
               </div>
               <div className="how-phone-called absolute inset-0 grid place-content-center bg-cobalt p-[10%] text-center text-white">
-                <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] opacity-80">{tt("calledTitle")}</p>
+                <p className="text-[0.7rem] font-semibold tracking-[0.14em] uppercase opacity-80">
+                  {tt("calledTitle")}
+                </p>
                 <p className="ticket-number mt-1 text-[3.2rem]">A042</p>
                 <p className="mt-2 text-[0.65rem] font-medium">{tt("calledBody", { desk: t("demoDesk") })}</p>
               </div>

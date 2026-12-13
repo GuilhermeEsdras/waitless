@@ -122,7 +122,10 @@ test("the dashboard follows the line by itself and manages desks, pauses and his
   // Serve Ana from the console, then find her in the history and filter her out.
   await queue.getByRole("link", { name: "Open console" }).click();
   await page.getByRole("button", { name: "Call next · A001" }).click();
-  await page.getByRole("button", { name: /^Served/ }).first().click();
+  await page
+    .getByRole("button", { name: /^Served/ })
+    .first()
+    .click();
   await page.goto("app");
   const history = page.getByRole("region", { name: "Recent services" });
   await expect(history.getByText("Ana")).toBeVisible();
