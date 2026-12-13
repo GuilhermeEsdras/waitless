@@ -92,6 +92,7 @@ sourceSets.main { java.srcDir(generateAvro) }
 | File | Purpose |
 |---|---|
 | [`waitless.spring-app.gradle.kts`](src/main/kotlin/waitless.spring-app.gradle.kts) | Enforces Java 25 + Kotlin 2.5 toolchains, `-Xjsr305=strict`, `-parameters`, JUnit Platform test logging |
+| [`waitless.code-quality.gradle.kts`](src/main/kotlin/waitless.code-quality.gradle.kts) | Formats Java and Kotlin (Spotless) and fails the build on Error Prone findings |
 | [`waitless.avro.gradle.kts`](src/main/kotlin/waitless.avro.gradle.kts) | Registers `generateAvro` task and adds generated classes to main compilation |
 | [`AvroGenerate.kt`](src/main/kotlin/AvroGenerate.kt) | Compiles `contracts/events/*.avsc` using Apache Avro compiler |
 | [`build.gradle.kts`](build.gradle.kts) | Declares plugin dependencies mapped from the version catalog |

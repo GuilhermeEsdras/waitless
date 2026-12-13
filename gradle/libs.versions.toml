@@ -9,6 +9,11 @@ confluent = "8.4.1"
 archunit = "1.5.1"
 springdoc = "3.2.1"
 opentelemetry-javaagent = "2.34.0"
+spotless = "8.12.0"
+palantir-java-format = "2.103.0"
+ktlint = "1.8.0"
+errorprone = "2.53.0"
+errorprone-plugin = "5.2.0"
 
 [libraries]
 spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
@@ -54,7 +59,11 @@ testcontainers-kafka = { module = "org.testcontainers:testcontainers-kafka" }
 testcontainers-junit = { module = "org.testcontainers:testcontainers-junit-jupiter" }
 archunit = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 
+errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
+
 # Build logic (convention plugins)
+gradle-spotless = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
+gradle-errorprone = { module = "net.ltgt.gradle:gradle-errorprone-plugin", version.ref = "errorprone-plugin" }
 gradle-kotlin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 gradle-kotlin-allopen = { module = "org.jetbrains.kotlin:kotlin-allopen", version.ref = "kotlin" }
 gradle-spring-boot = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring-boot" }
