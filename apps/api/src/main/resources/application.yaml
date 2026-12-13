@@ -38,6 +38,8 @@ spring:
   modulith:
     events:
       republish-outstanding-events-on-restart: true
+      # Kafka is the history. Keeping delivered events here would grow the table with every ticket, forever.
+      completion-mode: delete
       jdbc:
         schema-initialization:
           enabled: false
