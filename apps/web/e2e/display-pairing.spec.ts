@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { confirmWith } from "./ui";
 
 // A TV with no login shows a code; staff type it in the console; the TV shows the queue, keeps it
 // across a reload, and goes back to a code once unpaired.
@@ -20,20 +21,20 @@ test("a TV pairs with a short code and survives a reload", async ({ page, browse
   const code = (await tv.locator("p.font-mono").textContent())!.trim();
   expect(code).toMatch(/^[A-Z2-9]{6}$/);
 
-  await page.getByText("TV screens").click();
+  await page.getByRole("tab", { name: "TVs" }).click();
   await page.getByLabel("Code on the TV").fill(code.toLowerCase());
   await page.getByRole("button", { name: "Pair TV" }).click();
   await expect(page.getByText("TV paired. It shows this queue now.")).toBeVisible();
-  await expect(page.getByText("TV 1")).toBeVisible();
+  await expect(page.getByText("TV 1", { exact: true })).toBeVisible();
 
   await expect(tv.getByText("Now serving")).toBeVisible();
   await tv.reload();
   await expect(tv.getByText("Now serving")).toBeVisible();
   await expect(tv.getByRole("heading", { name: "Pair this screen" })).toBeHidden();
 
-  page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Unpair" }).click();
-  await expect(page.getByText("TV 1")).toBeHidden();
+  await page.getByRole("button", { name: "Unpair: TV 1" }).click();
+  await confirmWith(page, "Unpair");
+  await expect(page.getByText("TV 1", { exact: true })).toBeHidden();
   await tv.reload();
   await expect(tv.getByRole("heading", { name: "Pair this screen" })).toBeVisible();
   await expect(tv.locator("p.font-mono")).not.toHaveText(code);

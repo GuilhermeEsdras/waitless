@@ -1,25 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Header } from "@/components/Header";
+import { QueueStatusTag, QueueTicket } from "@/components/places/QueueTicket";
+import { ServiceRow, serviceKey } from "@/components/places/ServiceRow";
 import { StatBand } from "@/components/places/StatBand";
-import { type ActivityItem, type Membership, type Organization, type QueueStatus, type QueueSummary } from "@/lib/api";
+import { QrCodeIcon, TelevisionSimpleIcon } from "@/components/ui/icons";
+import { Select } from "@/components/ui/Select";
+import { type ActivityItem, type Membership, type Organization, type QueueSummary } from "@/lib/api";
 import { type ActiveTicket } from "@/lib/useActiveTickets";
-
-const QUEUE_STATUS_STYLE: Record<QueueStatus, string> = {
-  OPEN: "bg-accent/10 text-accent",
-  PAUSED: "bg-hairline text-fg",
-  CLOSED: "bg-hairline text-fg-muted",
-};
-
-const ACTIVITY_STATUS_STYLE: Record<ActivityItem["status"], string> = {
-  SERVED: "bg-accent/10 text-accent",
-  NO_SHOW: "bg-danger/10 text-danger",
-  CANCELLED: "bg-hairline text-fg-muted",
-  WAITING: "bg-hairline text-fg-muted",
-  CALLED: "bg-accent/10 text-accent",
-};
 
 export function BusinessHome({
   email,
@@ -47,16 +37,12 @@ export function BusinessHome({
   const ta = useTranslations("activeTicket");
   const tc = useTranslations("common");
   const tt = useTranslations("ticket");
-  const tcon = useTranslations("console");
-  const locale = useLocale();
 
   const openQueues = queues.filter((q) => q.status === "OPEN").length;
   const totalWaiting = queues.reduce((sum, q) => sum + q.waiting, 0);
   const totalServed = queues.reduce((sum, q) => sum + q.servedToday, 0);
   const totalViewers = queues.reduce((sum, q) => sum + q.viewers, 0);
   const recentItems = activity.slice(0, 5);
-
-  const formatTime = (iso: string) => new Date(iso).toLocaleString(locale, { hour: "2-digit", minute: "2-digit" });
 
   return (
     <>
@@ -80,21 +66,15 @@ export function BusinessHome({
               <p className="mt-1.5 text-sm text-fg-muted">{th("businessLead")}</p>
             </div>
             {memberships.length > 1 && (
-              <label className="grid gap-1 text-xs text-fg-muted">
-                <span>{th("switchBusiness")}</span>
-                <select
-                  className="field min-h-10 text-sm"
-                  value={organization.id}
-                  disabled={switching}
-                  onChange={(e) => onSwitchOrg(e.target.value)}
-                >
-                  {memberships.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Select
+                label={th("switchBusiness")}
+                hideLabel
+                className="min-h-11 max-w-64"
+                value={organization.id}
+                options={memberships.map((m) => ({ value: m.id, label: m.name }))}
+                disabled={switching}
+                onChange={onSwitchOrg}
+              />
             )}
           </div>
 
@@ -164,9 +144,9 @@ export function BusinessHome({
         <StatBand
           className="mt-8"
           label={th("businessEyebrow")}
+          waiting={{ label: th("metricWaiting"), value: totalWaiting }}
           stats={[
             { label: th("metricOpenQueues"), value: openQueues, suffix: ` / ${queues.length}` },
-            { label: th("metricWaiting"), value: totalWaiting },
             { label: th("metricServed"), value: totalServed },
             { label: th("metricWatching"), value: totalViewers, live: totalViewers > 0 },
           ]}
@@ -183,49 +163,51 @@ export function BusinessHome({
           </div>
 
           {queues.length === 0 ? (
-            <div className="mt-4 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
+            <div className="panel mt-4 p-5">
               <p className="text-fg-muted">{th("queuesEmpty")}</p>
               <Link href="/app" className="btn btn-primary mt-4 min-h-11 px-4 text-sm">
                 {th("queuesEmptyCta")} →
               </Link>
             </div>
           ) : (
-            <ul className="mt-4 grid gap-3">
+            <ul className="mt-4 grid gap-5">
               {queues.map((q) => (
-                <li key={q.code} className="rounded-lg bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-lg font-semibold tracking-[-0.01em]">{q.name}</h3>
-                        <span className="rounded bg-bg px-2 py-0.5 font-mono text-xs text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
-                          {q.code}
-                        </span>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${QUEUE_STATUS_STYLE[q.status]}`}
-                        >
-                          {tp(`status${q.status}`)}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-sm text-fg-muted tabular-nums">
-                        {tp("waiting", { count: q.waiting })} · {tp("servedToday", { count: q.servedToday })} ·{" "}
-                        {tp("viewers", { count: q.viewers })}
+                <li key={q.code}>
+                  <QueueTicket letter={q.prefix} status={q.status} waiting={q.waiting}>
+                    <div>
+                      <h3 className="text-xl leading-tight font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]">
+                        {q.name}
+                      </h3>
+                      <p className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-sm text-fg-muted tabular-nums">
+                        <QueueStatusTag status={q.status} label={tp(`status${q.status}`)} />
+                        <span className="font-mono tracking-wider">{q.code}</span>
+                        <span>{tp("waiting", { count: q.waiting })}</span>
+                        <span>{tp("servedToday", { count: q.servedToday })}</span>
                       </p>
                     </div>
-                  </div>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <Link href={`/console/${q.code}`} className="btn btn-primary min-h-10 px-4 text-sm">
-                      {th("openConsole")} →
-                    </Link>
-                    <Link href={`/display/${q.code}`} className="btn btn-quiet min-h-10 px-3.5 text-sm">
-                      {th("openDisplay")}
-                    </Link>
-                    <Link href={`/poster/${q.code}`} className="btn btn-quiet min-h-10 px-3.5 text-sm">
-                      {th("openPoster")}
-                    </Link>
-                    <Link href={`/join/${q.code}`} className="btn btn-quiet min-h-10 px-3.5 text-sm">
-                      {th("openJoin")}
-                    </Link>
-                  </div>
+                    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                      <Link href={`/console/${q.code}`} className="btn btn-primary col-span-2 min-h-11">
+                        {th("openConsole")}
+                      </Link>
+                      <Link
+                        href={`/display/${q.code}`}
+                        className="btn btn-quiet min-h-11 px-3 whitespace-nowrap sm:px-5"
+                      >
+                        <TelevisionSimpleIcon size={16} />
+                        {th("openDisplay")}
+                      </Link>
+                      <Link
+                        href={`/poster/${q.code}`}
+                        className="btn btn-quiet min-h-11 px-3 whitespace-nowrap sm:px-5"
+                      >
+                        <QrCodeIcon size={16} />
+                        {th("openPoster")}
+                      </Link>
+                      <Link href={`/join/${q.code}`} className="btn btn-quiet col-span-2 min-h-11">
+                        {th("openJoin")}
+                      </Link>
+                    </div>
+                  </QueueTicket>
                 </li>
               ))}
             </ul>
@@ -245,35 +227,10 @@ export function BusinessHome({
                 {th("viewAllPlaces")}
               </Link>
             </div>
-            <ul className="mt-4 divide-y divide-hairline rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)]">
-              {recentItems.map((item) => {
-                const closedAt = item.closedAt ?? item.calledAt ?? item.issuedAt;
-                return (
-                  <li
-                    key={`${item.queueCode}-${item.number}-${item.issuedAt}`}
-                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="font-display text-2xl leading-none font-bold tabular-nums">{item.number}</span>
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">
-                          {item.queueName}
-                          {item.firstName ? ` · ${item.firstName}` : ""}
-                        </p>
-                        <p className="truncate text-xs text-fg-muted">
-                          {item.desk && <span>{item.desk} · </span>}
-                          <time className="tabular-nums">{formatTime(closedAt)}</time>
-                        </p>
-                      </div>
-                    </div>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${ACTIVITY_STATUS_STYLE[item.status]}`}
-                    >
-                      {tcon(`ticketStatus${item.status}`)}
-                    </span>
-                  </li>
-                );
-              })}
+            <ul className="panel mt-4 divide-y divide-hairline">
+              {recentItems.map((item) => (
+                <ServiceRow key={serviceKey(item)} item={item} />
+              ))}
             </ul>
           </section>
         )}

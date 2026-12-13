@@ -1432,10 +1432,6 @@
   }
 
   /* --- For your business: a ruled grid, and questions that open in place. --- */
-  .biz-item {
-    padding: 2rem 1.75rem 2.25rem;
-    background: var(--bg);
-  }
   .faq > summary::-webkit-details-marker {
     display: none;
   }

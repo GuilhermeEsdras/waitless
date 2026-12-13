@@ -2,6 +2,7 @@ import type { Preview } from "@storybook/nextjs-vite";
 import { NextIntlClientProvider } from "next-intl";
 import { Big_Shoulders, Geist_Mono, Instrument_Sans } from "next/font/google";
 import { useEffect } from "react";
+import { StaffShell } from "../components/ui/StaffShell";
 import en from "../messages/en.json";
 import ptBR from "../messages/pt-BR.json";
 import "../app/globals.css";
@@ -61,7 +62,9 @@ const preview: Preview = {
       return (
         <Page theme={globals.theme as string}>
           <NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="America/Sao_Paulo">
-            <Story />
+            <StaffShell>
+              <Story />
+            </StaffShell>
           </NextIntlClientProvider>
         </Page>
       );
@@ -74,7 +77,7 @@ const preview: Preview = {
     nextjs: { appDirectory: true },
     // An accessibility problem fails the story's test.
     a11y: { test: "error" },
-    options: { storySort: { order: ["Welcome", "Foundations", "Base", "Queue", "Dashboard"] } },
+    options: { storySort: { order: ["Welcome", "Foundations", "Base", "Queue", "Console", "Dashboard", "Landing"] } },
   },
 };
 

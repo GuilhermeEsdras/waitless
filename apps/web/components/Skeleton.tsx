@@ -62,55 +62,68 @@ export function SkeletonArea({
 
 function StatBandSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-hairline shadow-[0_0_0_1px_var(--hairline)] sm:grid-cols-4">
-      {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="bg-surface p-4">
-          <div className="sk h-4 w-20" />
-          <div className="sk mt-1 h-9 w-14" />
-        </div>
-      ))}
+    <div className="grid overflow-hidden rounded-lg bg-surface shadow-[0_0_0_1px_var(--hairline)] lg:grid-cols-[1.15fr_2fr]">
+      <div className="bg-hairline px-6 py-5 lg:py-6">
+        <div className="sk h-5 w-24" />
+        <div className="sk mt-1 h-15 w-16" />
+      </div>
+      <div className="grid grid-cols-3 divide-x divide-hairline">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex min-h-28 flex-col justify-between gap-2 p-4 sm:p-6">
+            <div className="sk h-4 w-20 max-w-full" />
+            <div className="sk h-9 w-12" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
-/** Skeleton for `/app`: the overview band, the queue cards, the week and the recent services beside them. */
+function QueueTicketSkeleton() {
+  return (
+    <div className="queue-ticket" data-status="CLOSED">
+      <div className="queue-ticket-paper">
+        <div className="queue-ticket-stub">
+          <div className="sk h-11 w-8 md:h-15" />
+        </div>
+        <div className="grid min-w-0 gap-5 p-4 sm:p-6">
+          <div className="grid gap-2">
+            <div className="sk h-7 w-40" />
+            <div className="sk h-5 w-32" />
+          </div>
+          <div className="sk h-9 w-56 max-w-full" />
+          <div className="sk h-17 w-full" />
+          <div className="flex flex-wrap gap-2">
+            <div className="sk sk-pill h-11 w-full sm:w-36" />
+            <div className="sk sk-pill h-11 w-28" />
+            <div className="sk sk-pill h-11 w-28" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Skeleton for `/app`: the day's numbers, the queue tickets, the week and the recent services beside them. */
 export function PlacesSkeleton({ label }: { label: string }) {
   return (
-    <SkeletonArea label={label} className="mt-6">
+    <SkeletonArea label={label} className="mt-8">
       <div className="grid gap-2">
         <div className="sk h-4 w-24" />
-        <div className="sk h-10 w-72 max-w-full" />
+        <div className="sk h-12 w-72 max-w-full" />
         <div className="sk h-4 w-44" />
       </div>
       <div className="mt-6">
         <StatBandSkeleton />
       </div>
-      <div className="mt-10 grid grid-cols-1 gap-x-7 gap-y-12 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="grid content-start gap-4">
-          <div className="sk mb-6 h-8 w-32" />
-          {[0, 1].map((i) => (
-            <div key={i} className="grid gap-5 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
-              <div className="flex items-start justify-between gap-3">
-                <div className="grid flex-1 gap-2">
-                  <div className="sk h-6 w-40" />
-                  <div className="sk h-4 w-64 max-w-full" />
-                </div>
-                <div className="sk h-8 w-6" />
-              </div>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2">
-                <div className="sk h-16 rounded-md" />
-                <div className="sk h-16 rounded-md" />
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <div className="sk sk-pill h-11 w-36" />
-                <div className="sk sk-pill h-11 w-24" />
-                <div className="sk sk-pill h-11 w-24" />
-              </div>
-            </div>
-          ))}
+      <div className="mt-10 grid grid-cols-1 gap-x-7 gap-y-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid content-start gap-5">
+          <div className="sk h-11 w-32" />
+          <QueueTicketSkeleton />
+          <QueueTicketSkeleton />
         </div>
         <div className="grid content-start gap-5">
-          <div className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
+          <div className="panel p-5">
             <div className="sk h-6 w-32" />
             <div className="mt-9 flex items-end gap-2">
               {[40, 64, 52, 80, 34, 70, 96].map((height, i) => (
@@ -118,7 +131,7 @@ export function PlacesSkeleton({ label }: { label: string }) {
               ))}
             </div>
           </div>
-          <div className="divide-y divide-hairline rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)]">
+          <div className="panel divide-y divide-hairline">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="flex items-center gap-3 px-5 py-3.5">
                 <div className="sk h-7 w-14" />
@@ -196,79 +209,70 @@ export function DashboardSkeleton({ label }: { label: string }) {
 
       <StatBandSkeleton />
 
-      <div className="grid gap-4">
-        {[0, 1].map((i) => (
-          <div key={i} className="grid gap-4 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
-            <div className="flex items-start justify-between gap-3">
-              <div className="grid flex-1 gap-2">
-                <div className="sk h-6 w-40" />
-                <div className="sk h-4 w-64 max-w-full" />
-              </div>
-              <div className="sk h-8 w-8 rounded-md" />
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <div className="sk sk-pill h-12 w-36" />
-              <div className="sk sk-pill h-12 w-24" />
-              <div className="sk sk-pill h-12 w-28" />
-            </div>
-          </div>
-        ))}
+      <div className="grid gap-5">
+        <QueueTicketSkeleton />
+        <QueueTicketSkeleton />
       </div>
     </SkeletonArea>
   );
 }
 
-/** Skeleton for `/app/team` while members and invites load. */
+/** Skeleton for `/app/team`: the people, with the invite form beside them. */
 export function TeamSkeleton({ label }: { label: string }) {
   return (
-    <SkeletonArea label={label} className="mt-6 grid gap-6">
-      <div className="divide-y divide-hairline rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)]">
+    <SkeletonArea label={label} className="mt-8 grid items-start gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
+      <div className="panel divide-y divide-hairline">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-            <div className="grid gap-2">
-              <div className="sk h-5 w-40" />
-              <div className="sk h-3.5 w-52" />
+          <div key={i} className="flex items-center gap-4 px-5 py-4">
+            <div className="sk size-11 rounded-full" />
+            <div className="grid flex-1 gap-2">
+              <div className="sk h-5 w-40 max-w-full" />
+              <div className="sk h-3.5 w-52 max-w-full" />
             </div>
-            <div className="sk h-11 w-28 rounded-[var(--radius-md)]" />
           </div>
         ))}
+      </div>
+      <div className="panel grid gap-5 p-6">
+        <div className="sk h-7 w-36" />
+        <div className="sk h-13 w-full" />
+        <div className="sk h-40 w-full" />
+        <div className="sk sk-pill h-12 w-full" />
       </div>
     </SkeletonArea>
   );
 }
 
-/** Skeleton for `/console/[code]` matching the calling card, waiting list, and TV section. */
+/** Skeleton for `/console/[code]`: the stage with the calling button, and the line beside it. */
 export function ConsoleSkeleton({ label }: { label: string }) {
   return (
-    <SkeletonArea label={label} className="grid gap-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div className="sk h-9 w-48" />
-        <div className="sk h-5 w-32" />
+    <SkeletonArea label={label} className="mt-6">
+      <div className="flex items-center justify-between gap-4">
+        <div className="sk h-11 w-48" />
+        <div className="sk sk-pill h-11 w-36" />
       </div>
-
-      <div className="grid gap-4 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
-        <div className="flex items-center justify-between">
-          <div className="sk h-5 w-28" />
-          <div className="sk h-4 w-36" />
+      <div className="mt-5 grid grid-cols-1 items-start gap-x-7 gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="overflow-hidden rounded-(--radius-ticket) bg-surface shadow-[0_0_0_1px_var(--hairline)]">
+          <div className="grid gap-5 bg-hairline p-5 md:p-7">
+            <div className="sk h-6 w-36" />
+            <div className="sk h-24 w-56 max-w-full sm:h-34" />
+            <div className="sk sk-pill h-12 w-full" />
+          </div>
+          <div className="grid gap-5 p-5 md:p-7">
+            <div className="sk sk-pill h-20 w-full" />
+            <div className="sk h-11 w-56 max-w-full" />
+          </div>
         </div>
-        <div className="sk h-24 w-44" />
-        <div className="sk sk-pill h-20 w-full" />
-        <div className="flex items-center gap-3">
-          <div className="sk h-4 w-16" />
-          <div className="sk h-10 w-44 rounded-[var(--radius-md)]" />
-        </div>
-      </div>
-
-      <div className="grid gap-3">
-        <div className="sk h-6 w-32" />
-        <div className="divide-y divide-hairline rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)]">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="flex items-center justify-between gap-3 px-5 py-3.5">
-              <div className="sk h-7 w-16" />
-              <div className="sk h-4 max-w-36 flex-1" />
-              <div className="sk h-4 w-16" />
-            </div>
-          ))}
+        <div className="panel grid gap-5 p-4">
+          <div className="sk sk-pill h-12 w-full" />
+          <div className="sk h-12 w-full" />
+          <div className="divide-y divide-hairline">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex items-center gap-3 py-3">
+                <div className="sk h-8 w-16" />
+                <div className="sk h-4 w-28" />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </SkeletonArea>

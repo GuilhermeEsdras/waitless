@@ -17,7 +17,13 @@ Following Emil Kowalski's rule: the more often something happens, the less it an
 | **"You're up"** | **Once per ticket** | **The signature:** cobalt floods out from the number (clip-path circle, 500 ms), phone vibrates, a short chime. The one loud moment. |
 | Ticket is served | Once per ticket | A "Served" stamp lands on the ticket |
 | TV board calls a number | Every few minutes, seen from far away | Vertical roll of the number, 400 ms ease-out, cobalt ring pulse behind it |
-| Staff console list changes | Many times a day | Rows fade in with `@starting-style`, nothing else |
+| Staff console list changes | Many times a day | Someone called slides out in 160 ms and the rows below close the gap in 220 ms (Motion). Nothing moves on the first paint |
+| A queue's line grows or shrinks on the dashboard | Many times a day | The dots on its ticket appear one by one (`@starting-style`) and the number rolls |
+| Menu, select or tab | Many times a day | The list scales from its button in 160 ms; the tab marker slides to the tab picked |
+| Settings sheet, dialog, confirmation | Occasionally | Sheets slide from the side on wide screens and from the bottom on phones, where a drag closes them. Dialogs rise a few pixels |
+| Something was saved | Occasionally | A toast says what happened, in the past tense, and leaves by itself |
+| Landing features | Once per visit | Pointing at or focusing a row brings its drawing into the panel beside the list. On phones each row carries its own |
+| Landing questions | Once per visit | The answer opens to its height where the browser can animate it, and at once elsewhere |
 | Landing hero loads | Once per visit | The headline rises word by word, then the demo ticket "prints" (clip-path reveal) and plays a loop: 3, 2, 1 ahead, called, served. It tilts toward the pointer on desktop |
 | Landing scroll story | Once per visit | Six dots in a line fold into the W of the mark and the last one lifts off as the cobalt dot (GSAP ScrollTrigger on an SVG, pinned and scrubbed) |
 | Landing "How it works" | Once per visit | Pinned on desktop: the poster is scanned, the phone prints a ticket and turns cobalt, the TV rolls to the next number, in step with the three steps |
@@ -48,12 +54,15 @@ carries information.
 |---|---|---|
 | Hover, press, enter states, staggers, reveals, color changes | CSS keyframes and transitions, `@starting-style`, scroll-driven animations (`animation-timeline: view()` behind `@supports`) | Everywhere, zero JavaScript. All of it lives in `app/motion.css` |
 | The line moving one step | Web Animations API on the dot row | Ticket page, join page |
-| Changing numbers | NumberFlow | Ticket page, staff console, landing live board |
+| Changing numbers | NumberFlow | Ticket page, staff console, dashboard, landing live board |
 | Scroll story, pinned "How it works" | GSAP + ScrollTrigger (`lib/gsap.ts`) | **Landing only**, dynamically imported after first paint. Sections render server side in their final state, so nothing is hidden if the script never loads |
 | Hero line | Three.js: one `Points` mesh, all motion in a vertex shader driven by a few uniforms (`components/landing/scene.ts`) | **Landing hero only**, imported on idle after the load event. Skipped under reduced motion, Save-Data or without WebGL2; the CSS dot grid stays as the fallback. Renders only while the hero is on screen and the tab is visible, halves its frame rate and pixel ratio on low-power devices |
 | Site menu | Native `<dialog>` with `showModal()`: focus trap, Escape and an inert page for free; CSS-only motion with `@starting-style` and `allow-discrete` | Every page with the full header |
-| Toasts | Sonner | Staff console |
-| Accessible primitives (dialogs, menus, drawers) | Base UI | Staff console, settings |
+| Dialogs, sheets, menus, selects, tabs, tooltips | Base UI behavior, our own CSS in `app/ui.css` | Console, dashboard, team, admin. The poster page uses its select |
+| Lists whose rows leave | Motion (`m` components with `LazyMotion`, features loaded after the page) | Console and dashboard, through `components/ui/AnimatedList.tsx` |
+| Toasts | Sonner, unstyled | Console, dashboard, team, admin |
+| "Leave the line?" on the ticket | Native `<dialog>` | Ticket page, which loads no component library |
+| Icons | Phosphor, imported one by one in `components/ui/icons.ts` | Same screens as Base UI |
 
 Rules (from the `emil-design-eng`, `animation-performance` and `gsap-performance` skills):
 
@@ -78,7 +87,8 @@ The cobalt "you're up" flood turns everything over it white, in either theme.
 
 ## Performance budget
 
-Measured on a mid-range Android over 4G (Lighthouse "Moto G Power" profile), checked in CI.
+Measured on a mid-range Android over 4G (Lighthouse "Moto G Power" profile). The JavaScript column is
+what the page adds on top of the React and Next.js runtime that every page shares (about 182 KB).
 
 | Page | JS (gzip, first load) | LCP | INP | CLS |
 |---|---|---|---|---|
@@ -86,6 +96,7 @@ Measured on a mid-range Android over 4G (Lighthouse "Moto G Power" profile), che
 | Ticket `/t/{token}` | ≤ 60 KB | < 1.5 s | < 100 ms | 0 |
 | Join `/join/{code}` | ≤ 50 KB | < 1.5 s | < 100 ms | 0 |
 | Staff console | ≤ 120 KB | < 2.0 s | < 100 ms | < 0.05 |
+| Dashboard `/app` | ≤ 150 KB | < 2.0 s | < 100 ms | < 0.05 |
 | TV board | ≤ 80 KB | < 2.5 s | n/a | 0 |
 
 How:
@@ -99,6 +110,9 @@ How:
   language and cost no image bytes.
 - The Three.js chunk (about 130 KB gzip) is never on the critical path: it is requested after
   the load event, only on the landing, and not at all under reduced motion.
+- `components/ui/StaffShell.tsx` holds everything the staff screens share (Motion, toasts, tooltips, confirmations). It
+  wraps the staff layouts only, so customer pages cannot load it by accident.
+- Settings sheets, the confirmation dialog and the signed-in home load after the page is usable.
 - No analytics script on customer pages. Vercel Speed Insights only on the landing, if at all.
 
 ## PWA and caching

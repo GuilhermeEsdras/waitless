@@ -6,10 +6,10 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
+import { LeaveDialog } from "@/components/LeaveDialog";
 import { LineDots } from "@/components/LineDots";
 import { PushToggle } from "@/components/PushToggle";
 import { TicketSkeleton } from "@/components/Skeleton";
-import { Spinner } from "@/components/Spinner";
 import { Ticket, type TicketState } from "@/components/Ticket";
 import { ApiError, api, type TicketStatus, type TicketView } from "@/lib/api";
 import { appUrl, myTickets, ticketCache } from "@/lib/storage";
@@ -109,7 +109,7 @@ export default function TicketPage() {
   }, [active?.status]);
 
   async function leave() {
-    if (!active || !window.confirm(t("leaveConfirm"))) return;
+    if (!active) return;
     setLeaving(true);
     try {
       await api.leave(token);
@@ -247,16 +247,7 @@ export default function TicketPage() {
                   {copied ? t("linkCopied") : ""}
                 </span>
                 <ErrorNote error={leaveError} />
-                <button
-                  type="button"
-                  className="btn btn-quiet mt-6 w-full"
-                  disabled={leaving || showingOfflineCache}
-                  aria-busy={leaving}
-                  onClick={leave}
-                >
-                  {leaving && <Spinner />}
-                  {leaving ? t("leaving") : t("leave")}
-                </button>
+                <LeaveDialog busy={leaving} disabled={showingOfflineCache} onLeave={leave} />
               </>
             )}
             {active.status === "SERVED" && <p className="stagger mt-6 text-lg">{t("served")}</p>}

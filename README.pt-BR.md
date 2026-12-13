@@ -91,6 +91,9 @@ alimentos, food trucks, eventos comunitários.
     <td align="center" width="50%"><img src="docs/screenshots/pt-BR/console.png" alt="Painel do atendente"><br><sub><b>Painel do atendente</b>: chamar próximo, chamar de novo, atendido, ausente</sub></td>
     <td align="center" width="50%"><img src="docs/screenshots/pt-BR/display.png" alt="Painel da TV"><br><sub><b>Painel da TV</b>: quem está sendo atendido, as próximas e um QR Code para entrar</sub></td>
   </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/screenshots/pt-BR/dashboard.png" alt="Painel do negócio"><br><sub><b>Painel do negócio</b>: cada fila é um bilhete, com quem espera, quem está em cada guichê e os últimos sete dias</sub></td>
+  </tr>
 </table>
 
 <p align="center"><img src="docs/screenshots/pt-BR/landing.png" alt="Página inicial" width="85%"></p>
@@ -167,6 +170,8 @@ O banner animado no topo e os badges de status logo abaixo são gerados na hora 
   <img alt="React 19" src="https://img.shields.io/badge/React_19-149ECA?style=flat-square&logo=react&logoColor=white">
   <img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript_5.9-3178C6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white">
+  <img alt="Base UI" src="https://img.shields.io/badge/Base_UI-000000?style=flat-square">
+  <img alt="Motion" src="https://img.shields.io/badge/Motion-FFF312?style=flat-square&logo=framer&logoColor=black">
   <img alt="Three.js" src="https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white">
   <img alt="Serwist PWA" src="https://img.shields.io/badge/Serwist_PWA-5A0FC8?style=flat-square&logo=pwa&logoColor=white">
   <img alt="Playwright" src="https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white">
@@ -181,8 +186,8 @@ O banner animado no topo e os badges de status logo abaixo são gerados na hora 
 | Escrita | Java 25, Spring Boot 4.2, Spring Modulith, JdbcClient, Flyway, PostgreSQL |
 | Eventos | Apache Kafka 4 (KRaft), Avro, Schema Registry (Karapace na nuvem) |
 | Tempo real e push | Kotlin 2.5, Spring MVC com virtual threads, Server-Sent Events, Web Push (VAPID) |
-| Web e PWA | Next.js 16.5 (Node + Go 1.26 `route.go`), React 19, TypeScript, Tailwind CSS 4, next-intl, Serwist, Three.js, GSAP |
-| Qualidade | JUnit 5, Testcontainers (PostgreSQL e Kafka de verdade), ArchUnit, testes do Spring Modulith, Playwright |
+| Web e PWA | Next.js 16.5 (Node + Go 1.26 `route.go`), React 19, TypeScript, Tailwind CSS 4, Base UI, Motion, next-intl, Serwist, Three.js, GSAP |
+| Qualidade | JUnit 5, Testcontainers (PostgreSQL e Kafka de verdade), ArchUnit, testes do Spring Modulith, Playwright, Vitest, Storybook, Oxlint, Error Prone |
 | Entrega | Docker, Vercel (web), Render (API), Aiven (Kafka e PostgreSQL gerenciados) |
 
 ## Rodar localmente

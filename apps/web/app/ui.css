@@ -1,0 +1,670 @@
+/*
+ * Looks for the Base UI parts in components/ui and for the queue ticket.
+ * Base UI sets data-starting-style and data-ending-style while a part opens and closes, so every
+ * movement is a transition that can be interrupted. Rules: docs/en/EXPERIENCE.md.
+ */
+
+:root {
+  --stub-bg: var(--color-ink);
+  --stub-fg: var(--color-snow);
+  --scrim: rgb(14 21 37 / 0.42);
+}
+:root[data-theme="dark"] {
+  --stub-bg: #2b3654;
+  --scrim: rgb(5 8 16 / 0.64);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --stub-bg: #2b3654;
+    --scrim: rgb(5 8 16 / 0.64);
+  }
+}
+
+@layer components {
+  /* A quiet panel. Only for a block that is one thing; spacing separates the rest. */
+  .panel {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow:
+      inset 0 0 0 1px var(--hairline),
+      0 1px 2px rgb(14 21 37 / 0.03);
+  }
+
+  .icon-btn {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    color: var(--fg-muted);
+    transition:
+      transform 120ms var(--ease-out),
+      background-color 160ms var(--ease-out),
+      color 160ms var(--ease-out);
+    touch-action: manipulation;
+  }
+  .icon-btn:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+  .icon-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .icon-btn[data-popup-open] {
+    background: var(--hairline);
+    color: var(--fg);
+  }
+  .btn-danger {
+    background: var(--danger);
+    color: var(--on-accent);
+  }
+
+  /* Menus, selects and comboboxes grow out of the control that opened them. */
+  .popup {
+    padding: 6px;
+    border-radius: 18px;
+    background: color-mix(in oklab, var(--surface) 94%, transparent);
+    backdrop-filter: blur(18px) saturate(1.5);
+    color: var(--fg);
+    box-shadow:
+      0 0 0 1px var(--hairline),
+      0 24px 56px -20px rgb(14 21 37 / 0.38),
+      0 4px 12px -4px rgb(14 21 37 / 0.1);
+    transform-origin: var(--transform-origin);
+    transition:
+      transform 160ms var(--ease-out),
+      opacity 160ms var(--ease-out);
+    outline: none;
+  }
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  .popup[data-ending-style] {
+    transition-duration: 110ms;
+  }
+  .popup-item {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 0.875rem;
+    border-radius: 12px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: default;
+    outline: none;
+    user-select: none;
+  }
+  .popup-item svg {
+    flex-shrink: 0;
+    color: var(--fg-muted);
+  }
+  .popup-item[data-highlighted] {
+    background: color-mix(in oklab, var(--fg) 7%, transparent);
+  }
+  .popup-item[data-danger],
+  .popup-item[data-danger] svg {
+    color: var(--danger);
+  }
+  .popup-item[data-danger][data-highlighted] {
+    background: color-mix(in oklab, var(--danger) 10%, transparent);
+  }
+  .popup-item[data-disabled] {
+    opacity: 0.5;
+  }
+
+  .tip {
+    padding: 0.375rem 0.625rem;
+    border-radius: var(--radius-sm);
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transform-origin: var(--transform-origin);
+    transition:
+      transform 125ms var(--ease-out),
+      opacity 125ms var(--ease-out);
+  }
+  .tip[data-starting-style],
+  .tip[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  /* The second tooltip in a row opens at once. */
+  .tip[data-instant] {
+    transition-duration: 0ms;
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--scrim);
+    transition: opacity 240ms var(--ease-out);
+  }
+  .scrim[data-starting-style],
+  .scrim[data-ending-style] {
+    opacity: 0;
+  }
+
+  /* A dialog is a slip of paper: centered on wide screens, resting at the bottom on phones. */
+  .dialog-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: 61;
+    display: grid;
+    align-items: end;
+    justify-items: center;
+    overflow-y: auto;
+    padding: 1rem;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  .dialog {
+    position: relative;
+    width: 100%;
+    max-width: 27rem;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--fg);
+    box-shadow:
+      0 0 0 1px var(--hairline),
+      0 40px 80px -32px rgb(14 21 37 / 0.5);
+    outline: none;
+    transition:
+      transform 260ms var(--ease-out),
+      opacity 200ms var(--ease-out);
+  }
+  .dialog[data-starting-style],
+  .dialog[data-ending-style] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  .dialog[data-ending-style] {
+    transition-duration: 160ms;
+  }
+
+  /* The same slip of paper from the browser itself, for customer pages. */
+  .native-dialog {
+    width: calc(100% - 2rem);
+    max-width: 24rem;
+    margin: auto;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--fg);
+    box-shadow:
+      0 0 0 1px var(--hairline),
+      0 40px 80px -32px rgb(14 21 37 / 0.5);
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      transform 220ms var(--ease-out),
+      opacity 180ms var(--ease-out),
+      overlay 220ms allow-discrete,
+      display 220ms allow-discrete;
+  }
+  .native-dialog[open] {
+    opacity: 1;
+    transform: none;
+  }
+  .native-dialog::backdrop {
+    background: var(--scrim);
+  }
+
+  /* Settings slide in from the side; phones get them from the bottom and can swipe them away. */
+  .sheet-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: 61;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sheet-scrim {
+    opacity: calc(1 - var(--drawer-swipe-progress, 0));
+    transition: opacity 420ms var(--ease-spring);
+  }
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: 88dvh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--surface);
+    color: var(--fg);
+    box-shadow:
+      0 0 0 1px var(--hairline),
+      0 -24px 64px -24px rgb(14 21 37 / 0.4);
+    outline: none;
+    transform: translateY(var(--drawer-swipe-movement-y, 0px));
+    transition: transform 420ms var(--ease-spring);
+  }
+  .sheet[data-starting-style],
+  .sheet[data-ending-style] {
+    transform: translateY(100%);
+  }
+  .sheet[data-side="right"] {
+    width: min(28rem, calc(100vw - 2rem));
+    height: 100%;
+    max-height: none;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    transform: translateX(var(--drawer-swipe-movement-x, 0px));
+  }
+  .sheet[data-side="right"][data-starting-style],
+  .sheet[data-side="right"][data-ending-style] {
+    transform: translateX(100%);
+  }
+  .sheet[data-ending-style],
+  .sheet-scrim[data-ending-style] {
+    transition-duration: 260ms;
+  }
+  .sheet[data-swiping],
+  .sheet-scrim[data-swiping] {
+    transition-duration: 0ms;
+    user-select: none;
+  }
+
+  /* A native radio with room to tap and its explanation beside it. */
+  .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    cursor: pointer;
+  }
+  .choice input {
+    flex-shrink: 0;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px var(--fg-muted);
+    transition: box-shadow 160ms var(--ease-out);
+  }
+  .choice input:checked {
+    box-shadow: inset 0 0 0 6px var(--accent);
+  }
+
+  .tabs-list {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in oklab, var(--fg) 6%, var(--bg));
+  }
+  .tab {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex: 1 1 auto;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0 0.875rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--fg-muted);
+    transition: color 160ms var(--ease-out);
+  }
+  .tab[data-active] {
+    color: var(--fg);
+  }
+  .tab-indicator {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    width: var(--active-tab-width);
+    height: calc(100% - 8px);
+    border-radius: var(--radius-pill);
+    background: color-mix(in oklab, var(--surface) 88%, white);
+    box-shadow:
+      0 0 0 1px var(--hairline),
+      0 4px 12px -6px rgb(14 21 37 / 0.3);
+    transform: translateX(var(--active-tab-left));
+    transition:
+      transform 220ms var(--ease-out),
+      width 220ms var(--ease-out);
+  }
+
+  /*
+   * A queue is a ticket lying on its side: the letter on the stub, a perforation, the rest.
+   * The wrapper draws the shadow, because a mask would cut it off the ticket itself.
+   */
+  .queue-ticket {
+    --stub: 4.75rem;
+    --notch: 9px;
+    filter: drop-shadow(0 0 0.5px rgb(14 21 37 / 0.35)) drop-shadow(0 14px 22px rgb(14 21 37 / 0.07));
+  }
+  .queue-ticket-paper {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--stub) minmax(0, 1fr);
+    border-radius: var(--radius-ticket);
+    background: var(--surface);
+    mask:
+      radial-gradient(circle var(--notch) at var(--stub) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at var(--stub) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  }
+  .queue-ticket-stub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 0;
+    border-radius: var(--radius-ticket) 0 0 var(--radius-ticket);
+    background: var(--stub-bg);
+    color: var(--stub-fg);
+    transition: background-color 280ms var(--ease-out);
+  }
+  .queue-ticket[data-status="PAUSED"] .queue-ticket-stub,
+  .queue-ticket[data-status="CLOSED"] .queue-ticket-stub {
+    background: color-mix(in oklab, var(--fg) 10%, var(--surface));
+    color: var(--fg-muted);
+  }
+  .queue-ticket-paper::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--notch) + 6px);
+    bottom: calc(var(--notch) + 6px);
+    left: calc(var(--stub) - 1px);
+    border-left: 2px dashed color-mix(in oklab, var(--surface) 70%, transparent);
+  }
+
+  /*
+   * The console's stage: the ticket being served on ink, like the TV board, torn off from the
+   * paper where the next one is called.
+   */
+  .stage {
+    --notch: 12px;
+    filter: drop-shadow(0 0 0.5px rgb(14 21 37 / 0.35)) drop-shadow(0 18px 28px rgb(14 21 37 / 0.1));
+  }
+  .stage-top,
+  .stage-bottom {
+    position: relative;
+    padding: 1.25rem;
+  }
+  .stage-top {
+    border-radius: var(--radius-ticket) var(--radius-ticket) 0 0;
+    background: var(--stub-bg);
+    color: var(--stub-fg);
+    mask:
+      radial-gradient(circle var(--notch) at 0 100%, #0000 97%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000) right / 51% 100% no-repeat;
+  }
+  .stage-bottom {
+    border-radius: 0 0 var(--radius-ticket) var(--radius-ticket);
+    background: var(--surface);
+    mask:
+      radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000) right / 51% 100% no-repeat;
+  }
+  .stage-top::after {
+    content: "";
+    position: absolute;
+    right: calc(var(--notch) + 6px);
+    bottom: 0;
+    left: calc(var(--notch) + 6px);
+    border-bottom: 2px dashed color-mix(in oklab, var(--surface) 70%, transparent);
+  }
+  .btn-ink {
+    background: rgb(255 255 255 / 0.1);
+    color: var(--stub-fg);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  }
+
+  /* One desk out of a few. Ink when picked: cobalt is kept for the button that calls. */
+  .desk-chip {
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    transition:
+      transform 120ms var(--ease-out),
+      background-color 160ms var(--ease-out),
+      color 160ms var(--ease-out);
+  }
+  .desk-chip:active {
+    transform: scale(0.97);
+  }
+  .desk-chip[aria-pressed="true"] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* People waiting, one dot each. They inherit the text color of where they stand. */
+  .people-dots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .people-dots > span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.85;
+    transition:
+      opacity 280ms var(--ease-out),
+      transform 280ms var(--ease-out);
+  }
+  .people-dots > b {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .people-dots-stub {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .people-dots-stub > span {
+    width: 8px;
+    height: 8px;
+  }
+
+  /* A soft light behind a short page, with no edge to see. */
+  .page-glow {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+      56rem 38rem at 50% 12%,
+      color-mix(in oklab, var(--color-cobalt) calc(var(--glow) * 42%), transparent),
+      transparent 72%
+    );
+  }
+
+  /* The landing's feature list: rows on one side, the picture of the active one on the other. */
+  .features {
+    position: relative;
+    border-top: 1px solid var(--hairline);
+  }
+  .feature {
+    border-bottom: 1px solid var(--hairline);
+    padding-block: 1.5rem;
+  }
+  .feature-text {
+    position: relative;
+  }
+  .feature-button {
+    text-align: left;
+  }
+  .feature-button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .feature-preview {
+    display: grid;
+    place-items: center;
+    margin-top: 1.25rem;
+    padding: 2rem 1.25rem;
+    border-radius: var(--radius-lg);
+    background: color-mix(in oklab, var(--fg) 5%, var(--bg));
+    overflow: hidden;
+  }
+
+  /* Native disclosure with a smooth height where the browser can animate it, instant elsewhere. */
+  .faq::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    opacity: 0;
+  }
+  .faq[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+
+@media (min-width: 640px) {
+  .dialog-viewport {
+    align-items: center;
+  }
+  .dialog[data-starting-style],
+  .dialog[data-ending-style] {
+    transform: scale(0.96);
+  }
+}
+@media (min-width: 768px) {
+  .stage-top,
+  .stage-bottom {
+    padding: 1.75rem;
+  }
+  .sheet-viewport {
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+  .queue-ticket {
+    --stub: 6rem;
+  }
+}
+@media (max-width: 479px) {
+  .queue-ticket {
+    --stub: 3.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .features {
+    padding-right: calc(50% + 1.5rem);
+    border-top: 0;
+  }
+  .feature {
+    position: static;
+    padding-block: 0;
+  }
+  .feature:last-child {
+    border-bottom: 0;
+  }
+  .feature-text {
+    padding: 1.375rem 1.5rem 1.375rem 1.375rem;
+    transition: opacity 200ms var(--ease-out);
+  }
+  .feature-text::before {
+    content: "";
+    position: absolute;
+    inset: 1.375rem auto 1.375rem 0;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--fg);
+    transform: scaleY(0);
+    transition: transform 240ms var(--ease-out);
+  }
+  .feature[data-active="true"] .feature-text::before {
+    transform: none;
+  }
+  .feature:not([data-active="true"]) h3 {
+    color: var(--fg-muted);
+  }
+  .feature-preview {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 50%;
+    margin: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 200ms var(--ease-out),
+      visibility 200ms;
+  }
+  .feature[data-active="true"] .feature-preview {
+    opacity: 1;
+    visibility: visible;
+  }
+  .feature-preview > * {
+    scale: 1.3;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--fg) 7%, transparent);
+    color: var(--fg);
+  }
+  .icon-btn[data-danger]:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--danger) 10%, transparent);
+    color: var(--danger);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--danger) 88%, black);
+  }
+  .btn-ink:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.18);
+  }
+  .desk-chip:not([aria-pressed="true"]):hover {
+    box-shadow: inset 0 0 0 1px var(--fg-muted);
+  }
+  .tab:hover {
+    color: var(--fg);
+  }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .fp-piece {
+    translate: 0 14px;
+    opacity: 0;
+    transition:
+      translate 320ms var(--ease-out),
+      opacity 220ms var(--ease-out);
+  }
+  .feature[data-active="true"] .fp-piece {
+    translate: none;
+    opacity: 1;
+    transition-delay: calc(var(--i, 0) * 50ms);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .native-dialog[open] {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    .people-dots > span {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .faq {
+      interpolate-size: allow-keywords;
+    }
+    .faq::details-content {
+      transition:
+        block-size 260ms var(--ease-out),
+        opacity 200ms var(--ease-out),
+        content-visibility 260ms allow-discrete;
+    }
+  }
+}

@@ -2,9 +2,11 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { AdminOrgDetailPanel } from "@/components/admin/AdminOrgDetailPanel";
 import { AdminListSkeleton } from "@/components/Skeleton";
 import { Spinner } from "@/components/Spinner";
+import { useConfirm } from "@/components/ui/Confirm";
 import { admin, type AdminOrgItem } from "@/lib/api";
 
 type OrgFilter = "all" | "real" | "guest";
@@ -15,16 +17,15 @@ export function AdminOrgsTab({
   onClearSelected,
   onChanged,
   onError,
-  onNotice,
 }: {
   csrf: string;
   initialSelectedId?: string | null;
   onClearSelected?: () => void;
   onChanged?: () => void;
   onError: (err: unknown) => void;
-  onNotice: (message: string) => void;
 }) {
   const t = useTranslations("admin");
+  const confirm = useConfirm();
   const tc = useTranslations("common");
   const locale = useLocale();
   const [filter, setFilter] = useState<OrgFilter>("all");
@@ -66,7 +67,7 @@ export function AdminOrgsTab({
     try {
       await admin.renameOrganization(csrf, id, draftName.trim());
       setEditingId(null);
-      onNotice(t("orgRenamedNotice"));
+      toast.success(t("orgRenamedNotice"));
       await load();
       onChanged?.();
     } catch (err) {
@@ -77,7 +78,15 @@ export function AdminOrgsTab({
   }
 
   async function remove(org: AdminOrgItem) {
-    if (!window.confirm(t("orgDeleteConfirm", { name: org.name }))) return;
+    if (
+      !(await confirm({
+        title: t("orgDeleteTitle", { name: org.name }),
+        body: t("orgDeleteBody"),
+        action: t("actionDelete"),
+        danger: true,
+      }))
+    )
+      return;
     setBusyAction(`${org.id}:delete`);
     try {
       await admin.deleteOrganization(csrf, org.id);
@@ -85,7 +94,7 @@ export function AdminOrgsTab({
         setExpandedId(null);
         onClearSelected?.();
       }
-      onNotice(t("orgDeletedNotice", { name: org.name }));
+      toast.success(t("orgDeletedNotice", { name: org.name }));
       await load();
       onChanged?.();
     } catch (err) {
@@ -146,7 +155,7 @@ export function AdminOrgsTab({
             const busy = busyAction?.startsWith(`${org.id}:`) ?? false;
             const isEditing = editingId === org.id;
             return (
-              <li key={org.id} className="rounded-lg bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]">
+              <li key={org.id} className="panel p-4">
                 {isEditing ? (
                   <form onSubmit={(e) => saveRename(e, org.id)} className="flex flex-wrap items-center gap-2">
                     <input
@@ -245,7 +254,6 @@ export function AdminOrgsTab({
                     orgId={org.id}
                     csrf={csrf}
                     onError={onError}
-                    onNotice={onNotice}
                     onOrgChanged={() => {
                       void load();
                       onChanged?.();

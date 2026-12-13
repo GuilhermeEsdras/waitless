@@ -7,6 +7,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Mark, Wordmark } from "@/components/Mark";
 import { PosterSkeleton } from "@/components/Skeleton";
+import { ArrowLeftIcon } from "@/components/ui/icons";
+import { type Option, Select } from "@/components/ui/Select";
 import { api, type QueueCard } from "@/lib/api";
 import { appUrl } from "@/lib/storage";
 import en from "@/messages/en.json";
@@ -24,6 +26,12 @@ const LETTER_REGIONS = new Set(["US", "CA", "MX", "PH", "CL", "CO", "VE", "GT", 
  * A printable QR poster for one queue, in the queue's language (the location's), not the reader's.
  * The controls speak the person printing; the sheet speaks the people in line.
  */
+// Each language is written in its own name, so it reads the same in any interface language.
+const LANGUAGES: Option<Language>[] = [
+  { value: "en", label: "English" },
+  { value: "pt-BR", label: "Português" },
+];
+
 export default function PosterPage() {
   const { code } = useParams<{ code: string }>();
   const t = useTranslations("poster");
@@ -64,34 +72,33 @@ export default function PosterPage() {
         <div className="min-w-0">
           <button
             type="button"
-            className="text-sm font-medium text-fg-muted hover:text-fg"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-fg-muted hover:text-fg"
             onClick={() => router.back()}
           >
-            <span aria-hidden>←&nbsp;</span>
+            <ArrowLeftIcon size={16} />
             {t("back")}
           </button>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">{t("title")}</h1>
           {card && <p className="mt-1 [overflow-wrap:anywhere] text-fg-muted">{t("lead", { queue: card.name })}</p>}
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          <label className="grid gap-1 text-sm">
-            <span className="font-medium">{t("language")}</span>
-            <select
-              className="field min-h-11 w-auto"
-              value={language ?? ""}
-              onChange={(e) => setLanguage(e.target.value as Language)}
-            >
-              <option value="en">English</option>
-              <option value="pt-BR">Português</option>
-            </select>
-          </label>
-          <label className="grid gap-1 text-sm">
-            <span className="font-medium">{t("paper")}</span>
-            <select className="field min-h-11 w-auto" value={paper} onChange={(e) => setPaper(e.target.value as Paper)}>
-              <option value="a4">{t("a4")}</option>
-              <option value="letter">{t("letter")}</option>
-            </select>
-          </label>
+          <Select
+            label={t("language")}
+            className="min-h-11 w-40"
+            value={language ?? "en"}
+            options={LANGUAGES}
+            onChange={setLanguage}
+          />
+          <Select
+            label={t("paper")}
+            className="min-h-11 w-28"
+            value={paper}
+            options={[
+              { value: "a4", label: t("a4") },
+              { value: "letter", label: t("letter") },
+            ]}
+            onChange={setPaper}
+          />
           <button type="button" className="btn btn-primary min-h-11" disabled={!card} onClick={() => window.print()}>
             {t("print")}
           </button>

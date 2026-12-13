@@ -30,7 +30,7 @@ test("an invited staff member joins from the email and runs the line", async ({ 
   await expect(phone).toHaveURL(/\/waitless\/app$/);
   await expect(phone.getByRole("heading", { name: "E2E Team Barbers" })).toBeVisible();
   await expect(phone.getByText("You're on the staff here.")).toBeVisible();
-  await expect(phone.getByLabel("Add a queue")).toHaveCount(0);
+  await expect(phone.getByRole("button", { name: "Add a queue" })).toHaveCount(0);
   await phone.getByRole("link", { name: "Open console" }).click();
   await phone.getByLabel("Add a walk-in").fill("Rafa");
   await phone.getByRole("button", { name: "Add", exact: true }).click();
@@ -39,6 +39,6 @@ test("an invited staff member joins from the email and runs the line", async ({ 
 
   // The same link does nothing the second time.
   await page.reload();
-  await expect(page.getByText(barber)).toBeVisible();
+  await expect(page.getByText(barber, { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Waiting to join" })).toBeHidden();
 });

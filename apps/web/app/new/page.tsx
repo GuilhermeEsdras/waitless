@@ -7,11 +7,13 @@ import { useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
 import { Spinner } from "@/components/Spinner";
+import { Ticket } from "@/components/Ticket";
 import { api, auth, type CreatedQueue } from "@/lib/api";
 import { appUrl, staffKeys } from "@/lib/storage";
 
 export default function NewQueuePage() {
   const t = useTranslations("create");
+  const tt = useTranslations("ticket");
   const [name, setName] = useState("");
   const [prefix, setPrefix] = useState("A");
   const [busy, setBusy] = useState(false);
@@ -105,52 +107,69 @@ export default function NewQueuePage() {
   return (
     <>
       <Header />
-      <main className="stagger relative isolate mx-auto w-full max-w-md px-5 pb-20">
-        <div className="aurora opacity-60" aria-hidden />
-        <h1 className="mt-6 text-4xl font-semibold tracking-[-0.03em]" style={{ "--i": 0 } as React.CSSProperties}>
-          {t("title")}
-        </h1>
-        <p className="mt-3 text-fg-muted" style={{ "--i": 1 } as React.CSSProperties}>
-          {t("lead")}
-        </p>
-        {signedIn && (
-          <p className="mt-5 rounded-md bg-surface p-4 text-sm shadow-[inset_0_0_0_1px_var(--hairline)]">
-            {t("signedIn")}{" "}
-            <Link href="/app" className="font-semibold text-accent underline underline-offset-4">
-              {t("goToPlaces")}
-            </Link>
-          </p>
-        )}
-        <form onSubmit={submit} className="mt-8 grid gap-5" style={{ "--i": 2 } as React.CSSProperties}>
-          <label className="grid gap-2">
-            <span className="font-medium">{t("name")}</span>
-            <input
-              className="field"
-              required
-              maxLength={60}
-              value={name}
-              placeholder={t("namePlaceholder")}
-              onChange={(e) => setName(e.target.value)}
+      <main className="stagger relative isolate mx-auto w-full max-w-5xl px-5 pb-20">
+        <div className="page-glow" aria-hidden />
+        <div className="grid items-center gap-x-16 gap-y-12 pt-6 lg:min-h-[36rem] lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+          <div>
+            <h1
+              className="text-[clamp(2.25rem,8vw,3.25rem)] leading-[1.02] font-semibold tracking-[-0.035em]"
+              style={{ "--i": 0 } as React.CSSProperties}
+            >
+              {t("title")}
+            </h1>
+            <p className="mt-3 text-fg-muted" style={{ "--i": 1 } as React.CSSProperties}>
+              {t("lead")}
+            </p>
+            {signedIn && (
+              <p className="mt-5 rounded-md bg-surface p-4 text-sm shadow-[inset_0_0_0_1px_var(--hairline)]">
+                {t("signedIn")}{" "}
+                <Link href="/app" className="font-semibold text-accent underline underline-offset-4">
+                  {t("goToPlaces")}
+                </Link>
+              </p>
+            )}
+            <form onSubmit={submit} className="mt-8 grid gap-5" style={{ "--i": 2 } as React.CSSProperties}>
+              <label className="grid gap-2">
+                <span className="font-medium">{t("name")}</span>
+                <input
+                  className="field"
+                  required
+                  maxLength={60}
+                  value={name}
+                  placeholder={t("namePlaceholder")}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </label>
+              <label className="grid gap-2">
+                <span className="font-medium">{t("prefix")}</span>
+                <input
+                  className="field w-24 text-center font-display text-2xl uppercase"
+                  required
+                  maxLength={1}
+                  pattern="[A-Za-z]"
+                  value={prefix}
+                  onChange={(e) => setPrefix(e.target.value.toUpperCase())}
+                />
+                <span className="text-sm text-fg-muted">{t("prefixHint", { example: `${prefix || "A"}001` })}</span>
+              </label>
+              <ErrorNote error={error} />
+              <button className="btn btn-primary" disabled={busy} aria-busy={busy}>
+                {busy && <Spinner />}
+                {busy ? t("submitting") : t("submit")}
+              </button>
+            </form>
+          </div>
+          {/* The ticket people will get, changing as you type. The form already says it in words. */}
+          <div className="mx-auto w-full max-w-[21rem] lg:-rotate-2" aria-hidden>
+            <p className="mb-3 text-center text-sm text-fg-muted">{t("previewLabel")}</p>
+            <Ticket
+              number={`${prefix || "A"}001`}
+              state="waiting"
+              top={<span className="block truncate">{name.trim() || t("namePlaceholder")}</span>}
+              bottom={tt("next")}
             />
-          </label>
-          <label className="grid gap-2">
-            <span className="font-medium">{t("prefix")}</span>
-            <input
-              className="field w-24 text-center font-display text-2xl uppercase"
-              required
-              maxLength={1}
-              pattern="[A-Za-z]"
-              value={prefix}
-              onChange={(e) => setPrefix(e.target.value.toUpperCase())}
-            />
-            <span className="text-sm text-fg-muted">{t("prefixHint", { example: `${prefix || "A"}001` })}</span>
-          </label>
-          <ErrorNote error={error} />
-          <button className="btn btn-primary" disabled={busy} aria-busy={busy}>
-            {busy && <Spinner />}
-            {busy ? t("submitting") : t("submit")}
-          </button>
-        </form>
+          </div>
+        </div>
       </main>
     </>
   );

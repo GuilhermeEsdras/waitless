@@ -3,23 +3,18 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { QUEUE_STATUS_STYLE, toQueueStatus } from "@/components/admin/queueStatus";
 import { AdminListSkeleton } from "@/components/Skeleton";
 import { Spinner } from "@/components/Spinner";
+import { useConfirm } from "@/components/ui/Confirm";
 import { admin, type AdminQueueItem } from "@/lib/api";
 
 type QueueFilter = "all" | "business" | "guest" | "archived" | "demo";
 
-export function AdminQueuesTab({
-  csrf,
-  onError,
-  onNotice,
-}: {
-  csrf: string;
-  onError: (err: unknown) => void;
-  onNotice: (message: string) => void;
-}) {
+export function AdminQueuesTab({ csrf, onError }: { csrf: string; onError: (err: unknown) => void }) {
   const t = useTranslations("admin");
+  const confirm = useConfirm();
   const tp = useTranslations("places");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -51,7 +46,7 @@ export function AdminQueuesTab({
     setBusyAction(`${code}:${action}`);
     try {
       await admin.queueStatus(csrf, code, action);
-      onNotice(t("queueStatusUpdated", { code }));
+      toast.success(t("queueStatusUpdated", { code }));
       await load();
     } catch (e) {
       onError(e);
@@ -61,11 +56,19 @@ export function AdminQueuesTab({
   }
 
   async function archive(code: string) {
-    if (!window.confirm(t("queueArchiveConfirm", { code }))) return;
+    if (
+      !(await confirm({
+        title: t("queueArchiveTitle", { code }),
+        body: t("queueArchiveBody"),
+        action: t("actionArchive"),
+        danger: true,
+      }))
+    )
+      return;
     setBusyAction(`${code}:archive`);
     try {
       await admin.archiveQueue(csrf, code);
-      onNotice(t("queueArchivedNotice", { code }));
+      toast.success(t("queueArchivedNotice", { code }));
       await load();
     } catch (e) {
       onError(e);
@@ -81,7 +84,7 @@ export function AdminQueuesTab({
     try {
       await admin.updateQueue(csrf, code, { name: draftName.trim() });
       setEditingCode(null);
-      onNotice(t("queueUpdatedNotice", { code }));
+      toast.success(t("queueUpdatedNotice", { code }));
       await load();
     } catch (err) {
       onError(err);
@@ -91,11 +94,19 @@ export function AdminQueuesTab({
   }
 
   async function remove(code: string) {
-    if (!window.confirm(t("queueDeleteConfirm", { code }))) return;
+    if (
+      !(await confirm({
+        title: t("queueDeleteTitle", { code }),
+        body: t("queueDeleteBody"),
+        action: t("actionDelete"),
+        danger: true,
+      }))
+    )
+      return;
     setBusyAction(`${code}:delete`);
     try {
       await admin.deleteQueue(csrf, code);
-      onNotice(t("queueDeletedNotice", { code }));
+      toast.success(t("queueDeletedNotice", { code }));
       await load();
     } catch (e) {
       onError(e);
@@ -148,7 +159,7 @@ export function AdminQueuesTab({
             const busy = busyAction?.startsWith(`${q.code}:`) ?? false;
             const isEditing = editingCode === q.code;
             return (
-              <li key={q.code} className="rounded-lg bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]">
+              <li key={q.code} className="panel p-4">
                 {isEditing ? (
                   <form onSubmit={(e) => saveRename(e, q.code)} className="flex flex-wrap items-center gap-2">
                     <input

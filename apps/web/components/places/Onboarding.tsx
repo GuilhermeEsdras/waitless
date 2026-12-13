@@ -5,8 +5,7 @@ import { useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Spinner } from "@/components/Spinner";
 import { places } from "@/lib/api";
-
-const LANGUAGES = ["en", "pt-BR"] as const;
+import { LocaleFields } from "./LocaleFields";
 
 /** Business name and first queue, nothing else: language and time zone come from this browser. */
 export function Onboarding({ csrfToken, onDone }: { csrfToken: string; onDone: (organizationId: string) => void }) {
@@ -16,14 +15,12 @@ export function Onboarding({ csrfToken, onDone }: { csrfToken: string; onDone: (
   const [queueName, setQueueName] = useState("");
   const [language, setLanguage] = useState<string>(locale);
   const [timeZone, setTimeZone] = useState("");
-  const [zones, setZones] = useState<string[]>([]);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
 
   useEffect(() => {
     setTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
-    setZones(typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : []);
   }, []);
 
   async function submit(event: React.FormEvent) {
@@ -80,30 +77,7 @@ export function Onboarding({ csrfToken, onDone }: { csrfToken: string; onDone: (
         </label>
         {editing ? (
           <div className="grid gap-5 sm:grid-cols-2">
-            <label className="grid gap-2">
-              <span className="font-medium">{t("language")}</span>
-              <select className="field" value={language} onChange={(e) => setLanguage(e.target.value)}>
-                {LANGUAGES.map((tag) => (
-                  <option key={tag} value={tag}>
-                    {t(`language${tag}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="grid gap-2">
-              <span className="font-medium">{t("timeZone")}</span>
-              <input
-                className="field"
-                list="time-zones"
-                value={timeZone}
-                onChange={(e) => setTimeZone(e.target.value)}
-              />
-              <datalist id="time-zones">
-                {zones.map((zone) => (
-                  <option key={zone} value={zone} />
-                ))}
-              </datalist>
-            </label>
+            <LocaleFields language={language} timeZone={timeZone} onLanguage={setLanguage} onTimeZone={setTimeZone} />
           </div>
         ) : (
           <p className="text-sm text-fg-muted">

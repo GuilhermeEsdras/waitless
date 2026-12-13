@@ -3,13 +3,31 @@
 import NumberFlow from "@number-flow/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { DeskPicker } from "@/components/console/DeskPicker";
+import { RecentList } from "@/components/console/RecentList";
 import { Screens } from "@/components/console/Screens";
+import { actionKey, OtherDesks, Stage, type TicketAction } from "@/components/console/Stage";
+import { WaitingList, WalkInForm } from "@/components/console/WaitingList";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
 import { ConsoleSkeleton } from "@/components/Skeleton";
 import { Spinner } from "@/components/Spinner";
+import { useConfirm } from "@/components/ui/Confirm";
+import {
+  ArrowLeftIcon,
+  CopyIcon,
+  DotsThreeIcon,
+  PauseIcon,
+  PlayIcon,
+  QrCodeIcon,
+  StopIcon,
+  TelevisionSimpleIcon,
+} from "@/components/ui/icons";
+import { Menu, MenuItem, MenuLink, MenuSeparator } from "@/components/ui/Menu";
+import { TabPanel, Tabs } from "@/components/ui/Tabs";
 import { ApiError, api, auth, newIdempotencyKey, type StaffAuth } from "@/lib/api";
 import { selectedDesk, staffKeys } from "@/lib/storage";
 import { useLatest } from "@/lib/useLatest";
@@ -21,7 +39,8 @@ export default function ConsolePage() {
   const code = rawCode.toUpperCase();
   const t = useTranslations("console");
   const tc = useTranslations("common");
-  const locale = useLocale();
+  const tp = useTranslations("places");
+  const confirm = useConfirm();
   // undefined while deciding; null when there is neither a staff link nor a session.
   const [access, setAccess] = useState<StaffAuth | null>();
   const [signedIn, setSignedIn] = useState(false);
@@ -29,8 +48,6 @@ export default function ConsolePage() {
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const busy = busyAction !== null;
   const [actionError, setActionError] = useState<unknown>();
-  const [notice, setNotice] = useState("");
-  const [walkInName, setWalkInName] = useState("");
   const [liveViewers, setLiveViewers] = useState<number>();
   const [liveAvgSeconds, setLiveAvgSeconds] = useState<number>();
   const callKey = useRef(newIdempotencyKey());
@@ -74,15 +91,18 @@ export default function ConsolePage() {
     }
   }, [data]);
 
+  /** Runs one action at a time and refreshes after it. Resolves to whether it worked. */
   async function run(key: string, action: () => Promise<unknown>) {
     setBusyAction(key);
     setActionError(undefined);
     try {
       await action();
       await refresh();
+      return true;
     } catch (e) {
       setActionError(e);
       await refresh();
+      return false;
     } finally {
       setBusyAction(null);
     }
@@ -94,13 +114,36 @@ export default function ConsolePage() {
       callKey.current = newIdempotencyKey();
     });
 
+  const act = (number: string, action: TicketAction) =>
+    run(actionKey(number, action), () => api.ticketAction(code, access!, number, action));
+
+  async function remove(number: string) {
+    const yes = await confirm({
+      title: t("removeTitle", { number }),
+      body: t("removeBody"),
+      action: t("remove"),
+      danger: true,
+    });
+    if (yes) await act(number, "cancel");
+  }
+
+  const setStatus = (status: "open" | "pause" | "close") => run("status", () => api.queueStatus(code, access!, status));
+
+  async function closeForToday() {
+    if (await confirm({ title: t("closeTitle"), body: t("closeBody"), action: t("close") })) await setStatus("close");
+  }
+
   const loading = access === undefined || (Boolean(access) && !data && !error);
   const board = data?.board;
-  const current = board?.nowServing[0];
+  const open = board?.status === "OPEN";
+  // With a desk picked, this device follows its own customer; without one, the latest call.
+  const mine = desk.trim().toLowerCase();
+  const current = mine
+    ? board?.nowServing.find((ticket) => (ticket.desk ?? "").toLowerCase() === mine)
+    : board?.nowServing[0];
   const viewers = liveViewers ?? data?.viewers ?? 0;
   const avgSeconds = liveAvgSeconds ?? board?.averageServiceSeconds;
   const paceMinutes = avgSeconds ? Math.max(1, Math.round(avgSeconds / 60)) : null;
-  const formatTime = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 
   return (
     <>
@@ -119,11 +162,11 @@ export default function ConsolePage() {
           )
         }
       />
-      <main className="mx-auto grid w-full max-w-3xl gap-6 px-5 pb-20">
+      <main className="mx-auto w-full max-w-5xl px-5 pb-20">
         <ErrorNote error={error} onRetry={refresh} />
         {loading && <ConsoleSkeleton label={tc("loading")} />}
         {error instanceof ApiError && error.code === "STAFF_KEY_INVALID" && !signedIn && (
-          <Link href="/signin" className="btn btn-primary w-fit">
+          <Link href="/signin" className="btn btn-primary mt-4">
             {t("signIn")}{" "}
             <span className="arrow" aria-hidden>
               →
@@ -132,282 +175,171 @@ export default function ConsolePage() {
         )}
         {board && data && (
           <>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h1 className="text-3xl font-semibold tracking-[-0.03em]">{board.name}</h1>
-              <span className="flex items-baseline gap-4">
-                {signedIn && (
-                  <Link
-                    href="/app"
-                    className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-fg"
-                  >
-                    {t("places")}
-                  </Link>
-                )}
-                <Link
-                  href={`/poster/${board.code}`}
-                  className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-fg"
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                <h1 className="text-[clamp(1.75rem,6vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em] [overflow-wrap:anywhere]">
+                  {board.name}
+                </h1>
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 font-mono text-fg-muted hover:text-fg"
+                  aria-label={t("copyCode", { code: board.code })}
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(board.code);
+                    toast.success(t("codeCopied"));
+                  }}
                 >
-                  {t("poster")}
-                </Link>
-                <span className="font-mono text-fg-muted">{board.code}</span>
-              </span>
+                  {board.code}
+                  <CopyIcon size={16} />
+                </button>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  className="btn btn-quiet min-h-11"
+                  disabled={busy}
+                  aria-busy={busyAction === "status"}
+                  onClick={() => setStatus(open ? "pause" : "open")}
+                >
+                  {busyAction === "status" ? (
+                    <Spinner className="size-4" />
+                  ) : open ? (
+                    <PauseIcon size={16} />
+                  ) : (
+                    <PlayIcon size={16} />
+                  )}
+                  {open ? t("pause") : t("resume")}
+                </button>
+                <Menu
+                  trigger={
+                    <button type="button" className="icon-btn" aria-label={t("more")}>
+                      <DotsThreeIcon size={24} weight="bold" />
+                    </button>
+                  }
+                >
+                  {signedIn && (
+                    <MenuLink icon={<ArrowLeftIcon size={20} />} href="/app">
+                      {t("places")}
+                    </MenuLink>
+                  )}
+                  <MenuLink icon={<QrCodeIcon size={20} />} href={`/poster/${board.code}`}>
+                    {t("poster")}
+                  </MenuLink>
+                  <MenuLink icon={<TelevisionSimpleIcon size={20} />} href={`/display/${board.code}`}>
+                    {tp("tv")}
+                  </MenuLink>
+                  {board.status !== "CLOSED" && (
+                    <>
+                      <MenuSeparator />
+                      <MenuItem icon={<StopIcon size={20} />} onSelect={closeForToday}>
+                        {t("close")}
+                      </MenuItem>
+                    </>
+                  )}
+                </Menu>
+              </div>
             </div>
 
             {data.guest && (
-              <section className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
-                <h2 className="font-semibold">{t("guestTitle")}</h2>
-                <p className="mt-1 text-sm text-fg-muted">{t("guestBody")}</p>
-                <Link href="/app" className="btn btn-quiet mt-4">
+              <section className="panel mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-5">
+                <div className="max-w-xl">
+                  <h2 className="font-semibold">{t("guestTitle")}</h2>
+                  <p className="mt-1 text-sm text-fg-muted">{t("guestBody")}</p>
+                </div>
+                <Link href="/app" className="btn btn-quiet min-h-11">
                   {t("guestAction")}
                 </Link>
               </section>
             )}
 
-            <section className="grid gap-4 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-medium text-fg-muted">{t("nowServing")}</h2>
-                <p className="text-sm text-fg-muted tabular-nums">
-                  {t("servedToday", { count: board.servedToday })} · {t("viewers", { count: viewers })}
-                  {paceMinutes !== null ? ` · ${t("pace", { minutes: paceMinutes })}` : ""}
-                </p>
-              </div>
-              <div className="overflow-hidden">
-                <p
-                  key={current ? `${current.number}-${current.calledAt}` : "none"}
-                  className="ticket-number roll-in text-[clamp(4rem,18vw,7rem)]"
+            <div className="mt-5 grid grid-cols-1 items-start gap-x-7 gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+              <div className="grid min-w-0 grid-cols-1 gap-8">
+                <Stage
+                  current={current}
+                  facts={[
+                    t("servedToday", { count: board.servedToday }),
+                    paceMinutes !== null && t("pace", { minutes: paceMinutes }),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  busyAction={busyAction}
+                  onAct={act}
                 >
-                  {current?.number ?? "···"}
-                </p>
-              </div>
-              {current && (
-                <div className="flex flex-wrap gap-2">
                   <button
-                    className="btn btn-quiet"
-                    disabled={busy}
-                    aria-busy={busyAction === "serve"}
-                    onClick={() => run("serve", () => api.ticketAction(code, access!, current.number, "serve"))}
+                    type="button"
+                    className="btn btn-primary min-h-20 w-full px-3 text-[clamp(1.25rem,6vw,1.5rem)]"
+                    disabled={busy || board.waiting.length === 0}
+                    aria-busy={busyAction === "call-next"}
+                    onClick={callNext}
                   >
-                    {busyAction === "serve" && <Spinner />}
-                    {t("served")}
+                    {busyAction === "call-next" && <Spinner className="size-6" />}
+                    {board.waiting.length === 0
+                      ? t("nobodyWaiting")
+                      : busyAction === "call-next"
+                        ? t("calling")
+                        : `${t("callNext")} · ${board.waiting[0]}`}
                   </button>
-                  <button
-                    className="btn btn-quiet"
-                    disabled={busy}
-                    aria-busy={busyAction === "recall"}
-                    onClick={() => run("recall", () => api.ticketAction(code, access!, current.number, "recall"))}
-                  >
-                    {busyAction === "recall" && <Spinner />}
-                    {t("recall")}
-                  </button>
-                  <button
-                    className="btn btn-quiet"
-                    disabled={busy}
-                    aria-busy={busyAction === "no-show"}
-                    onClick={() => run("no-show", () => api.ticketAction(code, access!, current.number, "no-show"))}
-                  >
-                    {busyAction === "no-show" && <Spinner />}
-                    {t("noShow")}
-                  </button>
-                </div>
-              )}
-              <button
-                className="btn btn-primary min-h-20 text-2xl"
-                disabled={busy || board.waiting.length === 0}
-                aria-busy={busyAction === "call-next"}
-                onClick={callNext}
-              >
-                {busyAction === "call-next" && <Spinner className="size-6" />}
-                {board.waiting.length === 0
-                  ? t("nobodyWaiting")
-                  : busyAction === "call-next"
-                    ? t("calling")
-                    : `${t("callNext")} · ${board.waiting[0]}`}
-              </button>
-              <ErrorNote error={actionError} />
-
-              <div className="grid gap-2.5">
-                {data.desks.length > 0 && (
-                  <div className="flex flex-wrap gap-2" role="group" aria-label={t("desk")}>
-                    {data.desks.map((item) => {
-                      const active = desk === item;
-                      return (
-                        <button
-                          key={item}
-                          type="button"
-                          aria-pressed={active}
-                          className={`min-h-10 rounded-full px-3.5 text-sm font-medium transition-colors ${
-                            active
-                              ? "bg-accent text-white"
-                              : "bg-bg text-fg shadow-[inset_0_0_0_1px_var(--hairline)] hover:shadow-[inset_0_0_0_1px_var(--fg-muted)]"
-                          }`}
-                          onClick={() => {
-                            const next = active ? "" : item;
-                            setDesk(next);
-                            selectedDesk.set(code, next);
-                          }}
-                        >
-                          {item}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-                <label className="flex items-center gap-3 text-sm">
-                  <span className="text-fg-muted">{t("desk")}</span>
-                  <input
-                    className="field min-h-10 max-w-48"
-                    maxLength={20}
+                  <ErrorNote error={actionError} />
+                  <DeskPicker
+                    desks={data.desks}
                     value={desk}
-                    placeholder={data.desks.length > 0 ? t("deskCustom") : t("deskPlaceholder")}
-                    onChange={(e) => {
-                      setDesk(e.target.value);
-                      selectedDesk.set(code, e.target.value);
+                    onChange={(next) => {
+                      setDesk(next);
+                      selectedDesk.set(code, next);
                     }}
                   />
-                </label>
-              </div>
-            </section>
-
-            <section>
-              <h2 className="text-lg font-semibold">
-                {t("waitingList")} · <NumberFlow value={data.waiting.length} />
-              </h2>
-              {data.waiting.length === 0 ? (
-                <p className="mt-3 text-fg-muted">{t("empty")}</p>
-              ) : (
-                <ul className="mt-3 divide-y divide-hairline rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)]">
-                  {data.waiting.map((w) => (
-                    <li key={w.number} className="row-in flex items-center justify-between gap-3 px-5 py-3">
-                      <span className="font-display text-3xl font-bold tabular-nums">{w.number}</span>
-                      <span className="flex-1 truncate text-fg-muted">{w.firstName}</span>
-                      <button
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
-                        disabled={busy}
-                        aria-busy={busyAction === `cancel-${w.number}`}
-                        onClick={() =>
-                          run(`cancel-${w.number}`, () => api.ticketAction(code, access!, w.number, "cancel"))
-                        }
-                      >
-                        {busyAction === `cancel-${w.number}` && <Spinner className="size-3.5" />}
-                        {t("remove")}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <form
-              className="flex flex-wrap items-end gap-3"
-              onSubmit={(e) => {
-                e.preventDefault();
-                run("walk-in", async () => {
-                  const ticket = await api.walkIn(code, access!, newIdempotencyKey(), walkInName);
-                  setWalkInName("");
-                  setNotice(t("walkInAdded", { number: ticket.number }));
-                });
-              }}
-            >
-              <label className="grid flex-1 gap-2">
-                <span className="font-medium">{t("walkIn")}</span>
-                <input
-                  className="field"
-                  maxLength={30}
-                  value={walkInName}
-                  placeholder={t("walkInName")}
-                  onChange={(e) => setWalkInName(e.target.value)}
+                </Stage>
+                <OtherDesks
+                  tickets={board.nowServing.filter((ticket) => ticket !== current)}
+                  busyAction={busyAction}
+                  onAct={act}
                 />
-              </label>
-              <button
-                className="btn btn-quiet"
-                disabled={busy || board.status !== "OPEN"}
-                aria-busy={busyAction === "walk-in"}
-              >
-                {busyAction === "walk-in" && <Spinner className="size-3.5" />}
-                {t("walkInAdd")}
-              </button>
-              {notice && (
-                <p key={notice} role="status" className="row-in w-full text-sm text-fg-muted">
-                  {notice}
-                </p>
-              )}
-            </form>
-
-            <details className="group rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)]">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 font-semibold [&::-webkit-details-marker]:hidden">
-                <span>
-                  {t("recentTitle")}{" "}
-                  <span className="font-normal text-fg-muted tabular-nums">· {data.recent.length}</span>
-                </span>
-                <span aria-hidden className="text-fg-muted transition-transform duration-200 group-open:rotate-180">
-                  ↓
-                </span>
-              </summary>
-              <div className="border-t border-hairline px-5 py-4">
-                {data.recent.length === 0 ? (
-                  <p className="text-sm text-fg-muted">{t("recentEmpty")}</p>
-                ) : (
-                  <ul className="divide-y divide-hairline">
-                    {data.recent.map((r) => (
-                      <li
-                        key={`${r.number}-${r.issuedAt}`}
-                        className="row-in flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm"
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span className="font-display text-2xl leading-none font-bold tabular-nums">{r.number}</span>
-                          <span className="truncate text-fg">
-                            {r.firstName ?? tc("queueCode")}
-                            {r.desk && <span className="text-fg-muted"> · {r.desk}</span>}
-                          </span>
-                        </div>
-                        <span className="flex items-center gap-2 text-xs text-fg-muted tabular-nums">
-                          <span>{t(`ticketStatus${r.status}`)}</span>
-                          <span aria-hidden>·</span>
-                          <time>{formatTime(r.closedAt ?? r.calledAt ?? r.issuedAt)}</time>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </div>
-            </details>
 
-            <div className="flex flex-wrap gap-3 border-t border-hairline pt-6">
-              {board.status === "OPEN" ? (
-                <button
-                  className="btn btn-quiet"
-                  disabled={busy}
-                  aria-busy={busyAction === "pause"}
-                  onClick={() => run("pause", () => api.queueStatus(code, access!, "pause"))}
+              <div className="panel min-w-0 p-4">
+                <Tabs
+                  label={t("tabs")}
+                  defaultValue="waiting"
+                  tabs={[
+                    {
+                      value: "waiting",
+                      label: (
+                        <>
+                          {t("waitingList")} <NumberFlow value={data.waiting.length} className="tabular-nums" />
+                        </>
+                      ),
+                    },
+                    { value: "recent", label: t("tabRecent") },
+                    { value: "screens", label: t("tabScreens") },
+                  ]}
                 >
-                  {busyAction === "pause" && <Spinner className="size-3.5" />}
-                  {t("pause")}
-                </button>
-              ) : (
-                <button
-                  className="btn btn-quiet"
-                  disabled={busy}
-                  aria-busy={busyAction === "open"}
-                  onClick={() => run("open", () => api.queueStatus(code, access!, "open"))}
-                >
-                  {busyAction === "open" && <Spinner className="size-3.5" />}
-                  {t("resume")}
-                </button>
-              )}
-              {board.status !== "CLOSED" && (
-                <button
-                  className="btn btn-quiet"
-                  disabled={busy}
-                  aria-busy={busyAction === "close"}
-                  onClick={() => run("close", () => api.queueStatus(code, access!, "close"))}
-                >
-                  {busyAction === "close" && <Spinner className="size-3.5" />}
-                  {t("close")}
-                </button>
-              )}
+                  <TabPanel value="waiting" className="grid gap-4 pt-5">
+                    <WalkInForm
+                      disabled={busy || !open}
+                      busy={busyAction === "walk-in"}
+                      onAdd={(name) =>
+                        run("walk-in", async () => {
+                          const ticket = await api.walkIn(code, access!, newIdempotencyKey(), name);
+                          toast.success(t("walkInAdded", { number: ticket.number }));
+                        })
+                      }
+                    />
+                    <WaitingList
+                      people={data.waiting}
+                      busyAction={busyAction}
+                      onRemove={remove}
+                      empty={<p className="border-t border-hairline py-8 text-center text-fg-muted">{t("empty")}</p>}
+                    />
+                  </TabPanel>
+                  <TabPanel value="recent" className="pt-3">
+                    <RecentList tickets={data.recent} />
+                  </TabPanel>
+                  <TabPanel value="screens" className="pt-4">
+                    <Screens code={code} access={access!} />
+                  </TabPanel>
+                </Tabs>
+              </div>
             </div>
-
-            <Screens code={code} access={access!} />
           </>
         )}
       </main>

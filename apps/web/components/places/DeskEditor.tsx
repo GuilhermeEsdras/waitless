@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Spinner } from "@/components/Spinner";
+import { XIcon } from "@/components/ui/icons";
+import { Select } from "@/components/ui/Select";
 
 // Same limits as QueuePolicy in the API.
 const MAX_DESKS = 20;
@@ -43,24 +45,24 @@ export function DeskEditor({
     <div className="grid gap-3">
       <div>
         <p className="font-medium text-fg">{t("desksTitle")}</p>
-        <p className="text-xs text-fg-muted">{t("desksHint")}</p>
+        <p className="mt-0.5 text-sm text-fg-muted">{t("desksHint")}</p>
       </div>
       {desks.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {desks.map((desk) => (
             <li
               key={desk}
-              className="inline-flex items-center gap-1 rounded-full bg-bg py-1 pr-1 pl-3 text-xs font-medium text-fg shadow-[inset_0_0_0_1px_var(--hairline)]"
+              className="inline-flex items-center gap-1 rounded-full bg-bg py-0.5 pr-0.5 pl-3.5 text-sm font-medium text-fg shadow-[inset_0_0_0_1px_var(--hairline)]"
             >
               {desk}
               <button
                 type="button"
                 disabled={busy}
                 aria-label={t("removeDesk", { name: desk })}
-                className="grid size-7 place-items-center rounded-full text-base text-fg-muted hover:bg-hairline hover:text-danger"
+                className="grid size-10 place-items-center rounded-full text-fg-muted hover:bg-hairline hover:text-danger"
                 onClick={() => onChange(desks.filter((d) => d !== desk))}
               >
-                ×
+                <XIcon size={16} />
               </button>
             </li>
           ))}
@@ -78,30 +80,24 @@ export function DeskEditor({
           }}
         >
           <label className="grid min-w-40 flex-1 gap-1.5">
-            <span className="text-xs font-medium text-fg-muted">{t("deskName")}</span>
+            <span className="text-sm font-medium">{t("deskName")}</span>
             <input
-              className="field min-h-11"
+              className="field"
               maxLength={DESK_MAX}
               value={name}
               placeholder={t("deskPlaceholder")}
               onChange={(e) => setName(e.target.value)}
             />
           </label>
-          <label className="grid w-24 gap-1.5">
-            <span className="text-xs font-medium text-fg-muted">{t("deskCount")}</span>
-            <select
-              className="field min-h-11"
-              value={Math.min(count, room)}
-              onChange={(e) => setCount(Number(e.target.value))}
-            >
-              {Array.from({ length: room }, (_, i) => i + 1).map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className="btn btn-quiet min-h-11" disabled={busy || !added.length} aria-busy={busy}>
+          <div className="w-24">
+            <Select
+              label={t("deskCount")}
+              value={String(Math.min(count, room))}
+              options={Array.from({ length: room }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))}
+              onChange={(next) => setCount(Number(next))}
+            />
+          </div>
+          <button className="btn btn-quiet" disabled={busy || !added.length} aria-busy={busy}>
             {busy && <Spinner className="size-3.5" />}
             {t("addDesks", { count: Math.max(1, added.length) })}
           </button>

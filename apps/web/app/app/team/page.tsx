@@ -4,10 +4,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
 import { TeamSkeleton } from "@/components/Skeleton";
 import { Spinner } from "@/components/Spinner";
+import { Initials } from "@/components/team/Initials";
+import { AnimatedItem, AnimatedList } from "@/components/ui/AnimatedList";
+import { useConfirm } from "@/components/ui/Confirm";
+import { ArrowLeftIcon, SignOutIcon, UserMinusIcon, XIcon } from "@/components/ui/icons";
+import { Select } from "@/components/ui/Select";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { auth, canGrant, type Organization, places, type Role, type Session, team, type Team } from "@/lib/api";
 import { currentOrganization } from "@/lib/storage";
 
@@ -20,6 +27,7 @@ export default function TeamPage() {
   const tc = useTranslations("common");
   const locale = useLocale();
   const router = useRouter();
+  const confirm = useConfirm();
   const [session, setSession] = useState<Session>();
   const [organization, setOrganization] = useState<Organization>();
   const [data, setData] = useState<Team>();
@@ -28,7 +36,6 @@ export default function TeamPage() {
   const [role, setRole] = useState<Role>("STAFF");
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const busy = busyAction !== null;
-  const [notice, setNotice] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -51,11 +58,12 @@ export default function TeamPage() {
     load();
   }, [load]);
 
-  async function run(key: string, action: () => Promise<unknown>, after?: () => void) {
+  async function run(key: string, action: () => Promise<unknown>, done?: string, after?: () => void) {
     setBusyAction(key);
     setError(undefined);
     try {
       await action();
+      if (done) toast.success(done);
       after?.();
       await load();
     } catch (e) {
@@ -72,207 +80,244 @@ export default function TeamPage() {
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-3xl px-5 pb-24">
-        <Link href="/app" className="mt-6 inline-flex text-sm font-medium text-fg-muted hover:text-fg">
-          <span aria-hidden>←&nbsp;</span>
+      <main className="mx-auto w-full max-w-5xl px-5 pb-24">
+        <Link
+          href="/app"
+          className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted hover:text-fg"
+        >
+          <ArrowLeftIcon size={16} />
           {t("back")}
         </Link>
-        <h1 className="mt-2 text-4xl font-semibold tracking-[-0.03em]">{t("title")}</h1>
+        <h1 className="mt-2 text-[clamp(2rem,7vw,3rem)] leading-[1.05] font-semibold tracking-[-0.035em]">
+          {t("title")}
+        </h1>
         {organization && <p className="mt-1 text-fg-muted">{organization.name}</p>}
         <p className="mt-3 max-w-xl text-fg-muted">{t("lead")}</p>
-        <div className="mt-6">
-          <ErrorNote error={error} />
-        </div>
-        {notice && (
-          <p
-            key={notice}
-            role="status"
-            className="row-in mt-4 rounded-md bg-surface p-4 text-sm shadow-[inset_0_0_0_1px_var(--hairline)]"
-          >
-            {notice}
-          </p>
-        )}
-
+        <ErrorNote error={error} />
         {!data && !error && <TeamSkeleton label={tc("loading")} />}
 
         {data && organization && mine && (
           <>
-            <ul className="mt-6 divide-y divide-hairline rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)]">
-              {data.members.map((member) => {
-                const label = member.name ?? member.email;
-                const manageable = !member.you && mine !== "STAFF" && canGrant(mine, member.role);
-                return (
-                  <li
-                    key={member.accountId}
-                    className="row-in grid gap-3 px-5 py-4 sm:flex sm:items-center sm:justify-between"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-semibold [overflow-wrap:anywhere]">
-                        {label} {member.you && <span className="font-normal text-fg-muted">({t("you")})</span>}
-                      </p>
-                      {member.name && <p className="text-sm [overflow-wrap:anywhere] text-fg-muted">{member.email}</p>}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      {mine === "OWNER" && !member.you ? (
-                        <select
-                          className="field min-h-11 w-auto"
-                          aria-label={`${t("role")}: ${label}`}
-                          value={member.role}
-                          disabled={busy}
-                          onChange={(e) =>
-                            run(`role-${member.accountId}`, () =>
-                              team.changeRole(csrf, organization.id, member.accountId, e.target.value as Role),
-                            )
-                          }
+            <div className="mt-8 grid grid-cols-1 items-start gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,1fr)_23rem]">
+              <div className="grid min-w-0 gap-10">
+                <section aria-labelledby="members-title">
+                  <h2 id="members-title" className="sr-only">
+                    {t("members")}
+                  </h2>
+                  <AnimatedList className="panel divide-y divide-hairline">
+                    {data.members.map((member) => {
+                      const label = member.name ?? member.email;
+                      const manageable = !member.you && mine !== "STAFF" && canGrant(mine, member.role);
+                      return (
+                        <AnimatedItem
+                          key={member.accountId}
+                          className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 py-4 pr-3 pl-5"
                         >
-                          {ROLES.map((r) => (
-                            <option key={r} value={r}>
-                              {p(`role${r}`)}
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
-                        <span className="text-sm text-fg-muted">{p(`role${member.role}`)}</span>
-                      )}
-                      {manageable && (
-                        <button
-                          type="button"
-                          className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
-                          disabled={busy}
-                          aria-busy={busyAction === `remove-${member.accountId}`}
-                          onClick={() => {
-                            if (window.confirm(t("removeConfirm", { name: label })))
-                              run(`remove-${member.accountId}`, () =>
-                                team.remove(csrf, organization.id, member.accountId),
-                              );
-                          }}
-                        >
-                          {busyAction === `remove-${member.accountId}` && <Spinner className="size-3.5" />}
-                          {t("remove")}
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+                          <Initials name={label} />
+                          <div className="min-w-0">
+                            <p className="font-semibold [overflow-wrap:anywhere]">
+                              {label} {member.you && <span className="font-normal text-fg-muted">({t("you")})</span>}
+                            </p>
+                            {member.name && (
+                              <p className="text-sm [overflow-wrap:anywhere] text-fg-muted">{member.email}</p>
+                            )}
+                          </div>
+                          <div className="col-start-2 flex items-center gap-1 sm:col-start-3">
+                            {mine === "OWNER" && !member.you ? (
+                              <Select
+                                label={`${t("role")}: ${label}`}
+                                hideLabel
+                                className="min-h-11 w-36"
+                                value={member.role}
+                                disabled={busy}
+                                options={ROLES.map((r) => ({ value: r, label: p(`role${r}`) }))}
+                                onChange={(next) =>
+                                  run(
+                                    `role-${member.accountId}`,
+                                    () => team.changeRole(csrf, organization.id, member.accountId, next),
+                                    t("roleChanged", { name: label }),
+                                  )
+                                }
+                              />
+                            ) : (
+                              <span className="pr-2 text-sm text-fg-muted">{p(`role${member.role}`)}</span>
+                            )}
+                            {manageable && (
+                              <Tooltip label={t("remove")}>
+                                <button
+                                  type="button"
+                                  className="icon-btn"
+                                  data-danger
+                                  aria-label={t("removeMember", { name: label })}
+                                  disabled={busy}
+                                  aria-busy={busyAction === `remove-${member.accountId}`}
+                                  onClick={async () => {
+                                    const yes = await confirm({
+                                      title: t("removeTitle", { name: label }),
+                                      body: t("removeBody"),
+                                      action: t("remove"),
+                                      danger: true,
+                                    });
+                                    if (yes)
+                                      await run(
+                                        `remove-${member.accountId}`,
+                                        () => team.remove(csrf, organization.id, member.accountId),
+                                        t("removed", { name: label }),
+                                      );
+                                  }}
+                                >
+                                  {busyAction === `remove-${member.accountId}` ? (
+                                    <Spinner className="size-4" />
+                                  ) : (
+                                    <UserMinusIcon size={20} />
+                                  )}
+                                </button>
+                              </Tooltip>
+                            )}
+                          </div>
+                        </AnimatedItem>
+                      );
+                    })}
+                  </AnimatedList>
+                </section>
 
-            {grantable.length > 0 && (
-              <section className="mt-10 max-w-md">
-                <h2 className="text-xl font-semibold">{t("inviteTitle")}</h2>
-                <p className="mt-1 text-sm text-fg-muted">{t("inviteLead")}</p>
-                <form
-                  className="mt-4 grid gap-4"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    run(
-                      "invite",
-                      () => team.invite(csrf, organization.id, email, role, locale),
-                      () => {
-                        setNotice(t("sent", { email: email.trim().toLowerCase() }));
-                        setEmail("");
-                      },
-                    );
-                  }}
-                >
-                  <label className="grid gap-2">
-                    <span className="font-medium">{t("email")}</span>
-                    <input
-                      className="field"
-                      type="email"
-                      inputMode="email"
-                      autoComplete="off"
-                      required
-                      maxLength={254}
-                      value={email}
-                      placeholder={t("emailPlaceholder")}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                  </label>
-                  {grantable.length > 1 && (
-                    <fieldset className="grid gap-2">
-                      <legend className="mb-2 font-medium">{t("role")}</legend>
-                      {grantable.map((r) => (
-                        <label
-                          key={r}
-                          className="flex items-start gap-3 rounded-md p-3 shadow-[inset_0_0_0_1px_var(--hairline)] has-[:checked]:shadow-[inset_0_0_0_2px_var(--accent)]"
+                {data.invites.length > 0 && (
+                  <section aria-labelledby="pending-title">
+                    <h2 id="pending-title" className="text-xl font-semibold tracking-[-0.02em]">
+                      {t("pending")}
+                    </h2>
+                    <AnimatedList className="mt-4 divide-y divide-hairline border-y border-dashed border-fg-muted/50">
+                      {data.invites.map((invite) => (
+                        <AnimatedItem
+                          key={invite.id}
+                          className="flex items-center justify-between gap-3 py-3 pr-3 pl-5"
                         >
-                          <input
-                            type="radio"
-                            name="role"
-                            className="mt-1 accent-[var(--accent)]"
-                            checked={role === r}
-                            onChange={() => setRole(r)}
-                          />
-                          <span>
-                            <span className="block font-medium">{p(`role${r}`)}</span>
-                            <span className="block text-sm text-fg-muted">{t(`roleHint${r}`)}</span>
-                          </span>
-                        </label>
+                          <div className="min-w-0">
+                            <p className="font-medium [overflow-wrap:anywhere]">{invite.email}</p>
+                            <p className="text-sm text-fg-muted">
+                              {p(`role${invite.role}`)} ·{" "}
+                              {t("expires", {
+                                date: new Date(invite.expiresAt).toLocaleDateString(locale, {
+                                  day: "numeric",
+                                  month: "short",
+                                }),
+                              })}
+                            </p>
+                          </div>
+                          {canGrant(mine, invite.role) && (
+                            <Tooltip label={t("cancelInvite")}>
+                              <button
+                                type="button"
+                                className="icon-btn"
+                                data-danger
+                                aria-label={t("cancelInviteTo", { email: invite.email })}
+                                disabled={busy}
+                                aria-busy={busyAction === `revoke-${invite.id}`}
+                                onClick={() =>
+                                  run(
+                                    `revoke-${invite.id}`,
+                                    () => team.revoke(csrf, invite.id),
+                                    t("inviteCancelled", { email: invite.email }),
+                                  )
+                                }
+                              >
+                                {busyAction === `revoke-${invite.id}` ? (
+                                  <Spinner className="size-4" />
+                                ) : (
+                                  <XIcon size={20} />
+                                )}
+                              </button>
+                            </Tooltip>
+                          )}
+                        </AnimatedItem>
                       ))}
-                    </fieldset>
-                  )}
-                  <button className="btn btn-primary" disabled={busy} aria-busy={busyAction === "invite"}>
-                    {busyAction === "invite" && <Spinner />}
-                    {busyAction === "invite" ? t("sending") : t("send")}
-                  </button>
-                </form>
-              </section>
-            )}
+                    </AnimatedList>
+                  </section>
+                )}
+              </div>
 
-            {data.invites.length > 0 && (
-              <section className="mt-10">
-                <h2 className="text-xl font-semibold">{t("pending")}</h2>
-                <ul className="mt-4 divide-y divide-hairline rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)]">
-                  {data.invites.map((invite) => (
-                    <li key={invite.id} className="row-in flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                      <div className="min-w-0">
-                        <p className="font-semibold [overflow-wrap:anywhere]">{invite.email}</p>
-                        <p className="text-sm text-fg-muted">
-                          {p(`role${invite.role}`)} ·{" "}
-                          {t("expires", {
-                            date: new Date(invite.expiresAt).toLocaleDateString(locale, {
-                              day: "numeric",
-                              month: "short",
-                            }),
-                          })}
-                        </p>
-                      </div>
-                      {canGrant(mine, invite.role) && (
-                        <button
-                          type="button"
-                          className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
-                          disabled={busy}
-                          aria-busy={busyAction === `revoke-${invite.id}`}
-                          onClick={() => run(`revoke-${invite.id}`, () => team.revoke(csrf, invite.id))}
-                        >
-                          {busyAction === `revoke-${invite.id}` && <Spinner className="size-3.5" />}
-                          {t("cancelInvite")}
-                        </button>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+              {grantable.length > 0 && (
+                <section aria-labelledby="invite-title" className="panel p-6 lg:sticky lg:top-6">
+                  <h2 id="invite-title" className="text-xl font-semibold tracking-[-0.02em]">
+                    {t("inviteTitle")}
+                  </h2>
+                  <p className="mt-1 text-sm text-fg-muted">{t("inviteLead")}</p>
+                  <form
+                    className="mt-5 grid gap-5"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      run(
+                        "invite",
+                        () => team.invite(csrf, organization.id, email, role, locale),
+                        t("sent", { email: email.trim().toLowerCase() }),
+                        () => setEmail(""),
+                      );
+                    }}
+                  >
+                    <label className="grid gap-1.5">
+                      <span className="text-sm font-medium">{t("email")}</span>
+                      <input
+                        className="field"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="off"
+                        required
+                        maxLength={254}
+                        value={email}
+                        placeholder={t("emailPlaceholder")}
+                        onChange={(e) => setEmail(e.target.value)}
+                      />
+                    </label>
+                    {grantable.length > 1 && (
+                      <fieldset>
+                        <legend className="mb-1 text-sm font-medium">{t("role")}</legend>
+                        <div className="divide-y divide-hairline">
+                          {grantable.map((r) => (
+                            <label key={r} className="choice">
+                              <input type="radio" name="role" checked={role === r} onChange={() => setRole(r)} />
+                              <span>
+                                <span className="block font-medium">{p(`role${r}`)}</span>
+                                <span className="block text-sm text-fg-muted">{t(`roleHint${r}`)}</span>
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+                    )}
+                    <button className="btn btn-primary" disabled={busy} aria-busy={busyAction === "invite"}>
+                      {busyAction === "invite" && <Spinner />}
+                      {busyAction === "invite" ? t("sending") : t("send")}
+                    </button>
+                  </form>
+                </section>
+              )}
+            </div>
 
-            <p className="mt-12 border-t border-hairline pt-6">
+            <p className="mt-12 border-t border-hairline pt-4">
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-fg-muted hover:text-danger"
                 disabled={busy}
                 aria-busy={busyAction === "leave"}
-                onClick={() => {
-                  const me = data.members.find((m) => m.you);
-                  if (me && window.confirm(t("leaveConfirm", { organization: organization.name })))
-                    run(
+                onClick={async () => {
+                  const me = data.members.find((member) => member.you);
+                  if (!me) return;
+                  const yes = await confirm({
+                    title: t("leaveTitle", { organization: organization.name }),
+                    body: t("leaveBody"),
+                    action: t("leaveAction"),
+                    danger: true,
+                  });
+                  if (yes)
+                    await run(
                       "leave",
                       () => team.remove(csrf, organization.id, me.accountId),
+                      undefined,
                       () => router.replace("/app"),
                     );
                 }}
               >
-                {busyAction === "leave" && <Spinner className="size-3.5" />}
+                {busyAction === "leave" ? <Spinner className="size-4" /> : <SignOutIcon size={16} />}
                 {t("leave")}
               </button>
             </p>
