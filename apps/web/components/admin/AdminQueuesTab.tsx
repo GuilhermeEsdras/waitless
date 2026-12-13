@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { QUEUE_STATUS_STYLE, toQueueStatus } from "@/components/admin/queueStatus";
+import { AdminListSkeleton } from "@/components/Skeleton";
 import { Spinner } from "@/components/Spinner";
 import { admin, type AdminQueueItem } from "@/lib/api";
 
@@ -134,8 +135,8 @@ export function AdminQueuesTab({
         />
       </div>
 
-      {loading ? (
-        <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{tc("loading")}</p>
+      {loading && items.length === 0 ? (
+        <AdminListSkeleton label={tc("loading")} />
       ) : items.length === 0 ? (
         <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{t("empty")}</p>
       ) : (

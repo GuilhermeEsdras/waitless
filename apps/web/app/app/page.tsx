@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Header } from "@/components/Header";
 import { AddForm } from "@/components/places/AddForm";
@@ -10,12 +10,14 @@ import { LocationSettings } from "@/components/places/LocationSettings";
 import { Onboarding } from "@/components/places/Onboarding";
 import { QueueItem } from "@/components/places/QueueItem";
 import { RecentActivity } from "@/components/places/RecentActivity";
-import { DashboardSkeleton } from "@/components/Skeleton";
+import { StatBand } from "@/components/places/StatBand";
+import { WeekChart } from "@/components/places/WeekChart";
+import { PlacesSkeleton } from "@/components/Skeleton";
 import { Spinner } from "@/components/Spinner";
 import {
-  type ActivityItem,
   auth,
   type Claimable,
+  type DaySummary,
   type Membership,
   type Organization,
   places,
@@ -23,16 +25,20 @@ import {
   type Session,
 } from "@/lib/api";
 import { currentOrganization, staffKeys } from "@/lib/storage";
+import { useLiveRefresh } from "@/lib/useLiveRefresh";
 
 type Dashboard = {
   memberships: Membership[];
   organization?: Organization;
   queues: QueueSummary[];
   claimable: Claimable[];
-  activity: ActivityItem[];
+  days: DaySummary[];
 };
 
-/** The owner's home: business overview, inline rename, locations, queues, desks, and recent activity. */
+/**
+ * The owner's home: how the day is going, every queue with its desks, the last days and the people
+ * just served. It refreshes itself while it is on screen.
+ */
 export default function PlacesPage() {
   const t = useTranslations("places");
   const tc = useTranslations("common");
@@ -44,8 +50,12 @@ export default function PlacesPage() {
   const [orgName, setOrgName] = useState("");
   const [renameBusy, setRenameBusy] = useState(false);
   const [claimBusyCode, setClaimBusyCode] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+  // The newest request wins, so a slow refresh never brings back what an edit just changed.
+  const requests = useRef(0);
 
   const load = useCallback(async (preferred?: string) => {
+    const request = ++requests.current;
     try {
       const current = await auth.session();
       setSession(current);
@@ -53,29 +63,45 @@ export default function PlacesPage() {
       const memberships = await places.mine();
       const id = memberships.find((m) => m.id === (preferred ?? currentOrganization.get()))?.id ?? memberships[0]?.id;
       if (!id) {
-        setData({ memberships, queues: [], claimable: [], activity: [] });
+        setData({ memberships, queues: [], claimable: [], days: [] });
         return;
       }
       currentOrganization.set(id);
-      const [organization, queues, activity] = await Promise.all([
+      const [organization, queues, days] = await Promise.all([
         places.organization(id),
         places.queues(id),
-        places.activity(id).catch(() => [] as ActivityItem[]),
+        places.days(id).catch(() => [] as DaySummary[]),
       ]);
       const onDevice = staffKeys.all();
       const claimable =
         organization.role !== "STAFF" && onDevice.length ? await places.claimable(current.csrfToken, onDevice).catch(() => []) : [];
-      setData({ memberships, organization, queues, claimable, activity });
-      setOrgName(organization.name);
+      if (request !== requests.current) return;
+      setData({ memberships, organization, queues, claimable, days });
+      setTick((n) => n + 1);
       setError(undefined);
     } catch (e) {
-      setError(e);
+      if (request === requests.current) setError(e);
     }
   }, []);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  const organizationId = data?.organization?.id;
+  const refresh = useCallback(async () => {
+    if (!organizationId) return;
+    const request = ++requests.current;
+    try {
+      const [queues, days] = await Promise.all([places.queues(organizationId), places.days(organizationId)]);
+      if (request !== requests.current) return;
+      setData((current) => (current?.organization?.id === organizationId ? { ...current, queues, days } : current));
+      setTick((n) => n + 1);
+    } catch {
+      // The numbers on screen stay; the next tick tries again.
+    }
+  }, [organizationId]);
+  useLiveRefresh(() => void refresh(), Boolean(organizationId));
 
   const csrf = session?.csrfToken ?? "";
   const organization = data?.organization;
@@ -86,7 +112,7 @@ export default function PlacesPage() {
   const totalWaiting = data?.queues.reduce((acc, q) => acc + q.waiting, 0) ?? 0;
   const totalServed = data?.queues.reduce((acc, q) => acc + q.servedToday, 0) ?? 0;
   const totalViewers = data?.queues.reduce((acc, q) => acc + q.viewers, 0) ?? 0;
-  const openQueues = data?.queues.filter((q) => q.status === "OPEN").length ?? 0;
+  const waitToday = data?.days.at(-1)?.averageWaitSeconds ?? null;
 
   async function saveBusinessName(e: React.FormEvent) {
     e.preventDefault();
@@ -108,10 +134,10 @@ export default function PlacesPage() {
   return (
     <>
       <Header />
-      <main className="mx-auto w-full max-w-3xl px-5 pb-24">
+      <main className="mx-auto w-full max-w-5xl px-5 pb-24">
         <ErrorNote error={error} onRetry={() => load()} />
 
-        {loading && <DashboardSkeleton label={tc("loading")} />}
+        {loading && <PlacesSkeleton label={tc("loading")} />}
 
         {session && !session.account && (
           <section className="stagger">
@@ -222,29 +248,23 @@ export default function PlacesPage() {
             </div>
 
             {data.queues.length > 0 && (
-              <dl className="mt-6 grid grid-cols-2 divide-y divide-hairline rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-                <div className="p-4">
-                  <dt className="text-xs font-medium text-fg-muted">{t("metricWaiting")}</dt>
-                  <dd className="mt-1 font-display text-3xl font-bold leading-none tabular-nums">{totalWaiting}</dd>
-                </div>
-                <div className="p-4">
-                  <dt className="text-xs font-medium text-fg-muted">{t("metricServed")}</dt>
-                  <dd className="mt-1 font-display text-3xl font-bold leading-none tabular-nums">{totalServed}</dd>
-                </div>
-                <div className="p-4">
-                  <dt className="flex items-center gap-1.5 text-xs font-medium text-fg-muted">
-                    {totalViewers > 0 && <span className="live-dot text-accent" aria-hidden />}
-                    {t("metricViewers")}
-                  </dt>
-                  <dd className="mt-1 font-display text-3xl font-bold leading-none tabular-nums">{totalViewers}</dd>
-                </div>
-                <div className="p-4">
-                  <dt className="text-xs font-medium text-fg-muted">{t("metricActive")}</dt>
-                  <dd className="mt-1 font-display text-3xl font-bold leading-none tabular-nums">
-                    {openQueues}/{data.queues.length}
-                  </dd>
-                </div>
-              </dl>
+              <StatBand
+                className="mt-6"
+                label={t("overview")}
+                stats={[
+                  { label: t("metricWaiting"), value: totalWaiting },
+                  { label: t("metricServed"), value: totalServed },
+                  {
+                    label: t("metricWait"),
+                    // Under a minute reads as "<1", never as a wait of zero.
+                    value: waitToday === null ? null : Math.max(1, Math.round(waitToday / 60)),
+                    prefix: waitToday !== null && waitToday < 30 ? "<" : undefined,
+                    suffix: " min",
+                    empty: t("noDataYet"),
+                  },
+                  { label: t("metricViewers"), value: totalViewers, live: totalViewers > 0 },
+                ]}
+              />
             )}
 
             {notice && (
@@ -292,64 +312,80 @@ export default function PlacesPage() {
               </section>
             )}
 
-            {organization.locations.map((location) => {
-              const queues = data.queues.filter((q) => q.locationId === location.id);
-              return (
-                <section key={location.id} className="mt-10">
-                  <div className="mb-4">
-                    {organization.locations.length > 1 && <h2 className="text-2xl font-semibold tracking-[-0.02em]">{location.name}</h2>}
-                    {canManage && <LocationSettings location={location} csrfToken={csrf} onSaved={() => load(organization.id)} />}
-                  </div>
-                  {queues.length === 0 ? (
-                    <p className="rounded-lg p-5 text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{t("emptyQueues")}</p>
-                  ) : (
-                    <ul className="grid gap-4">
-                      {queues.map((queue) => (
-                        <QueueItem
-                          key={`${queue.code}-${queue.name}`}
-                          queue={queue}
-                          canManage={canManage}
-                          csrfToken={csrf}
-                          onChanged={() => load(organization.id)}
-                        />
-                      ))}
-                    </ul>
-                  )}
-                  {canManage && (
-                    <div className="mt-5 max-w-md">
-                      <AddForm
-                        label={t("addQueue")}
-                        placeholder={t("addQueuePlaceholder")}
-                        onAdd={async (name) => {
-                          await places.createQueue(csrf, location.id, name);
-                          await load(organization.id);
-                        }}
-                      />
-                    </div>
-                  )}
-                </section>
-              );
-            })}
+            <div className="mt-10 grid grid-cols-1 gap-x-7 gap-y-12 lg:grid-cols-[minmax(0,1fr)_21rem]">
+              <div className="grid min-w-0 grid-cols-1 content-start gap-10">
+                {organization.locations.map((location) => {
+                  const queues = data.queues.filter((q) => q.locationId === location.id);
+                  return (
+                    <section key={location.id} aria-labelledby={`location-${location.id}`}>
+                      <div className="mb-4">
+                        <div className="flex flex-wrap items-baseline justify-between gap-3">
+                          <h2 id={`location-${location.id}`} className="text-2xl font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]">
+                            {organization.locations.length > 1 ? location.name : t("queuesTitle")}
+                          </h2>
+                          {queues.length > 0 && (
+                            <p className="text-sm text-fg-muted tabular-nums">
+                              {t("queuesOpen", { open: queues.filter((q) => q.status === "OPEN").length, total: queues.length })}
+                            </p>
+                          )}
+                        </div>
+                        {canManage && <LocationSettings location={location} csrfToken={csrf} onSaved={() => load(organization.id)} />}
+                      </div>
+                      {queues.length === 0 ? (
+                        <p className="rounded-lg p-5 text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{t("emptyQueues")}</p>
+                      ) : (
+                        <ul className="grid gap-4">
+                          {queues.map((queue) => (
+                            <QueueItem
+                              key={queue.code}
+                              queue={queue}
+                              canManage={canManage}
+                              csrfToken={csrf}
+                              onChanged={() => load(organization.id)}
+                            />
+                          ))}
+                        </ul>
+                      )}
+                      {canManage && (
+                        <div className="mt-5 max-w-md">
+                          <AddForm
+                            label={t("addQueue")}
+                            placeholder={t("addQueuePlaceholder")}
+                            onAdd={async (name) => {
+                              await places.createQueue(csrf, location.id, name);
+                              await load(organization.id);
+                            }}
+                          />
+                        </div>
+                      )}
+                    </section>
+                  );
+                })}
 
-            {canManage && (
-              <section className="mt-12 max-w-md border-t border-hairline pt-8">
-                <AddForm
-                  label={t("addLocation")}
-                  placeholder={t("locationPlaceholder")}
-                  hint={t("addLocationHint")}
-                  onAdd={async (name) => {
-                    await places.addLocation(csrf, organization.id, {
-                      name,
-                      timeZone: firstLocation?.timeZone,
-                      language: firstLocation?.language,
-                    });
-                    await load(organization.id);
-                  }}
-                />
-              </section>
-            )}
+                {canManage && (
+                  <section className="max-w-md border-t border-hairline pt-8">
+                    <AddForm
+                      label={t("addLocation")}
+                      placeholder={t("locationPlaceholder")}
+                      hint={t("addLocationHint")}
+                      onAdd={async (name) => {
+                        await places.addLocation(csrf, organization.id, {
+                          name,
+                          timeZone: firstLocation?.timeZone,
+                          language: firstLocation?.language,
+                        });
+                        await load(organization.id);
+                      }}
+                    />
+                  </section>
+                )}
 
-            <RecentActivity items={data.activity} onRefresh={() => load(organization.id)} />
+              </div>
+              <aside className="grid min-w-0 grid-cols-1 content-start gap-5" aria-label={t("overview")}>
+                {data.days.length > 0 && <WeekChart days={data.days} />}
+                <RecentActivity key={organization.id} organizationId={organization.id} queues={data.queues} tick={tick} />
+              </aside>
+            </div>
 
             <p className="mt-12 text-sm">
               <Link href="/account" className="text-fg-muted underline underline-offset-4 hover:text-fg">

@@ -13,18 +13,18 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
     <>
       <Header />
       <main className="relative isolate mx-auto flex min-h-[calc(100dvh-5rem)] w-full max-w-xl flex-col items-center justify-center px-5 pb-20 pt-8 text-center">
-        <div className="aurora opacity-50" aria-hidden />
+        <div className="error-backdrop" aria-hidden />
 
-        <div className="relative w-full max-w-xs">
+        <div className="ticket-pile w-full max-w-[17rem]">
           <Ticket
             number="500"
             state="noShow"
             top={t("errorEyebrow")}
-            bottom={<span className="stamp text-xs text-danger">{t("errorStamp")}</span>}
+            bottom={<span className="stamp mx-auto text-xs text-danger">{t("errorStamp")}</span>}
           />
         </div>
 
-        <h1 className="mt-8 text-[clamp(1.75rem,4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em]">
+        <h1 className="mt-12 text-[clamp(1.75rem,4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em]">
           {t("errorTitle")}
         </h1>
         <p className="mt-3 max-w-[44ch] text-fg-muted">{t("errorBody")}</p>

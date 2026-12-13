@@ -31,6 +31,7 @@ export type DisplayState = Schemas["DisplayStateResponse"];
 export type PairedDisplay = Schemas["DisplayView"];
 export type RecentTicket = Schemas["RecentTicket"];
 export type ActivityItem = Schemas["ActivityItem"];
+export type DaySummary = Schemas["DaySummary"];
 export type PushConfig = Schemas["PushConfigResponse"];
 export type AdminOverview = Schemas["AdminOverview"];
 export type AdminDemoStatus = Schemas["DemoStatus"];
@@ -231,7 +232,12 @@ export const places = {
   updateLocation: (csrf: string, id: string, body: { name?: string; timeZone?: string; language?: string }) =>
     call<Location>(`/me/locations/${id}`, json(csrf, "PATCH", body)),
   queues: (organizationId: string) => call<QueueSummary[]>(`/me/organizations/${organizationId}/queues`, withSession),
-  activity: (organizationId: string) => call<ActivityItem[]>(`/me/organizations/${organizationId}/activity`, withSession),
+  /** One page of closed tickets, newest first. `before` is the close time of the last row on screen. */
+  activity: (organizationId: string, filter: { queue?: string; status?: TicketStatus; before?: string } = {}) => {
+    const params = new URLSearchParams(Object.entries(filter).filter(([, value]) => value));
+    return call<ActivityItem[]>(`/me/organizations/${organizationId}/activity${params.size ? `?${params}` : ""}`, withSession);
+  },
+  days: (organizationId: string, days = 7) => call<DaySummary[]>(`/me/organizations/${organizationId}/days?days=${days}`, withSession),
   createQueue: (csrf: string, locationId: string, name: string, prefix?: string) =>
     call<QueueSummary>(`/me/locations/${locationId}/queues`, json(csrf, "POST", { name, prefix })),
   renameQueue: (csrf: string, code: string, name: string) => call<void>(`/me/queues/${code}`, json(csrf, "PATCH", { name })),
