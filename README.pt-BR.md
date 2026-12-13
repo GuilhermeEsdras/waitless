@@ -111,7 +111,7 @@ alimentos, food trucks, eventos comunitários.
 - [x] SEO e páginas de casos de uso ([roadmap](docs/ROADMAP.md), fase 5)
 - [x] Estimativas de espera (`insights`) com Kafka Streams (`EWMA` ao vivo via SSE) e cache AOT do Java 25 para cold starts mais rápidos
 - [x] Route Handlers em Go 1.26 (`route.go`) no Next.js 16.5 servindo [`/status`](https://lab.esdras.tech/waitless/status) e badges SVG ao vivo
-- [ ] Traces OpenTelemetry e testes de carga k6 (fase 6)
+- [x] Traces OpenTelemetry passando pelo Kafka e [testes de carga](load/README.md): uma chamada chega a 1.000 telas abertas em 58 ms (p95, num único notebook)
 
 ## Por que é interessante de construir
 

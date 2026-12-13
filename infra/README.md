@@ -92,7 +92,7 @@ services:
 | `kafka` | `apache/kafka:4.1.1` | `9092`, `29092` | Aiven Kafka Free (TLS + SASL/SCRAM-SHA-256, max 5 topics) |
 | `schema-registry` | `confluentinc/cp-schema-registry:8.1.1` | `8081` | Aiven Karapace Schema Registry |
 | `mailpit` | `axllent/mailpit:v1.27` | `8025` (UI), `1025` (SMTP) | Resend HTTP API |
-| `lgtm` | `grafana/otel-lgtm:0.11.0` | `3001` (UI), `4317` / `4318` | OpenTelemetry / observability (Phase 6) |
+| `lgtm` | `grafana/otel-lgtm:0.11.0` | `3001` (UI), `4317` / `4318` | Local only: traces, metrics and logs of one run |
 
 ## Usage and Testcontainers isolation
 
@@ -105,6 +105,9 @@ services:
 
 # Or start Grafana LGTM telemetry alongside them
 docker compose -f infra/compose.yaml up -d lgtm
+
+# Run the API with the OpenTelemetry agent, then open http://localhost:3001 > Explore > Tempo
+./gradlew :apps:api:bootRun -Ptracing
 
 # Pause everything while keeping your Postgres data volume
 ./scripts/sleep.sh
