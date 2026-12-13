@@ -22,6 +22,7 @@ test("a TV pairs with a short code and survives a reload", async ({ page, browse
   expect(code).toMatch(/^[A-Z2-9]{6}$/);
 
   await page.getByRole("tab", { name: "TVs" }).click();
+  await expect(page.getByText(new URL(tv.url()).host + "/waitless/display", { exact: true })).toBeVisible();
   await page.getByLabel("Code on the TV").fill(code.toLowerCase());
   await page.getByRole("button", { name: "Pair TV" }).click();
   await expect(page.getByText("TV paired. It shows this queue now.")).toBeVisible();

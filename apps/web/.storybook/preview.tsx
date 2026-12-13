@@ -3,8 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { Big_Shoulders, Geist_Mono, Instrument_Sans } from "next/font/google";
 import { useEffect } from "react";
 import { StaffShell } from "../components/ui/StaffShell";
-import en from "../messages/en.json";
-import ptBR from "../messages/pt-BR.json";
+import { messages } from "./i18n";
 import "../app/globals.css";
 
 // The same faces as app/layout.tsx.
@@ -17,21 +16,20 @@ const display = Big_Shoulders({
 const sans = Instrument_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-sans-face" });
 const mono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono-face" });
 
-const messages = { en, "pt-BR": ptBR };
-
-function Page({ theme, children }: { theme: string; children: React.ReactNode }) {
+function Page({ theme, locale, children }: { theme: string; locale: string; children: React.ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.add(display.variable, sans.variable, mono.variable);
     root.dataset.theme = theme;
-  }, [theme]);
+    root.lang = locale;
+  }, [theme, locale]);
   return children;
 }
 
 const preview: Preview = {
   tags: ["autodocs"],
-  // The dark test suite in vitest.config.ts sets STORYBOOK_THEME.
-  initialGlobals: { theme: process.env.STORYBOOK_THEME ?? "light", locale: "en" },
+  // Vitest runs the stories in each language and theme.
+  initialGlobals: { theme: process.env.STORYBOOK_THEME ?? "light", locale: process.env.STORYBOOK_LOCALE ?? "en" },
   globalTypes: {
     theme: {
       description: "Theme",
@@ -60,7 +58,7 @@ const preview: Preview = {
     (Story, { globals }) => {
       const locale = globals.locale as keyof typeof messages;
       return (
-        <Page theme={globals.theme as string}>
+        <Page locale={locale} theme={globals.theme as string}>
           <NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="America/Sao_Paulo">
             <StaffShell>
               <Story />

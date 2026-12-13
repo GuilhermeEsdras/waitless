@@ -194,3 +194,29 @@ test("a customer who returns to the home page sees their active ticket and can j
   await expect(phone.getByRole("region", { name: "Your active ticket" })).toHaveCount(0);
   await expect(phone.getByRole("link", { name: "Return to ticket A001 for E2E return" })).toHaveCount(0);
 });
+
+test("Portuguese console actions fit narrow screens", async ({ browser, request, baseURL }) => {
+  const created = await request.post(`${apiUrl}/api/queues`, { data: { name: "E2E mobile", prefix: "M" } });
+  expect(created.ok()).toBe(true);
+  const { code, staffKey } = await created.json();
+  const page = await browser.newPage({ baseURL, locale: "pt-BR", viewport: { width: 320, height: 720 } });
+  await page.goto(`console/${code}#key=${staffKey}`);
+  const stage = page.getByRole("region", { name: "Atendendo" });
+  await expect(stage.getByRole("button", { name: "Chamar de novo" })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 720 });
+    const overflow = await stage
+      .getByRole("button")
+      .evaluateAll((buttons) =>
+        buttons
+          .filter(
+            (button) =>
+              button.scrollWidth > button.clientWidth || button.getBoundingClientRect().right > window.innerWidth,
+          )
+          .map((button) => button.textContent),
+      );
+    expect(overflow, `Buttons at ${width}px`).toEqual([]);
+  }
+  await page.close();
+});

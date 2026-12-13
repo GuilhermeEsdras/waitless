@@ -139,7 +139,7 @@ pnpm --dir apps/web lint:contract         # Redocly on contracts/openapi
 pnpm --dir apps/web lint:unused           # Knip: unused files, exports and dependencies
 pnpm --dir apps/web check:messages        # every message key exists in en and pt-BR
 pnpm --dir apps/web typecheck
-pnpm --dir apps/web test                  # Vitest: unit tests and every design system story, light and dark
+pnpm --dir apps/web test                  # Vitest: unit tests and every story in both languages and themes
 pnpm --dir apps/web design-system         # Storybook -> http://localhost:6006
 pnpm --dir apps/web build
 pnpm --dir apps/web test:e2e              # Playwright: staff, TV and two phones, and sign-in, on the real stack

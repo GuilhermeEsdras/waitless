@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
-import { expect, fn, screen } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 import { Combobox } from "./Combobox";
 import { Select } from "./Select";
 import { TabPanel, Tabs } from "./Tabs";
@@ -52,7 +52,9 @@ export const SelectOne: StoryObj = {
   play: async ({ canvas, userEvent }) => {
     picked.mockClear();
     await userEvent.click(canvas.getByRole("combobox", { name: "Outcome" }));
+    await waitFor(() => expect(screen.getByRole("listbox", { name: "Outcome" })).toBeVisible());
     await userEvent.click(await screen.findByRole("option", { name: "Missed" }));
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
     await expect(picked).toHaveBeenCalledWith("NO_SHOW");
     await expect(canvas.getByRole("combobox", { name: "Outcome" })).toHaveTextContent("Missed");
   },
@@ -79,7 +81,9 @@ export const TypeToFind: StoryObj = {
     const field = canvas.getByRole("combobox", { name: "Time zone" });
     await userEvent.clear(field);
     await userEvent.type(field, "lis");
+    await waitFor(() => expect(screen.getByRole("listbox", { name: "Time zone" })).toBeVisible());
     await userEvent.click(await screen.findByRole("option", { name: "Europe/Lisbon" }));
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
     await expect(field).toHaveValue("Europe/Lisbon");
   },
 };

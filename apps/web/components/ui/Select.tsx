@@ -46,7 +46,10 @@ export function Select<T extends string>({
       <Base.Portal>
         <Base.Positioner sideOffset={6} alignItemWithTrigger={false} className="z-70">
           <Base.Popup className="popup min-w-(--anchor-width)">
-            <Base.List className="max-h-[min(20rem,var(--available-height))] overflow-y-auto overscroll-contain">
+            <Base.List
+              aria-label={label}
+              className="max-h-[min(20rem,var(--available-height))] overflow-y-auto overscroll-contain"
+            >
               {options.map((option) => (
                 <Base.Item key={option.value} value={option.value} className="popup-item justify-between">
                   <Base.ItemText>{option.label}</Base.ItemText>
