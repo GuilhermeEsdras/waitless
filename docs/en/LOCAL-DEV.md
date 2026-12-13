@@ -21,6 +21,7 @@ git clone https://github.com/GuilhermeEsdras/waitless.git
 cd waitless
 mise install
 corepack enable
+(cd apps/web && corepack prepare --activate)   # uses the pinned pnpm from any folder
 ```
 
 ## 2. Files you create by hand
@@ -130,12 +131,23 @@ keeping the screen on. Use option A to test those.
 ## 6. Tests and checks
 
 ```bash
+./gradlew :apps:api:spotlessApply         # format Java and Kotlin (spotlessCheck only checks)
 ./gradlew :apps:api:test                  # unit, ArchUnit, Modulith and Testcontainers tests
+pnpm --dir apps/web format                # Prettier (format:check only checks)
+pnpm --dir apps/web lint                  # Oxlint: bugs, React, accessibility, Next.js
+pnpm --dir apps/web lint:contract         # Redocly on contracts/openapi
+pnpm --dir apps/web lint:unused           # Knip: unused files, exports and dependencies
 pnpm --dir apps/web check:messages        # every message key exists in en and pt-BR
 pnpm --dir apps/web typecheck
+pnpm --dir apps/web test                  # Vitest: unit tests and every design system story, light and dark
+pnpm --dir apps/web design-system         # Storybook -> http://localhost:6006
 pnpm --dir apps/web build
 pnpm --dir apps/web test:e2e              # Playwright: staff, TV and two phones, and sign-in, on the real stack
 ```
+
+`pnpm install` also installs the git hooks ([`lefthook.yml`](../../lefthook.yml)): a commit formats and lints
+the staged files and checks the message, a push runs the types, unit tests and unused-code check. Skip them
+once with `LEFTHOOK=0`.
 
 The API tests start their own PostgreSQL and Kafka containers, so the container runtime must be
 running. The end-to-end test needs `scripts/up.sh` first; it reuses an API or web already running

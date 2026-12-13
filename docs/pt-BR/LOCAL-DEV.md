@@ -21,6 +21,7 @@ git clone https://github.com/GuilhermeEsdras/waitless.git
 cd waitless
 mise install
 corepack enable
+(cd apps/web && corepack prepare --activate)   # usa o pnpm fixado a partir de qualquer pasta
 ```
 
 ## 2. Arquivos para criar à mão
@@ -130,12 +131,23 @@ a tela sempre acesa. Para testar essas duas, use a opção A.
 ## 6. Testes e verificações
 
 ```bash
+./gradlew :apps:api:spotlessApply         # formata Java e Kotlin (spotlessCheck só verifica)
 ./gradlew :apps:api:test                  # testes unitários, ArchUnit, Modulith e Testcontainers
+pnpm --dir apps/web format                # Prettier (format:check só verifica)
+pnpm --dir apps/web lint                  # Oxlint: bugs, React, acessibilidade, Next.js
+pnpm --dir apps/web lint:contract         # Redocly em contracts/openapi
+pnpm --dir apps/web lint:unused           # Knip: arquivos, exports e dependências sem uso
 pnpm --dir apps/web check:messages        # toda chave de mensagem existe em en e pt-BR
 pnpm --dir apps/web typecheck
+pnpm --dir apps/web test                  # Vitest: testes de unidade e cada história do design system, claro e escuro
+pnpm --dir apps/web design-system         # Storybook -> http://localhost:6006
 pnpm --dir apps/web build
 pnpm --dir apps/web test:e2e              # Playwright: equipe, TV e dois celulares, e o login, na stack real
 ```
+
+O `pnpm install` também instala os git hooks ([`lefthook.yml`](../../lefthook.yml)): o commit formata e analisa
+os arquivos em stage e confere a mensagem; o push roda os tipos, os testes de unidade e a busca por código sem
+uso. Para pular uma vez, use `LEFTHOOK=0`.
 
 Os testes da API sobem os próprios containers de PostgreSQL e Kafka, então o container runtime
 precisa estar ligado. O teste de ponta a ponta precisa do `scripts/up.sh` antes; ele reaproveita

@@ -83,6 +83,8 @@ Debezium CDC, a Redis cache, GraphQL, native apps. The design leaves room for ea
 - **Architecture:** Spring Modulith's `ApplicationModules.verify()` and ArchUnit rules (the domain
   imports no Spring, no adapter imports another adapter).
 - **Contracts:** Schema Registry compatibility check, OpenAPI drift check.
+- **Components:** every design system story renders in a real browser, in light and dark; its
+  interactions run and an accessibility problem fails the build.
 - **End to end:** Playwright with **four browser contexts at once** (staff laptop, TV, two
   phones) against the real stack, which is the multi-device demo as an automated test.
 - **Load:** k6 scenarios in `load/`, run by hand, results written down with the date and machine.
@@ -97,5 +99,7 @@ Debezium CDC, a Redis cache, GraphQL, native apps. The design leaves room for ea
 - **Commits:** Conventional Commits, imperative, short, one change each
   (`feat(core): call next ticket with skip locked`). No AI attribution trailers.
 - **Pull requests:** what changed, why, how it was tested. Small enough to review in 15 minutes.
+- **Formatting is not a review topic:** Prettier, Spotless and gofmt decide. Oxlint and Error Prone run with
+  zero findings allowed; an exception is written next to the code with its reason.
 - **Versions pinned exactly**, lockfiles committed, upgrades in their own PR.
 - **No secrets in the repository.** `.env.example` lists every variable with a fake value.
