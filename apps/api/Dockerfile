@@ -19,8 +19,10 @@ COPY --from=build /app/lib/ ./lib/
 COPY --from=build /app/api.jar ./api.jar
 RUN chown -R waitless:waitless /app
 USER waitless
-# Pre-train a Java 25 AOT cache (JEP 514) with identical VM flags to cut cold-start time on 512 MB hosts.
-RUN java -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k \
+# Pre-train a Java 25 AOT cache (JEP 514) with matching VM flags to cut cold-start time on 512 MB hosts.
+# The heap is fixed at 70% of 512 MB: a percentage would follow the build machine, and a heap above
+# 32 GB turns compressed oops off, which makes the running API reject the whole cache.
+RUN java -Xmx358m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k \
     -XX:AOTCacheOutput=/app/application.aot \
     -Dspring.context.exit=onRefresh \
     -jar /app/api.jar \

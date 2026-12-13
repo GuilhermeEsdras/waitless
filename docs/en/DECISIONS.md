@@ -188,8 +188,10 @@ overhead or proxy hops in the critical queue path.
 ## 20. Java 25 AOT Cache in the API container
 
 **Decision:** `apps/api/Dockerfile` runs a Java 25 Ahead-of-Time Cache training pass (`JEP 514`) during image
-build (`-XX:AOTCacheOutput=/app/application.aot` with `-Dspring.context.exit=onRefresh` and identical heap/GC/JIT
-flags) and boots in production with `-XX:AOTCache=/app/application.aot`.
+build (`-XX:AOTCacheOutput=/app/application.aot` with `-Dspring.context.exit=onRefresh` and matching GC/JIT flags)
+and boots in production with `-XX:AOTCache=/app/application.aot`. The training heap is fixed at the production size
+(`-Xmx358m`): a percentage would follow the build machine, and above 32 GB the JVM turns compressed oops off, so the
+running API would reject the cache.
 **Why:** Render Free hibernates idle containers after 15 minutes; pre-linking and caching JDK/Spring classes reduces
 cold-start boot latency without changing application code or paying for extra RAM.
 **Alternatives rejected:** GraalVM Native Image (adds Reflection/Avro/Kafka Streams configuration friction for a single repo).
