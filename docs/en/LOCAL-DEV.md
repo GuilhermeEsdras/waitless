@@ -142,6 +142,15 @@ running. The end-to-end test needs `scripts/up.sh` first; it reuses an API or we
 on ports 8080 and 3000 and starts them itself otherwise. The first time, install the browser with
 `pnpm --dir apps/web exec playwright install chromium`.
 
+To follow one click through the system, start Grafana and run the API with its tracing agent:
+
+```bash
+docker compose -f infra/compose.yaml up -d lgtm
+./gradlew :apps:api:bootRun -Ptracing     # then http://localhost:3001 > Explore > Tempo
+```
+
+Load tests are in [`load/`](../../load/README.md).
+
 ## 7. Stop and clean up
 
 ```bash

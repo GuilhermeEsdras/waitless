@@ -111,7 +111,7 @@ trucks, community events.
 - [x] SEO and use-case landing pages ([roadmap](docs/ROADMAP.md), Phase 5)
 - [x] Wait-time `insights` via Kafka Streams (`EWMA` pace delivered over SSE) and Java 25 AOT Cache for faster API startup
 - [x] Go 1.26 Route Handlers (`route.go`) inside Next.js 16.5 serving [`/status`](https://lab.esdras.tech/waitless/status) and live SVG badges
-- [ ] OpenTelemetry tracing and k6 load benchmarks (Phase 6)
+- [x] OpenTelemetry traces across Kafka, and [load tests](load/README.md): one call reaches 1,000 open screens in 58 ms (p95, on one laptop)
 
 ## Why it's interesting to build
 

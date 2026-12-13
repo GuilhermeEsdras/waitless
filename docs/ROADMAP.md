@@ -66,8 +66,8 @@ Step by step in [Run it locally](en/LOCAL-DEV.md).
 
 - [x] `insights` (Kafka Streams): wait-time estimates from real service times
 - [x] Cold-start optimization & status telemetry: Java 25 AOT Cache + Next.js 16.5 Go `route.go` (`/status` and SVG badges)
-- [ ] OpenTelemetry traces across services and Kafka
-- [ ] k6 load test: results with date, machine and numbers, in the README
+- [x] OpenTelemetry traces from the click, through Kafka, to every consumer (`-Ptracing`, local)
+- [x] k6 load test and live delivery test: [results](../load/README.md) with date, machine and numbers
 - [x] Web served at `lab.esdras.tech/waitless`
 
 ## Phase 7: real users

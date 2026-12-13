@@ -142,6 +142,15 @@ precisa estar ligado. O teste de ponta a ponta precisa do `scripts/up.sh` antes;
 uma API ou web que já estejam rodando nas portas 8080 e 3000 e, se não estiverem, sobe as duas.
 Na primeira vez, instale o navegador com `pnpm --dir apps/web exec playwright install chromium`.
 
+Para acompanhar um clique pelo sistema inteiro, suba o Grafana e rode a API com o agente de tracing:
+
+```bash
+docker compose -f infra/compose.yaml up -d lgtm
+./gradlew :apps:api:bootRun -Ptracing     # depois http://localhost:3001 > Explore > Tempo
+```
+
+Os testes de carga ficam em [`load/`](../../load/README.md).
+
 ## 7. Parar e limpar
 
 ```bash

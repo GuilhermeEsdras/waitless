@@ -146,8 +146,8 @@ No personal data goes into events: tickets travel as numbers (`A042`), never wit
 **Topic budget: 5 at most** (the three above plus the `insights` changelog topic). Every topic
 has to earn its place, which keeps the broker small and the event flow easy to follow.
 
-**One topic per aggregate, keyed by `queueId`.** All events of a queue land on the same partition
-in order, whatever their type. Splitting `TicketCalled` and `TicketServed` into separate topics
+**One topic per aggregate, keyed by `queueId`.** All events of a queue land on the same partition,
+whatever their type, and `sequence` gives their exact order. Splitting `TicketCalled` and `TicketServed` into separate topics
 would lose that order.
 
 ### Getting events out safely: the outbox
@@ -155,8 +155,15 @@ would lose that order.
 `core` never calls Kafka inside a business transaction. Spring Modulith's **event publication
 registry** stores each event in the same database transaction as the change (the transactional
 outbox pattern), then publishes it to Kafka after commit, and retries unpublished events at
-startup. Delivery is **at least once**, so every consumer is **idempotent**: it remembers the last
-`sequence` it applied per queue and ignores anything older.
+startup, then removes it. Delivery is **at least once**, so every consumer is **idempotent**.
+
+Events are committed in order but sent in parallel, so two changes made milliseconds apart can reach
+Kafka swapped. Each consumer handles that in the way its job needs:
+
+- `realtime` and `insights` remember the last `sequence` per queue and skip anything older. Screens
+  refetch the board on every event, so the newer one already shows the older one's result.
+- `notifications` remembers **each applied event** for 24 hours, because a late "you're up" still has
+  to reach its phone.
 
 ## Real-time delivery
 
@@ -224,9 +231,12 @@ migration. Row Level Security can be switched on later without changing queries.
 
 ## Observability
 
-OpenTelemetry Java agent in the API, trace context propagated through Kafka headers.
-One trace shows "staff pressed call next" → `core` → Kafka → `realtime` → the TV. Locally, one
-`grafana/otel-lgtm` container shows traces, metrics and logs.
+A local run with `-Ptracing` attaches the OpenTelemetry Java agent, which carries the trace context
+through Kafka headers. One trace shows "staff pressed call next" → SQL → outbox → Kafka →
+`realtime`, `notifications` and `insights`. One `grafana/otel-lgtm` container shows traces, metrics
+and logs. The agent is not in the jar, which keeps the deployed API small.
+
+Load and live-delivery results are in [`load/`](../../load/README.md).
 
 ## Repository layout
 
