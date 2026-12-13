@@ -116,7 +116,7 @@ waitless:
   rate-limit:
     enabled: ${RATE_LIMIT_ENABLED:false}
     queues-per-hour: ${RATE_LIMIT_QUEUES_PER_HOUR:10}
-    tickets-per-minute: ${RATE_LIMIT_TICKETS_PER_MINUTE:30}
+    tickets-per-minute: ${RATE_LIMIT_TICKETS_PER_MINUTE:120}
 
 ---
 spring:
@@ -146,5 +146,7 @@ server:
 
 waitless:
   web-url: ${WEB_URL:https://lab.esdras.tech/waitless}
+  # Cloudflare sits in front of the API and overwrites this header, so a client cannot make it up.
+  client-address-header: CF-Connecting-IP
   rate-limit:
     enabled: ${RATE_LIMIT_ENABLED:true}

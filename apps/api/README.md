@@ -225,7 +225,7 @@ fun on(event: QueueEvent, @Header(KafkaHeaders.RECEIVED_TOPIC) topic: String) {
 | `realtime` | Kotlin 2.5 | Consumes Kafka events, tracks live viewers, pushes SSE streams | [`StreamController.kt`](src/main/kotlin/tech/esdras/waitless/realtime/StreamController.kt) |
 | `notifications` | Kotlin 2.5 | Pure JDK 25 VAPID + RFC 8291 Web Push encryption, retry/DLT consumer, cleanup | [`PushController.kt`](src/main/kotlin/tech/esdras/waitless/notifications/PushController.kt) |
 | `insights` | Java 25 | Kafka Streams EWMA service-time estimator (in-memory store, zero RocksDB overhead) | [`QueueInsights.java`](src/main/java/tech/esdras/waitless/insights/QueueInsights.java) |
-| `audit` | Java 25 | Origin/IP/actor audit trail and production sliding-window rate limiter | [`AuditTrail.java`](src/main/java/tech/esdras/waitless/audit/AuditTrail.java) |
+| `audit` | Java 25 | Origin/IP/actor audit trail and production sliding-window rate limiter, keyed by the real client address | [`AuditTrail.java`](src/main/java/tech/esdras/waitless/audit/AuditTrail.java) |
 | `mail` | Java 25 | Shared email templates in EN/PT-BR via Resend HTTP API or local Mailpit SMTP | [`MailSender.java`](src/main/java/tech/esdras/waitless/mail/MailSender.java) |
 | `errors` | Java 25 | Semantic domain error codes mapped to RFC 9457 `application/problem+json` | [`ProblemHandler.java`](src/main/java/tech/esdras/waitless/errors/ProblemHandler.java) |
 | `contracts` | Java (gen) | Avro classes generated at build time from `contracts/events/*.avsc` | [`package-info.java`](src/main/java/tech/esdras/waitless/contracts/package-info.java) |
@@ -269,7 +269,7 @@ apps/api
     │   │   └── notifications/               WebPushCrypto, WebPushChannel, NotificationService, NotificationConsumer
     │   └── resources
     │       ├── application.yaml             Virtual threads, local defaults, prod profile
-    │       └── db/migration/                Flyway V1 through V10
+    │       └── db/migration/                Flyway V1 through V12
     └── test
         ├── java/tech/esdras/waitless
         │   ├── ArchitectureTest.java        ArchUnit: domain stays framework-free
