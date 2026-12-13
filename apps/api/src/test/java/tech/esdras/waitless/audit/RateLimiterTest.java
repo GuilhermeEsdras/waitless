@@ -29,7 +29,8 @@ class RateLimiterTest {
         limiter.forgetQuietSince(t0.plusSeconds(60));
 
         assertThat(limiter.trackedAddresses()).isEqualTo(1);
-        assertThat(limiter.allow("test:9.9.9.9", 1, window, t0.plusSeconds(1860))).isFalse();
+        assertThat(limiter.allow("test:9.9.9.9", 1, window, t0.plusSeconds(1860)))
+                .isFalse();
     }
 
     @Test
@@ -58,7 +59,8 @@ class RateLimiterTest {
 
         assertThatThrownBy(() -> limiter.checkTicketTake(request("198.51.100.7", "203.0.113.99")))
                 .isInstanceOf(DomainException.class);
-        assertThatCode(() -> limiter.checkTicketTake(request("198.51.100.8", "203.0.113.99"))).doesNotThrowAnyException();
+        assertThatCode(() -> limiter.checkTicketTake(request("198.51.100.8", "203.0.113.99")))
+                .doesNotThrowAnyException();
     }
 
     /** Spring has already copied the first X-Forwarded-For entry into the remote address by the time we see it. */
@@ -70,15 +72,17 @@ class RateLimiterTest {
     }
 
     private static RateLimiter limiter() {
-        return new RateLimiter(new WaitlessProperties(
-                List.of("http://localhost:3000"),
-                "http://localhost:3000/waitless",
-                "pepper",
-                new Demo(false, "DEMO42", 40_000),
-                new Mail("Waitless <no-reply@example.com>", null),
-                new Google(null, null),
-                null,
-                null,
-                new RateLimit(true, 2, 5)), new ClientAddress("CF-Connecting-IP"));
+        return new RateLimiter(
+                new WaitlessProperties(
+                        List.of("http://localhost:3000"),
+                        "http://localhost:3000/waitless",
+                        "pepper",
+                        new Demo(false, "DEMO42", 40_000),
+                        new Mail("Waitless <no-reply@example.com>", null),
+                        new Google(null, null),
+                        null,
+                        null,
+                        new RateLimit(true, 2, 5)),
+                new ClientAddress("CF-Connecting-IP"));
     }
 }

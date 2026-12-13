@@ -18,8 +18,9 @@ import java.util.concurrent.atomic.AtomicInteger
  * or unavailable push services never block the queue.
  */
 @Component
-class NotificationConsumer(private val service: NotificationService) {
-
+class NotificationConsumer(
+    private val service: NotificationService,
+) {
     private val log = LoggerFactory.getLogger(javaClass)
     val dltCount = AtomicInteger()
 

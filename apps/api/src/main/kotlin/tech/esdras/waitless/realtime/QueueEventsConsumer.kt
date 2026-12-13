@@ -28,8 +28,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  * topic, so a call made right after a restart still reaches every screen.
  */
 @Component
-class QueueEventsConsumer(private val streams: QueueStreams) : ConsumerSeekAware {
-
+class QueueEventsConsumer(
+    private val streams: QueueStreams,
+) : ConsumerSeekAware {
     private val lastSequence = ConcurrentHashMap<UUID, Long>()
     private val startedAt = System.currentTimeMillis()
     private val positioned = AtomicBoolean()
@@ -56,18 +57,19 @@ class QueueEventsConsumer(private val streams: QueueStreams) : ConsumerSeekAware
     }
 
     private fun QueueEvent.toUpdate(): QueueUpdate {
-        val (type, number, desk) = when (val p = payload) {
-            is QueueOpened -> Triple("QUEUE_OPENED", null, null)
-            is QueuePaused -> Triple("QUEUE_PAUSED", null, null)
-            is QueueClosed -> Triple("QUEUE_CLOSED", null, null)
-            is TicketIssued -> Triple("TICKET_ISSUED", p.number, null)
-            is TicketCalled -> Triple("TICKET_CALLED", p.number, p.desk)
-            is TicketRecalled -> Triple("TICKET_RECALLED", p.number, p.desk)
-            is TicketServed -> Triple("TICKET_SERVED", p.number, null)
-            is TicketMarkedNoShow -> Triple("TICKET_NO_SHOW", p.number, null)
-            is TicketCancelled -> Triple("TICKET_CANCELLED", p.number, null)
-            else -> Triple("UNKNOWN", null, null)
-        }
+        val (type, number, desk) =
+            when (val p = payload) {
+                is QueueOpened -> Triple("QUEUE_OPENED", null, null)
+                is QueuePaused -> Triple("QUEUE_PAUSED", null, null)
+                is QueueClosed -> Triple("QUEUE_CLOSED", null, null)
+                is TicketIssued -> Triple("TICKET_ISSUED", p.number, null)
+                is TicketCalled -> Triple("TICKET_CALLED", p.number, p.desk)
+                is TicketRecalled -> Triple("TICKET_RECALLED", p.number, p.desk)
+                is TicketServed -> Triple("TICKET_SERVED", p.number, null)
+                is TicketMarkedNoShow -> Triple("TICKET_NO_SHOW", p.number, null)
+                is TicketCancelled -> Triple("TICKET_CANCELLED", p.number, null)
+                else -> Triple("UNKNOWN", null, null)
+            }
         return QueueUpdate(queueId, sequence, type, number, desk, occurredAt)
     }
 }

@@ -30,16 +30,14 @@ final class QueueInsightsTopology {
 
     private QueueInsightsTopology() {}
 
-    static void build(StreamsBuilder builder,
-                      Serde<QueueEvent> eventSerde,
-                      Serde<QueueStats> statsSerde,
-                      BiConsumer<UUID, Integer> onStats) {
-        builder.addStateStore(
-                Stores.keyValueStoreBuilder(
-                        Stores.inMemoryKeyValueStore(STORE_NAME),
-                        Serdes.String(),
-                        ServiceTimeTracker.serde())
-                        .withLoggingDisabled());
+    static void build(
+            StreamsBuilder builder,
+            Serde<QueueEvent> eventSerde,
+            Serde<QueueStats> statsSerde,
+            BiConsumer<UUID, Integer> onStats) {
+        builder.addStateStore(Stores.keyValueStoreBuilder(
+                        Stores.inMemoryKeyValueStore(STORE_NAME), Serdes.String(), ServiceTimeTracker.serde())
+                .withLoggingDisabled());
 
         builder.stream(INPUT_TOPIC, Consumed.with(Serdes.String(), eventSerde))
                 .process(() -> new ServiceTimeProcessor(onStats), STORE_NAME)

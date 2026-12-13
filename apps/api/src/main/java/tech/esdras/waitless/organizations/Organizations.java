@@ -22,11 +22,19 @@ public interface Organizations {
     Optional<Place> location(UUID locationId);
 
     /** A location and the organization it belongs to, as queues need them. */
-    record Place(UUID locationId, UUID organizationId, String organizationName, String locationName, ZoneId timeZone, String language) {
+    record Place(
+            UUID locationId,
+            UUID organizationId,
+            String organizationName,
+            String locationName,
+            ZoneId timeZone,
+            String language) {
 
         /** What a customer reads on the poster: the business, and the location when it adds something. */
         public String displayName() {
-            return locationName.equalsIgnoreCase(organizationName) ? organizationName : organizationName + " · " + locationName;
+            return locationName.equalsIgnoreCase(organizationName)
+                    ? organizationName
+                    : organizationName + " · " + locationName;
         }
     }
 }

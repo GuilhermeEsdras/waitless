@@ -42,8 +42,13 @@ class DemoQueueBot implements DemoControl {
     private final AuditTrail audit;
     private final AtomicBoolean botRunning;
 
-    DemoQueueBot(QueueCommands commands, QueueReads reads, WaitlessProperties properties,
-                 JdbcClient jdbc, PlatformTransactionManager transactionManager, AuditTrail audit) {
+    DemoQueueBot(
+            QueueCommands commands,
+            QueueReads reads,
+            WaitlessProperties properties,
+            JdbcClient jdbc,
+            PlatformTransactionManager transactionManager,
+            AuditTrail audit) {
         this.commands = commands;
         this.reads = reads;
         this.demo = properties.demo();
@@ -83,7 +88,8 @@ class DemoQueueBot implements DemoControl {
             if (board.status() != QueueStatus.OPEN) {
                 return;
             }
-            board.nowServing().stream().findFirst()
+            board.nowServing().stream()
+                    .findFirst()
                     .ifPresent(called -> commands.serve(code, TicketNumber.parse(called.number())));
             if (board.waiting().size() < KEEP_WAITING) {
                 commands.takeTicket(code, UUID.randomUUID().toString(), null);
@@ -173,7 +179,12 @@ class DemoQueueBot implements DemoControl {
             for (int i = 0; i < KEEP_WAITING; i++) {
                 commands.takeTicket(code, UUID.randomUUID().toString(), null);
             }
-            audit.recordSystem("DEMO_RESET", reason, "QUEUE", code.value(), "Demo line",
+            audit.recordSystem(
+                    "DEMO_RESET",
+                    reason,
+                    "QUEUE",
+                    code.value(),
+                    "Demo line",
                     "Reset demo tickets and seeded fresh D001-D003");
             log.info("Reset demo queue {} ({})", code.value(), reason);
         }
@@ -186,10 +197,7 @@ class DemoQueueBot implements DemoControl {
                 from core.ticket t
                 join core.queue q on q.id = t.queue_id
                 where q.public_code = :code
-                """)
-                .param("code", code)
-                .query(Long.class)
-                .single();
+                """).param("code", code).query(Long.class).single();
     }
 
     private Optional<TicketNumber> callNext(QueueCode code) {

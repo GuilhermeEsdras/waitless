@@ -41,7 +41,8 @@ class JdbcQueueReads implements QueueReads {
     private final QueuePresence presence;
     private final QueueInsights insights;
 
-    JdbcQueueReads(JdbcClient jdbc, Clock clock, Organizations organizations, QueuePresence presence, QueueInsights insights) {
+    JdbcQueueReads(
+            JdbcClient jdbc, Clock clock, Organizations organizations, QueuePresence presence, QueueInsights insights) {
         this.jdbc = jdbc;
         this.clock = clock;
         this.organizations = organizations;
@@ -49,7 +50,8 @@ class JdbcQueueReads implements QueueReads {
         this.insights = insights;
     }
 
-    private record QueueRow(UUID id, String code, String name, String status, long sequence, String timeZone, UUID organizationId) {}
+    private record QueueRow(
+            UUID id, String code, String name, String status, long sequence, String timeZone, UUID organizationId) {}
 
     @Override
     public Optional<Board> board(QueueCode code) {
@@ -66,7 +68,8 @@ class JdbcQueueReads implements QueueReads {
                     """)
                     .param("q", queue.id())
                     .param("d", day)
-                    .query((rs, i) -> new Waiting(rs.getString(1), rs.getString(2), rs.getTimestamp(3).toInstant()))
+                    .query((rs, i) -> new Waiting(
+                            rs.getString(1), rs.getString(2), rs.getTimestamp(3).toInstant()))
                     .list();
             var recent = jdbc.sql("""
                     select label, first_name, status, desk, issued_at, called_at, closed_at
@@ -87,7 +90,13 @@ class JdbcQueueReads implements QueueReads {
                             instant(rs, "closed_at")))
                     .list();
             var b = board(queue);
-            return new Console(b, waiting, organizations.isGuest(queue.organizationId()), desksFor(queue.id()), recent, b.viewers());
+            return new Console(
+                    b,
+                    waiting,
+                    organizations.isGuest(queue.organizationId()),
+                    desksFor(queue.id()),
+                    recent,
+                    b.viewers());
         });
     }
 
@@ -125,8 +134,18 @@ class JdbcQueueReads implements QueueReads {
 
     @Override
     public List<QueueSummary> inOrganization(UUID organizationId) {
-        record SummaryRow(UUID id, String code, String name, String prefix, QueueStatus status, @Nullable String locationId,
-                          int waiting, int served, boolean staffLink, int paceCount, @Nullable Double paceAvg) {}
+        record SummaryRow(
+                UUID id,
+                String code,
+                String name,
+                String prefix,
+                QueueStatus status,
+                @Nullable String locationId,
+                int waiting,
+                int served,
+                boolean staffLink,
+                int paceCount,
+                @Nullable Double paceAvg) {}
 
         // Each queue's day starts at midnight in its own time zone.
         var rows = jdbc.sql("""
@@ -204,8 +223,14 @@ class JdbcQueueReads implements QueueReads {
                 """)
                 .param("org", organizationId)
                 .param("queue", filter.queue() == null ? null : filter.queue().value(), Types.VARCHAR)
-                .param("status", filter.status() == null ? null : filter.status().name(), Types.VARCHAR)
-                .param("before", filter.before() == null ? null : filter.before().atOffset(ZoneOffset.UTC), Types.TIMESTAMP_WITH_TIMEZONE)
+                .param(
+                        "status",
+                        filter.status() == null ? null : filter.status().name(),
+                        Types.VARCHAR)
+                .param(
+                        "before",
+                        filter.before() == null ? null : filter.before().atOffset(ZoneOffset.UTC),
+                        Types.TIMESTAMP_WITH_TIMEZONE)
                 .param("limit", limit)
                 .query((rs, i) -> new ActivityItem(
                         rs.getString("public_code"),
@@ -274,7 +299,10 @@ class JdbcQueueReads implements QueueReads {
                 .param("now", java.time.OffsetDateTime.now(clock))
                 .query(rs -> {
                     result.computeIfAbsent(rs.getObject("queue_id", UUID.class), ignored -> new ArrayList<>())
-                            .add(new Called(rs.getString("label"), rs.getString("desk"), rs.getTimestamp("called_at").toInstant()));
+                            .add(new Called(
+                                    rs.getString("label"),
+                                    rs.getString("desk"),
+                                    rs.getTimestamp("called_at").toInstant()));
                 });
         return result;
     }
@@ -288,7 +316,8 @@ class JdbcQueueReads implements QueueReads {
                 """)
                 .param("q", queue.id())
                 .param("d", day)
-                .query((rs, i) -> new Called(rs.getString(1), rs.getString(2), rs.getTimestamp(3).toInstant()))
+                .query((rs, i) -> new Called(
+                        rs.getString(1), rs.getString(2), rs.getTimestamp(3).toInstant()))
                 .list();
         var waiting = jdbc.sql("""
                 select label from ticket where queue_id = :q and service_date = :d and status = 'WAITING' order by number
@@ -297,13 +326,22 @@ class JdbcQueueReads implements QueueReads {
                 .param("d", day)
                 .query(String.class)
                 .list();
-        var served = jdbc.sql("select count(*) from ticket where queue_id = :q and service_date = :d and status = 'SERVED'")
+        var served = jdbc.sql(
+                        "select count(*) from ticket where queue_id = :q and service_date = :d and status = 'SERVED'")
                 .param("q", queue.id())
                 .param("d", day)
                 .query(Integer.class)
                 .single();
-        return new Board(queue.id().toString(), queue.code(), queue.name(), QueueStatus.valueOf(queue.status()),
-                queue.sequence(), nowServing, waiting, served, presence.viewersFor(queue.id()),
+        return new Board(
+                queue.id().toString(),
+                queue.code(),
+                queue.name(),
+                QueueStatus.valueOf(queue.status()),
+                queue.sequence(),
+                nowServing,
+                waiting,
+                served,
+                presence.viewersFor(queue.id()),
                 insights.averageServiceSeconds(queue.id()).orElseGet(() -> averageServiceSeconds(queue.id(), day)));
     }
 
@@ -319,7 +357,8 @@ class JdbcQueueReads implements QueueReads {
                 .query((rs, i) -> {
                     int cnt = rs.getInt("cnt");
                     var avg = rs.getObject("avg_sec") == null ? null : rs.getDouble("avg_sec");
-                    return Optional.ofNullable(cnt >= MIN_SAMPLES_FOR_PACE && avg != null ? (int) Math.round(avg) : null);
+                    return Optional.ofNullable(
+                            cnt >= MIN_SAMPLES_FOR_PACE && avg != null ? (int) Math.round(avg) : null);
                 })
                 .single()
                 .orElse(null);
@@ -352,8 +391,14 @@ class JdbcQueueReads implements QueueReads {
                 where public_code = :code and archived_at is null
                 """)
                 .param("code", code.value())
-                .query((rs, i) -> new QueueRow(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3), rs.getString(4),
-                        rs.getLong(5), rs.getString(6), rs.getObject(7, UUID.class)))
+                .query((rs, i) -> new QueueRow(
+                        rs.getObject(1, UUID.class),
+                        rs.getString(2),
+                        rs.getString(3),
+                        rs.getString(4),
+                        rs.getLong(5),
+                        rs.getString(6),
+                        rs.getObject(7, UUID.class)))
                 .optional();
     }
 

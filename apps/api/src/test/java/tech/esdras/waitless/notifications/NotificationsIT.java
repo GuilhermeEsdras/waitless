@@ -115,13 +115,19 @@ class NotificationsIT {
         assertThat(config.body().get("enabled").asBoolean()).isTrue();
         assertThat(config.body().get("publicKey").asString()).isEqualTo(VAPID.publicKey());
 
-        var created = client.post("/api/queues", Map.of("name", "Push Barbershop", "prefix", "A")).body();
+        var created = client.post("/api/queues", Map.of("name", "Push Barbershop", "prefix", "A"))
+                .body();
         var code = created.get("code").asString();
         var staffKey = created.get("staffKey").asString();
 
         var tokens = new CopyOnWriteArrayList<String>();
         for (int i = 0; i < 5; i++) {
-            var ticket = client.post("/api/queues/" + code + "/tickets", "{}", "Idempotency-Key", UUID.randomUUID().toString()).body();
+            var ticket = client.post(
+                            "/api/queues/" + code + "/tickets",
+                            "{}",
+                            "Idempotency-Key",
+                            UUID.randomUUID().toString())
+                    .body();
             tokens.add(ticket.get("token").asString());
         }
 
@@ -130,14 +136,22 @@ class NotificationsIT {
         subscribe(client, tokens.get(4), "/push/a005", "pt-BR");
 
         // Calling A001 leaves A002, A003, A004 ahead of A005 -> A005 is 3 away!
-        client.post("/api/queues/" + code + "/call-next", Map.of("desk", "Chair 1"),
-                "X-Staff-Key", staffKey, "Idempotency-Key", UUID.randomUUID().toString());
+        client.post(
+                "/api/queues/" + code + "/call-next",
+                Map.of("desk", "Chair 1"),
+                "X-Staff-Key",
+                staffKey,
+                "Idempotency-Key",
+                UUID.randomUUID().toString());
 
         await().atMost(Duration.ofSeconds(15)).untilAsserted(() -> {
             assertThat(RECEIVED).extracting(ReceivedPush::path).contains("/push/a001", "/push/a005");
         });
 
-        var first = RECEIVED.stream().filter(p -> p.path().equals("/push/a001")).findFirst().orElseThrow();
+        var first = RECEIVED.stream()
+                .filter(p -> p.path().equals("/push/a001"))
+                .findFirst()
+                .orElseThrow();
         assertThat(first.authorization()).startsWith("vapid t=").contains(", k=" + VAPID.publicKey());
         assertThat(first.encoding()).isEqualTo("aes128gcm");
         assertThat(first.body().length).isGreaterThan(86);
@@ -145,8 +159,11 @@ class NotificationsIT {
         // Serving A001 deletes its push subscription immediately.
         client.post("/api/queues/" + code + "/tickets/A001/serve", "", "X-Staff-Key", staffKey);
         await().atMost(Duration.ofSeconds(15)).untilAsserted(() -> {
-            int remaining = jdbc.sql("select count(*) from notifications.push_subscription where queue_code = :c and ticket_number = 'A001'")
-                    .param("c", code).query(Integer.class).single();
+            int remaining = jdbc.sql(
+                            "select count(*) from notifications.push_subscription where queue_code = :c and ticket_number = 'A001'")
+                    .param("c", code)
+                    .query(Integer.class)
+                    .single();
             assertThat(remaining).isZero();
         });
     }
@@ -154,33 +171,73 @@ class NotificationsIT {
     @Test
     void deletesSubscriptionOn410GoneAndRetriesTransientFailuresToDlt() throws Exception {
         var client = new TestBrowser(port, json);
-        var created = client.post("/api/queues", Map.of("name", "Retry Queue", "prefix", "R")).body();
+        var created = client.post("/api/queues", Map.of("name", "Retry Queue", "prefix", "R"))
+                .body();
         var code = created.get("code").asString();
         var staffKey = created.get("staffKey").asString();
 
-        var t1 = client.post("/api/queues/" + code + "/tickets", "{}", "Idempotency-Key", UUID.randomUUID().toString()).body().get("token").asString();
-        var t2 = client.post("/api/queues/" + code + "/tickets", "{}", "Idempotency-Key", UUID.randomUUID().toString()).body().get("token").asString();
-        var t3 = client.post("/api/queues/" + code + "/tickets", "{}", "Idempotency-Key", UUID.randomUUID().toString()).body().get("token").asString();
+        var t1 = client.post(
+                        "/api/queues/" + code + "/tickets",
+                        "{}",
+                        "Idempotency-Key",
+                        UUID.randomUUID().toString())
+                .body()
+                .get("token")
+                .asString();
+        var t2 = client.post(
+                        "/api/queues/" + code + "/tickets",
+                        "{}",
+                        "Idempotency-Key",
+                        UUID.randomUUID().toString())
+                .body()
+                .get("token")
+                .asString();
+        var t3 = client.post(
+                        "/api/queues/" + code + "/tickets",
+                        "{}",
+                        "Idempotency-Key",
+                        UUID.randomUUID().toString())
+                .body()
+                .get("token")
+                .asString();
 
         // 1. 410 Gone immediately removes the subscription without retries.
         PLANNED_STATUSES.put("/push/gone", new ConcurrentLinkedQueue<>(List.of(410)));
         subscribe(client, t1, "/push/gone", "en");
-        client.post("/api/queues/" + code + "/call-next", "{}", "X-Staff-Key", staffKey, "Idempotency-Key", UUID.randomUUID().toString());
+        client.post(
+                "/api/queues/" + code + "/call-next",
+                "{}",
+                "X-Staff-Key",
+                staffKey,
+                "Idempotency-Key",
+                UUID.randomUUID().toString());
         await().atMost(Duration.ofSeconds(15)).untilAsserted(() -> {
-            int count = jdbc.sql("select count(*) from notifications.push_subscription where endpoint like '%/push/gone'")
-                    .query(Integer.class).single();
+            int count = jdbc.sql(
+                            "select count(*) from notifications.push_subscription where endpoint like '%/push/gone'")
+                    .query(Integer.class)
+                    .single();
             assertThat(count).isZero();
         });
 
         // 2. Transient 503 recovers on the Kafka retry topic.
         PLANNED_STATUSES.put("/push/retry-ok", new ConcurrentLinkedQueue<>(List.of(503, 201)));
         subscribe(client, t2, "/push/retry-ok", "en");
-        client.post("/api/queues/" + code + "/call-next", "{}", "X-Staff-Key", staffKey, "Idempotency-Key", UUID.randomUUID().toString());
+        client.post(
+                "/api/queues/" + code + "/call-next",
+                "{}",
+                "X-Staff-Key",
+                staffKey,
+                "Idempotency-Key",
+                UUID.randomUUID().toString());
         await().atMost(Duration.ofSeconds(20)).untilAsserted(() -> {
-            long attempts = RECEIVED.stream().filter(p -> p.path().equals("/push/retry-ok")).count();
+            long attempts = RECEIVED.stream()
+                    .filter(p -> p.path().equals("/push/retry-ok"))
+                    .count();
             assertThat(attempts).isEqualTo(2);
-            var notified = jdbc.sql("select notified_called_at from notifications.push_subscription where endpoint like '%/push/retry-ok'")
-                    .query(java.sql.Timestamp.class).optional();
+            var notified = jdbc.sql(
+                            "select notified_called_at from notifications.push_subscription where endpoint like '%/push/retry-ok'")
+                    .query(java.sql.Timestamp.class)
+                    .optional();
             assertThat(notified).isPresent();
         });
 
@@ -188,13 +245,20 @@ class NotificationsIT {
         int dltBefore = consumer.getDltCount().get();
         PLANNED_STATUSES.put("/push/dlt", new ConcurrentLinkedQueue<>(List.of(503, 503, 503, 503)));
         subscribe(client, t3, "/push/dlt", "en");
-        client.post("/api/queues/" + code + "/call-next", "{}", "X-Staff-Key", staffKey, "Idempotency-Key", UUID.randomUUID().toString());
+        client.post(
+                "/api/queues/" + code + "/call-next",
+                "{}",
+                "X-Staff-Key",
+                staffKey,
+                "Idempotency-Key",
+                UUID.randomUUID().toString());
         await().atMost(Duration.ofSeconds(25)).untilAsserted(() -> {
             assertThat(consumer.getDltCount().get()).isGreaterThan(dltBefore);
         });
 
         // 4. Retention purges subscriptions older than 24h while keeping recent ones.
-        jdbc.sql("update notifications.push_subscription set created_at = now() - interval '25 hours' where endpoint like '%/push/dlt'")
+        jdbc.sql(
+                        "update notifications.push_subscription set created_at = now() - interval '25 hours' where endpoint like '%/push/dlt'")
                 .update();
         assertThat(notifications.purgeStaleSubscriptions()).isGreaterThanOrEqualTo(1);
     }
@@ -202,11 +266,18 @@ class NotificationsIT {
     @Test
     void aCallThatArrivesAfterALaterEventStillNotifiesAndARepeatDoesNot() throws Exception {
         var client = new TestBrowser(port, json);
-        var created = client.post("/api/queues", Map.of("name", "Swapped Queue", "prefix", "S")).body();
+        var created = client.post("/api/queues", Map.of("name", "Swapped Queue", "prefix", "S"))
+                .body();
         var code = created.get("code").asString();
         var queueId = UUID.fromString(created.get("queueId").asString());
-        var token = client.post("/api/queues/" + code + "/tickets", "{}", "Idempotency-Key", UUID.randomUUID().toString())
-                .body().get("token").asString();
+        var token = client.post(
+                        "/api/queues/" + code + "/tickets",
+                        "{}",
+                        "Idempotency-Key",
+                        UUID.randomUUID().toString())
+                .body()
+                .get("token")
+                .asString();
         subscribe(client, token, "/push/late", "en");
 
         // Two desks act at once: sequence 1001 reaches Kafka before 1000.
@@ -234,11 +305,17 @@ class NotificationsIT {
         var auth = new byte[16];
         new SecureRandom().nextBytes(auth);
         var authB64 = Base64.getUrlEncoder().withoutPadding().encodeToString(auth);
-        var res = client.post("/api/tickets/" + token + "/push", Map.of(
-                "endpoint", "http://127.0.0.1:" + PUSH_PORT + path,
-                "p256dh", keys.publicKey(),
-                "auth", authB64,
-                "locale", locale));
+        var res = client.post(
+                "/api/tickets/" + token + "/push",
+                Map.of(
+                        "endpoint",
+                        "http://127.0.0.1:" + PUSH_PORT + path,
+                        "p256dh",
+                        keys.publicKey(),
+                        "auth",
+                        authB64,
+                        "locale",
+                        locale));
         assertThat(res.status()).isEqualTo(204);
     }
 }

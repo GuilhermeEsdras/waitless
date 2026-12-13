@@ -18,7 +18,6 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 class WebPushCryptoTest {
-
     private val b64Enc = Base64.getUrlEncoder().withoutPadding()
     private val b64Dec = Base64.getUrlDecoder()
 
@@ -27,13 +26,14 @@ class WebPushCryptoTest {
         val keys = WebPushCrypto.generateVapidKeys()
         val now = Instant.parse("2026-12-09T18:00:00Z")
 
-        val header = WebPushCrypto.vapidAuthorizationHeader(
-            endpoint = "https://fcm.googleapis.com/fcm/send/abc123",
-            subject = "mailto:hello@esdras.tech",
-            publicKeyBase64Url = keys.publicKey,
-            privateKeyBase64Url = keys.privateKey,
-            now = now,
-        )
+        val header =
+            WebPushCrypto.vapidAuthorizationHeader(
+                endpoint = "https://fcm.googleapis.com/fcm/send/abc123",
+                subject = "mailto:hello@esdras.tech",
+                publicKeyBase64Url = keys.publicKey,
+                privateKeyBase64Url = keys.privateKey,
+                now = now,
+            )
 
         assertThat(header).startsWith("vapid t=").endsWith(", k=${keys.publicKey}")
         val jwt = header.substringAfter("vapid t=").substringBefore(", k=")

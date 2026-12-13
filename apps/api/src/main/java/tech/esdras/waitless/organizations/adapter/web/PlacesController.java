@@ -35,13 +35,18 @@ class PlacesController {
         this.audit = audit;
     }
 
-    record CreateOrganizationRequest(@Size(max = 60) String name, @Nullable @Size(max = 60) String locationName,
-                                     @Nullable @Size(max = 64) String timeZone, @Nullable @Size(max = 8) String language) {}
+    record CreateOrganizationRequest(
+            @Size(max = 60) String name,
+            @Nullable @Size(max = 60) String locationName,
+            @Nullable @Size(max = 64) String timeZone,
+            @Nullable @Size(max = 8) String language) {}
 
     record RenameRequest(@Size(max = 60) String name) {}
 
-    record LocationRequest(@Nullable @Size(max = 60) String name, @Nullable @Size(max = 64) String timeZone,
-                           @Nullable @Size(max = 8) String language) {}
+    record LocationRequest(
+            @Nullable @Size(max = 60) String name,
+            @Nullable @Size(max = 64) String timeZone,
+            @Nullable @Size(max = 8) String language) {}
 
     record MembershipView(String id, String name, Role role) {}
 
@@ -58,44 +63,58 @@ class PlacesController {
 
     @PostMapping("/organizations")
     @ResponseStatus(HttpStatus.CREATED)
-    OrganizationView create(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me,
-                            @RequestBody CreateOrganizationRequest request, HttpServletRequest httpRequest) {
-        var created = view(places.create(me.accountId(), request.name(), request.locationName(), request.timeZone(), request.language()));
-        audit.record("ORG_CREATED", me.email(), "web:/app",
-                "ORGANIZATION", created.id(), created.name(), null, httpRequest);
+    OrganizationView create(
+            @Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me,
+            @RequestBody CreateOrganizationRequest request,
+            HttpServletRequest httpRequest) {
+        var created = view(places.create(
+                me.accountId(), request.name(), request.locationName(), request.timeZone(), request.language()));
+        audit.record(
+                "ORG_CREATED", me.email(), "web:/app", "ORGANIZATION", created.id(), created.name(), null, httpRequest);
         return created;
     }
 
     @GetMapping("/organizations/{id}")
-    OrganizationView detail(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
+    OrganizationView detail(
+            @Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
         return view(places.detail(me.accountId(), id));
     }
 
     @PatchMapping("/organizations/{id}")
-    OrganizationView rename(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
-                            @RequestBody RenameRequest request) {
+    OrganizationView rename(
+            @Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me,
+            @PathVariable UUID id,
+            @RequestBody RenameRequest request) {
         return view(places.rename(me.accountId(), id, request.name()));
     }
 
     @PostMapping("/organizations/{id}/locations")
     @ResponseStatus(HttpStatus.CREATED)
-    LocationView addLocation(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
-                             @RequestBody LocationRequest request) {
+    LocationView addLocation(
+            @Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me,
+            @PathVariable UUID id,
+            @RequestBody LocationRequest request) {
         return view(places.addLocation(me.accountId(), id, request.name(), request.timeZone(), request.language()));
     }
 
     @PatchMapping("/locations/{id}")
-    LocationView updateLocation(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
-                                @RequestBody LocationRequest request) {
+    LocationView updateLocation(
+            @Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me,
+            @PathVariable UUID id,
+            @RequestBody LocationRequest request) {
         return view(places.updateLocation(me.accountId(), id, request.name(), request.timeZone(), request.language()));
     }
 
     private static OrganizationView view(Places.Detail detail) {
-        return new OrganizationView(detail.organization().id().toString(), detail.organization().name(), detail.role(),
+        return new OrganizationView(
+                detail.organization().id().toString(),
+                detail.organization().name(),
+                detail.role(),
                 detail.locations().stream().map(PlacesController::view).toList());
     }
 
     private static LocationView view(Location location) {
-        return new LocationView(location.id().toString(), location.name(), location.timeZone().getId(), location.language());
+        return new LocationView(
+                location.id().toString(), location.name(), location.timeZone().getId(), location.language());
     }
 }

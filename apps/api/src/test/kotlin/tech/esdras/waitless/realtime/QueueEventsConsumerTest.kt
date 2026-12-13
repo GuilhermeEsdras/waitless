@@ -9,7 +9,6 @@ import org.springframework.kafka.listener.ConsumerSeekAware.ConsumerSeekCallback
 import tools.jackson.databind.json.JsonMapper
 
 class QueueEventsConsumerTest {
-
     private val partitions = mapOf(TopicPartition("waitless.queue.events.v1", 0) to 42L)
 
     @Test

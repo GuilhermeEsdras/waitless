@@ -20,9 +20,11 @@ class PushController(
     private val service: NotificationService,
     private val properties: WaitlessProperties,
 ) {
-
     @JvmRecord
-    data class PushConfigResponse(val enabled: Boolean, val publicKey: String?)
+    data class PushConfigResponse(
+        val enabled: Boolean,
+        val publicKey: String?,
+    )
 
     @JvmRecord
     data class SubscribePushRequest(
@@ -46,13 +48,19 @@ class PushController(
 
     @PostMapping("/tickets/{token}/push")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun subscribe(@PathVariable token: String, @Valid @RequestBody request: SubscribePushRequest) {
+    fun subscribe(
+        @PathVariable token: String,
+        @Valid @RequestBody request: SubscribePushRequest,
+    ) {
         service.subscribe(token, request.endpoint, request.p256dh, request.auth, request.locale)
     }
 
     @DeleteMapping("/tickets/{token}/push")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun unsubscribe(@PathVariable token: String, @Valid @RequestBody request: UnsubscribePushRequest) {
+    fun unsubscribe(
+        @PathVariable token: String,
+        @Valid @RequestBody request: UnsubscribePushRequest,
+    ) {
         service.unsubscribe(token, request.endpoint)
     }
 }

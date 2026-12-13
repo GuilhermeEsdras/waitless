@@ -18,8 +18,16 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param admin superadmin account allow-list
  */
 @ConfigurationProperties("waitless")
-public record WaitlessProperties(List<String> webOrigins, String webUrl, String tokenPepper, Demo demo, Mail mail, Google google,
-                                 @Nullable Push push, @Nullable Admin admin, @Nullable RateLimit rateLimit) {
+public record WaitlessProperties(
+        List<String> webOrigins,
+        String webUrl,
+        String tokenPepper,
+        Demo demo,
+        Mail mail,
+        Google google,
+        @Nullable Push push,
+        @Nullable Admin admin,
+        @Nullable RateLimit rateLimit) {
 
     public boolean isAdmin(@Nullable String email) {
         return admin != null && admin.isAdmin(email);
@@ -29,19 +37,26 @@ public record WaitlessProperties(List<String> webOrigins, String webUrl, String 
 
     public record Mail(String from, @Nullable String resendApiKey) {}
 
-    public record Google(@Nullable String clientId, @Nullable String clientSecret) {
+    public record Google(
+            @Nullable String clientId, @Nullable String clientSecret) {
 
         public boolean enabled() {
             return clientId != null && !clientId.isBlank() && clientSecret != null && !clientSecret.isBlank();
         }
     }
 
-    public record Push(@Nullable String publicKey, @Nullable String privateKey, @Nullable String subject) {
+    public record Push(
+            @Nullable String publicKey,
+            @Nullable String privateKey,
+            @Nullable String subject) {
 
         public boolean enabled() {
-            return publicKey != null && !publicKey.isBlank()
-                    && privateKey != null && !privateKey.isBlank()
-                    && subject != null && !subject.isBlank();
+            return publicKey != null
+                    && !publicKey.isBlank()
+                    && privateKey != null
+                    && !privateKey.isBlank()
+                    && subject != null
+                    && !subject.isBlank();
         }
     }
 

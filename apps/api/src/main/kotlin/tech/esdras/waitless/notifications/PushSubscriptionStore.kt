@@ -22,34 +22,60 @@ interface PushSubscriptionStore {
         now: Instant,
     )
 
-    fun deleteByTokenAndEndpoint(tokenHash: ByteArray, endpoint: String): Int
+    fun deleteByTokenAndEndpoint(
+        tokenHash: ByteArray,
+        endpoint: String,
+    ): Int
 
-    fun findForTicket(queueId: UUID, ticketNumber: String): List<PushSubscription>
+    fun findForTicket(
+        queueId: UUID,
+        ticketNumber: String,
+    ): List<PushSubscription>
 
-    fun findWaitingNeedingNearNotice(queueId: UUID, ticketNumbers: List<String>): List<PushSubscription>
+    fun findWaitingNeedingNearNotice(
+        queueId: UUID,
+        ticketNumbers: List<String>,
+    ): List<PushSubscription>
 
-    fun markNearNotified(id: UUID, at: Instant)
+    fun markNearNotified(
+        id: UUID,
+        at: Instant,
+    )
 
-    fun markCalledNotified(id: UUID, at: Instant)
+    fun markCalledNotified(
+        id: UUID,
+        at: Instant,
+    )
 
     fun deleteById(id: UUID)
 
-    fun deleteForTicket(queueId: UUID, ticketNumber: String): Int
+    fun deleteForTicket(
+        queueId: UUID,
+        ticketNumber: String,
+    ): Int
 
     fun deleteForQueue(queueId: UUID): Int
 
     fun deleteOlderThan(cutoff: Instant): Int
 
-    fun wasApplied(queueId: UUID, sequence: Long): Boolean
+    fun wasApplied(
+        queueId: UUID,
+        sequence: Long,
+    ): Boolean
 
-    fun markApplied(queueId: UUID, sequence: Long, at: Instant)
+    fun markApplied(
+        queueId: UUID,
+        sequence: Long,
+        at: Instant,
+    )
 
     fun forgetAppliedBefore(cutoff: Instant): Int
 }
 
 @Component
-class JdbcPushSubscriptionStore(private val jdbc: JdbcClient) : PushSubscriptionStore {
-
+class JdbcPushSubscriptionStore(
+    private val jdbc: JdbcClient,
+) : PushSubscriptionStore {
     override fun upsert(
         queueId: UUID,
         queueCode: String,
@@ -63,23 +89,23 @@ class JdbcPushSubscriptionStore(private val jdbc: JdbcClient) : PushSubscription
         locale: String,
         now: Instant,
     ) {
-        jdbc.sql(
-            """
-            insert into notifications.push_subscription (
-                id, queue_id, queue_code, queue_name, ticket_number, ticket_token_hash, ticket_token,
-                endpoint, p256dh, auth, locale, created_at
-            ) values (
-                :id, :queueId, :queueCode, :queueName, :ticketNumber, :tokenHash, :ticketToken,
-                :endpoint, :p256dh, :auth, :locale, :createdAt
-            )
-            on conflict (ticket_token_hash, endpoint) do update set
-                p256dh = excluded.p256dh,
-                auth = excluded.auth,
-                locale = excluded.locale,
-                queue_name = excluded.queue_name
-            """.trimIndent(),
-        )
-            .param("id", UUID.randomUUID())
+        jdbc
+            .sql(
+                """
+                insert into notifications.push_subscription (
+                    id, queue_id, queue_code, queue_name, ticket_number, ticket_token_hash, ticket_token,
+                    endpoint, p256dh, auth, locale, created_at
+                ) values (
+                    :id, :queueId, :queueCode, :queueName, :ticketNumber, :tokenHash, :ticketToken,
+                    :endpoint, :p256dh, :auth, :locale, :createdAt
+                )
+                on conflict (ticket_token_hash, endpoint) do update set
+                    p256dh = excluded.p256dh,
+                    auth = excluded.auth,
+                    locale = excluded.locale,
+                    queue_name = excluded.queue_name
+                """.trimIndent(),
+            ).param("id", UUID.randomUUID())
             .param("queueId", queueId)
             .param("queueCode", queueCode)
             .param("queueName", queueName)
@@ -94,99 +120,133 @@ class JdbcPushSubscriptionStore(private val jdbc: JdbcClient) : PushSubscription
             .update()
     }
 
-    override fun deleteByTokenAndEndpoint(tokenHash: ByteArray, endpoint: String): Int =
-        jdbc.sql("delete from notifications.push_subscription where ticket_token_hash = :hash and endpoint = :endpoint")
+    override fun deleteByTokenAndEndpoint(
+        tokenHash: ByteArray,
+        endpoint: String,
+    ): Int =
+        jdbc
+            .sql("delete from notifications.push_subscription where ticket_token_hash = :hash and endpoint = :endpoint")
             .param("hash", tokenHash)
             .param("endpoint", endpoint)
             .update()
 
-    override fun findForTicket(queueId: UUID, ticketNumber: String): List<PushSubscription> =
-        jdbc.sql(
-            """
-            select * from notifications.push_subscription
-            where queue_id = :queueId and ticket_number = :ticketNumber
-            """.trimIndent(),
-        )
-            .param("queueId", queueId)
+    override fun findForTicket(
+        queueId: UUID,
+        ticketNumber: String,
+    ): List<PushSubscription> =
+        jdbc
+            .sql(
+                """
+                select * from notifications.push_subscription
+                where queue_id = :queueId and ticket_number = :ticketNumber
+                """.trimIndent(),
+            ).param("queueId", queueId)
             .param("ticketNumber", ticketNumber)
             .query { rs, _ -> map(rs) }
             .list()
 
-    override fun findWaitingNeedingNearNotice(queueId: UUID, ticketNumbers: List<String>): List<PushSubscription> {
+    override fun findWaitingNeedingNearNotice(
+        queueId: UUID,
+        ticketNumbers: List<String>,
+    ): List<PushSubscription> {
         if (ticketNumbers.isEmpty()) return emptyList()
-        return jdbc.sql(
-            """
-            select * from notifications.push_subscription
-            where queue_id = :queueId
-              and ticket_number in (:numbers)
-              and notified_near_at is null
-            """.trimIndent(),
-        )
-            .param("queueId", queueId)
+        return jdbc
+            .sql(
+                """
+                select * from notifications.push_subscription
+                where queue_id = :queueId
+                  and ticket_number in (:numbers)
+                  and notified_near_at is null
+                """.trimIndent(),
+            ).param("queueId", queueId)
             .param("numbers", ticketNumbers)
             .query { rs, _ -> map(rs) }
             .list()
     }
 
-    override fun markNearNotified(id: UUID, at: Instant) {
-        jdbc.sql("update notifications.push_subscription set notified_near_at = :at where id = :id")
+    override fun markNearNotified(
+        id: UUID,
+        at: Instant,
+    ) {
+        jdbc
+            .sql("update notifications.push_subscription set notified_near_at = :at where id = :id")
             .param("at", Timestamp.from(at))
             .param("id", id)
             .update()
     }
 
-    override fun markCalledNotified(id: UUID, at: Instant) {
-        jdbc.sql("update notifications.push_subscription set notified_called_at = :at where id = :id")
+    override fun markCalledNotified(
+        id: UUID,
+        at: Instant,
+    ) {
+        jdbc
+            .sql("update notifications.push_subscription set notified_called_at = :at where id = :id")
             .param("at", Timestamp.from(at))
             .param("id", id)
             .update()
     }
 
     override fun deleteById(id: UUID) {
-        jdbc.sql("delete from notifications.push_subscription where id = :id")
+        jdbc
+            .sql("delete from notifications.push_subscription where id = :id")
             .param("id", id)
             .update()
     }
 
-    override fun deleteForTicket(queueId: UUID, ticketNumber: String): Int =
-        jdbc.sql("delete from notifications.push_subscription where queue_id = :queueId and ticket_number = :ticketNumber")
+    override fun deleteForTicket(
+        queueId: UUID,
+        ticketNumber: String,
+    ): Int =
+        jdbc
+            .sql("delete from notifications.push_subscription where queue_id = :queueId and ticket_number = :ticketNumber")
             .param("queueId", queueId)
             .param("ticketNumber", ticketNumber)
             .update()
 
     override fun deleteForQueue(queueId: UUID): Int =
-        jdbc.sql("delete from notifications.push_subscription where queue_id = :queueId")
+        jdbc
+            .sql("delete from notifications.push_subscription where queue_id = :queueId")
             .param("queueId", queueId)
             .update()
 
     override fun deleteOlderThan(cutoff: Instant): Int =
-        jdbc.sql("delete from notifications.push_subscription where created_at < :cutoff")
+        jdbc
+            .sql("delete from notifications.push_subscription where created_at < :cutoff")
             .param("cutoff", Timestamp.from(cutoff))
             .update()
 
-    override fun wasApplied(queueId: UUID, sequence: Long): Boolean =
-        jdbc.sql("select exists (select 1 from notifications.applied_event where queue_id = :queueId and sequence = :seq)")
+    override fun wasApplied(
+        queueId: UUID,
+        sequence: Long,
+    ): Boolean =
+        jdbc
+            .sql("select exists (select 1 from notifications.applied_event where queue_id = :queueId and sequence = :seq)")
             .param("queueId", queueId)
             .param("seq", sequence)
             .query(Boolean::class.java)
             .single()
 
-    override fun markApplied(queueId: UUID, sequence: Long, at: Instant) {
-        jdbc.sql(
-            """
-            insert into notifications.applied_event (queue_id, sequence, applied_at)
-            values (:queueId, :seq, :at)
-            on conflict do nothing
-            """.trimIndent(),
-        )
-            .param("queueId", queueId)
+    override fun markApplied(
+        queueId: UUID,
+        sequence: Long,
+        at: Instant,
+    ) {
+        jdbc
+            .sql(
+                """
+                insert into notifications.applied_event (queue_id, sequence, applied_at)
+                values (:queueId, :seq, :at)
+                on conflict do nothing
+                """.trimIndent(),
+            ).param("queueId", queueId)
             .param("seq", sequence)
             .param("at", Timestamp.from(at))
             .update()
     }
 
     override fun forgetAppliedBefore(cutoff: Instant): Int =
-        jdbc.sql("delete from notifications.applied_event where applied_at < :cutoff")
+        jdbc
+            .sql("delete from notifications.applied_event where applied_at < :cutoff")
             .param("cutoff", Timestamp.from(cutoff))
             .update()
 

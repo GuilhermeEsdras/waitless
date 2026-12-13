@@ -27,7 +27,10 @@ class JdbcTeamStore implements TeamStore {
     public List<Member> members(UUID organizationId) {
         return jdbc.sql("select account_id, role, created_at from membership where organization_id = :org")
                 .param("org", organizationId)
-                .query((rs, i) -> new Member(rs.getObject(1, UUID.class), Role.valueOf(rs.getString(2)), rs.getTimestamp(3).toInstant()))
+                .query((rs, i) -> new Member(
+                        rs.getObject(1, UUID.class),
+                        Role.valueOf(rs.getString(2)),
+                        rs.getTimestamp(3).toInstant()))
                 .list();
     }
 
@@ -37,10 +40,11 @@ class JdbcTeamStore implements TeamStore {
                 insert into membership (organization_id, account_id, role) values (:org, :account, :role)
                 on conflict (organization_id, account_id) do nothing
                 """)
-                .param("org", organizationId)
-                .param("account", accountId)
-                .param("role", role.name())
-                .update() == 1;
+                        .param("org", organizationId)
+                        .param("account", accountId)
+                        .param("role", role.name())
+                        .update()
+                == 1;
     }
 
     @Override
@@ -100,7 +104,10 @@ class JdbcTeamStore implements TeamStore {
 
     @Override
     public Optional<Invite> findInvite(UUID id) {
-        return jdbc.sql("select * from invite where id = :id").param("id", id).query(JdbcTeamStore::invite).optional();
+        return jdbc.sql("select * from invite where id = :id")
+                .param("id", id)
+                .query(JdbcTeamStore::invite)
+                .optional();
     }
 
     @Override
@@ -113,12 +120,18 @@ class JdbcTeamStore implements TeamStore {
 
     @Override
     public Optional<Invite> findInviteByToken(byte[] tokenHash) {
-        return jdbc.sql("select * from invite where token_hash = :hash").param("hash", tokenHash).query(JdbcTeamStore::invite).optional();
+        return jdbc.sql("select * from invite where token_hash = :hash")
+                .param("hash", tokenHash)
+                .query(JdbcTeamStore::invite)
+                .optional();
     }
 
     @Override
     public void markAccepted(UUID inviteId, Instant at) {
-        jdbc.sql("update invite set accepted_at = :at where id = :id").param("at", Timestamp.from(at)).param("id", inviteId).update();
+        jdbc.sql("update invite set accepted_at = :at where id = :id")
+                .param("at", Timestamp.from(at))
+                .param("id", inviteId)
+                .update();
     }
 
     @Override
@@ -142,9 +155,16 @@ class JdbcTeamStore implements TeamStore {
     }
 
     private static Invite invite(ResultSet rs, int row) throws SQLException {
-        return new Invite(rs.getObject("id", UUID.class), rs.getObject("organization_id", UUID.class), rs.getString("email"),
-                Role.valueOf(rs.getString("role")), rs.getObject("invited_by", UUID.class), rs.getTimestamp("created_at").toInstant(),
-                rs.getTimestamp("expires_at").toInstant(), instant(rs.getTimestamp("accepted_at")), instant(rs.getTimestamp("revoked_at")));
+        return new Invite(
+                rs.getObject("id", UUID.class),
+                rs.getObject("organization_id", UUID.class),
+                rs.getString("email"),
+                Role.valueOf(rs.getString("role")),
+                rs.getObject("invited_by", UUID.class),
+                rs.getTimestamp("created_at").toInstant(),
+                rs.getTimestamp("expires_at").toInstant(),
+                instant(rs.getTimestamp("accepted_at")),
+                instant(rs.getTimestamp("revoked_at")));
     }
 
     private static Instant instant(Timestamp timestamp) {

@@ -40,7 +40,8 @@ public class Sessions {
             request.changeSessionId();
         }
         var principal = AccountPrincipal.of(account);
-        var authentication = UsernamePasswordAuthenticationToken.authenticated(principal, null, AuthorityUtils.createAuthorityList("ROLE_ACCOUNT"));
+        var authentication = UsernamePasswordAuthenticationToken.authenticated(
+                principal, null, AuthorityUtils.createAuthorityList("ROLE_ACCOUNT"));
         var context = holder.createEmptyContext();
         context.setAuthentication(authentication);
         holder.setContext(context);

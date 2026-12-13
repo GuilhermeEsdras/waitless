@@ -29,8 +29,11 @@ public final class OrganizationPolicy {
         if (raw == null || raw.isBlank()) {
             return DEFAULT_LANGUAGE;
         }
-        return LANGUAGES.stream().filter(tag -> tag.equalsIgnoreCase(raw.strip())).findFirst()
-                .orElseThrow(() -> new DomainException(ErrorCode.INVALID_INPUT, "Language must be one of " + LANGUAGES));
+        return LANGUAGES.stream()
+                .filter(tag -> tag.equalsIgnoreCase(raw.strip()))
+                .findFirst()
+                .orElseThrow(
+                        () -> new DomainException(ErrorCode.INVALID_INPUT, "Language must be one of " + LANGUAGES));
     }
 
     /** A region-based IANA zone, like the one a browser reports. A missing zone gets the default. */

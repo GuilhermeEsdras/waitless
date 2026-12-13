@@ -30,8 +30,7 @@ public final class AdminModels {
             @Nullable @Size(max = 1) String prefix) {}
 
     public record UpdateAdminQueueRequest(
-            @Nullable @Size(max = 60) String name,
-            @Nullable List<String> desks) {}
+            @Nullable @Size(max = 60) String name, @Nullable List<String> desks) {}
 
     public record AddOrgMemberRequest(String email, Role role) {}
 
@@ -81,13 +80,7 @@ public final class AdminModels {
     public record TopPath(String path, long views, long uniqueVisitors) {}
 
     public record OrgSnapshot(
-            String id,
-            String name,
-            long members,
-            long locations,
-            long queues,
-            long ticketsTotal,
-            String createdAt) {}
+            String id, String name, long members, long locations, long queues, long ticketsTotal, String createdAt) {}
 
     public record QueueSnapshot(
             String code,
@@ -128,12 +121,7 @@ public final class AdminModels {
             String createdAt) {}
 
     public record AdminLocationItem(
-            String id,
-            String name,
-            String timeZone,
-            String language,
-            long queueCount,
-            String createdAt) {}
+            String id, String name, String timeZone, String language, long queueCount, String createdAt) {}
 
     public record AdminOrgQueueItem(
             String code,
@@ -150,19 +138,9 @@ public final class AdminModels {
             String createdAt) {}
 
     public record AdminOrgMemberItem(
-            String accountId,
-            String email,
-            @Nullable String name,
-            Role role,
-            boolean suspended,
-            String joinedAt) {}
+            String accountId, String email, @Nullable String name, Role role, boolean suspended, String joinedAt) {}
 
-    public record AdminOrgInviteItem(
-            String id,
-            String email,
-            Role role,
-            String createdAt,
-            String expiresAt) {}
+    public record AdminOrgInviteItem(String id, String email, Role role, String createdAt, String expiresAt) {}
 
     public record AdminOrgDetail(
             String id,

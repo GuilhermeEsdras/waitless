@@ -12,7 +12,6 @@ import java.time.Instant
 import java.util.UUID
 
 class QueueStreamsTest {
-
     private val streams = QueueStreams(JsonMapper.builder().build())
     private val queueId = UUID.randomUUID()
     private val mvc: MockMvc = MockMvcBuilders.standaloneSetup(StreamEndpoint()).build()

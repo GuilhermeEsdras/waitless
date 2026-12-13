@@ -38,35 +38,49 @@ class TeamController {
         this.sessions = sessions;
     }
 
-    record MemberView(String accountId, String email, @Nullable String name, Role role, Instant since, boolean you) {}
+    record MemberView(
+            String accountId, String email, @Nullable String name, Role role, Instant since, boolean you) {}
 
     record InviteView(String id, String email, Role role, Instant expiresAt) {}
 
     record TeamView(Role role, List<MemberView> members, List<InviteView> invites) {}
 
-    record InviteRequest(@Size(max = 254) String email, Role role, @Nullable @Size(max = 8) String locale) {}
+    record InviteRequest(
+            @Size(max = 254) String email,
+            Role role,
+            @Nullable @Size(max = 8) String locale) {}
 
     record RoleRequest(Role role) {}
 
     record InviteToken(@Size(max = 100) String token) {}
 
-    record InvitePreview(String organizationName, String email, Role role, @Nullable String invitedBy) {}
+    record InvitePreview(
+            String organizationName,
+            String email,
+            Role role,
+            @Nullable String invitedBy) {}
 
     record AcceptedInvite(String organizationId) {}
 
     @GetMapping("/api/me/organizations/{id}/team")
     TeamView team(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id) {
         var view = team.view(me.accountId(), id);
-        return new TeamView(view.role(),
-                view.members().stream().map(m -> new MemberView(m.accountId().toString(), m.email(), m.name(), m.role(), m.since(), m.you())).toList(),
+        return new TeamView(
+                view.role(),
+                view.members().stream()
+                        .map(m -> new MemberView(
+                                m.accountId().toString(), m.email(), m.name(), m.role(), m.since(), m.you()))
+                        .toList(),
                 view.invites().stream().map(TeamController::view).toList());
     }
 
     /** Emails an invite link. Owners invite any role, managers invite staff. */
     @PostMapping("/api/me/organizations/{id}/invites")
     @ResponseStatus(HttpStatus.CREATED)
-    InviteView invite(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
-                      @RequestBody InviteRequest request) {
+    InviteView invite(
+            @Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me,
+            @PathVariable UUID id,
+            @RequestBody InviteRequest request) {
         return view(team.invite(me.accountId(), id, request.email(), request.role(), request.locale()));
     }
 
@@ -78,16 +92,21 @@ class TeamController {
 
     @PatchMapping("/api/me/organizations/{id}/members/{accountId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void changeRole(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
-                    @PathVariable UUID accountId, @RequestBody RoleRequest request) {
+    void changeRole(
+            @Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me,
+            @PathVariable UUID id,
+            @PathVariable UUID accountId,
+            @RequestBody RoleRequest request) {
         team.changeRole(me.accountId(), id, accountId, request.role());
     }
 
     /** Removes a member, or leaves the business when it is the caller. */
     @DeleteMapping("/api/me/organizations/{id}/members/{accountId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void remove(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me, @PathVariable UUID id,
-                @PathVariable UUID accountId) {
+    void remove(
+            @Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal me,
+            @PathVariable UUID id,
+            @PathVariable UUID accountId) {
         team.remove(me.accountId(), id, accountId);
     }
 
@@ -100,7 +119,8 @@ class TeamController {
 
     /** Joins the business and signs in as the invited email, replacing any other session on this browser. */
     @PostMapping("/api/invites/accept")
-    AcceptedInvite accept(@RequestBody InviteToken request, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+    AcceptedInvite accept(
+            @RequestBody InviteToken request, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
         var accepted = team.accept(request.token());
         sessions.signIn(accepted.accountId(), httpRequest, httpResponse);
         return new AcceptedInvite(accepted.organizationId().toString());

@@ -46,7 +46,8 @@ public class AuditTrail {
             String ipMasked = maskIp(rawIp);
             byte[] ipHash = rawIp == null || rawIp.isBlank() ? null : sha256(pepper + "|" + rawIp);
             String userAgent = request == null ? null : summarizeUserAgent(request.getHeader("User-Agent"));
-            String origin = request == null ? null : extractOrigin(request.getHeader("Origin"), request.getHeader("Referer"));
+            String origin =
+                    request == null ? null : extractOrigin(request.getHeader("Origin"), request.getHeader("Referer"));
 
             jdbc.sql("""
                     insert into analytics.audit_log
@@ -83,7 +84,8 @@ public class AuditTrail {
 
     @Scheduled(cron = "0 45 3 * * *")
     void purgeOld() {
-        int removed = jdbc.sql("delete from analytics.audit_log where created_at < now() - interval '180 days'").update();
+        int removed = jdbc.sql("delete from analytics.audit_log where created_at < now() - interval '180 days'")
+                .update();
         if (removed > 0) {
             log.info("Audit retention: removed {} events older than 180 days", removed);
         }
@@ -134,7 +136,9 @@ public class AuditTrail {
         try {
             URI uri = URI.create(candidate.trim());
             if (uri.getHost() != null) {
-                return uri.getPath() != null && !uri.getPath().isBlank() && !uri.getPath().equals("/")
+                return uri.getPath() != null
+                                && !uri.getPath().isBlank()
+                                && !uri.getPath().equals("/")
                         ? uri.getHost() + clamp(uri.getPath(), 60)
                         : uri.getHost();
             }

@@ -11,8 +11,9 @@ import java.util.UUID
 
 @RestController
 @RequestMapping("/api/streams")
-class StreamController(private val streams: QueueStreams) {
-
+class StreamController(
+    private val streams: QueueStreams,
+) {
     /** Live updates for one queue. Clients load the board snapshot first, then apply events by sequence. */
     @GetMapping("/queues/{queueId}", produces = [MediaType.TEXT_EVENT_STREAM_VALUE])
     fun queue(

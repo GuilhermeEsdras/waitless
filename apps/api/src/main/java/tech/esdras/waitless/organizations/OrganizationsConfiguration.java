@@ -22,8 +22,14 @@ class OrganizationsConfiguration {
     }
 
     @Bean
-    Team team(OrganizationStore organizations, TeamStore team, Accounts accounts, InviteMailer mailer, UnitOfWork organizationsUnitOfWork,
-              WaitlessProperties properties, Clock clock) {
+    Team team(
+            OrganizationStore organizations,
+            TeamStore team,
+            Accounts accounts,
+            InviteMailer mailer,
+            UnitOfWork organizationsUnitOfWork,
+            WaitlessProperties properties,
+            Clock clock) {
         return new Team(organizations, team, accounts, mailer, organizationsUnitOfWork, properties.webUrl(), clock);
     }
 }

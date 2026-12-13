@@ -157,15 +157,14 @@ class AdminAnalyticsStore {
     void deleteQueuePermanently(String rawCode) {
         String code = normalizeCode(rawCode);
         if (demoCode.equalsIgnoreCase(code)) {
-            throw new DomainException(ErrorCode.INVALID_INPUT, "Cannot delete the demo queue permanently; use demo reset instead");
+            throw new DomainException(
+                    ErrorCode.INVALID_INPUT, "Cannot delete the demo queue permanently; use demo reset instead");
         }
         tx.executeWithoutResult(ignored -> {
             var row = jdbc.sql("select id, organization_id from core.queue where public_code = :code")
                     .param("code", code)
-                    .query((rs, rowNum) -> new UUID[] {
-                        rs.getObject("id", UUID.class),
-                        rs.getObject("organization_id", UUID.class)
-                    })
+                    .query((rs, rowNum) ->
+                            new UUID[] {rs.getObject("id", UUID.class), rs.getObject("organization_id", UUID.class)})
                     .optional()
                     .orElseThrow(() -> new DomainException(ErrorCode.QUEUE_NOT_FOUND, "Unknown queue code"));
             UUID queueId = row[0];
@@ -182,7 +181,9 @@ class AdminAnalyticsStore {
                     .query(Long.class)
                     .single();
             if (remainingQueues == 0 && members == 0) {
-                jdbc.sql("delete from core.organization where id = :org").param("org", orgId).update();
+                jdbc.sql("delete from core.organization where id = :org")
+                        .param("org", orgId)
+                        .update();
             }
         });
     }
@@ -400,14 +401,16 @@ class AdminAnalyticsStore {
                 pendingInvites);
     }
 
-    AdminLocationItem createLocation(UUID orgId, String rawName, @Nullable String rawTimeZone, @Nullable String rawLanguage) {
+    AdminLocationItem createLocation(
+            UUID orgId, String rawName, @Nullable String rawTimeZone, @Nullable String rawLanguage) {
         String name = normalizeName(rawName);
         String timeZone = normalizeTimeZone(rawTimeZone);
         String language = normalizeLanguage(rawLanguage);
         boolean orgExists = jdbc.sql("select count(*) from core.organization where id = :id")
-                .param("id", orgId)
-                .query(Long.class)
-                .single() > 0;
+                        .param("id", orgId)
+                        .query(Long.class)
+                        .single()
+                > 0;
         if (!orgExists) {
             throw new DomainException(ErrorCode.ORGANIZATION_NOT_FOUND, "Organization not found");
         }
@@ -427,7 +430,8 @@ class AdminAnalyticsStore {
         return new AdminLocationItem(id.toString(), name, timeZone, language, 0L, createdAt);
     }
 
-    AdminLocationItem updateLocation(UUID locationId, @Nullable String rawName, @Nullable String rawTimeZone, @Nullable String rawLanguage) {
+    AdminLocationItem updateLocation(
+            UUID locationId, @Nullable String rawName, @Nullable String rawTimeZone, @Nullable String rawLanguage) {
         record CurrentLocation(String name, String timeZone, String language, long queueCount, String createdAt) {}
         var current = jdbc.sql("""
                 select
@@ -459,7 +463,8 @@ class AdminAnalyticsStore {
                 .param("lang", language)
                 .param("id", locationId)
                 .update();
-        return new AdminLocationItem(locationId.toString(), name, timeZone, language, current.queueCount(), current.createdAt());
+        return new AdminLocationItem(
+                locationId.toString(), name, timeZone, language, current.queueCount(), current.createdAt());
     }
 
     String deleteLocation(UUID locationId) {
@@ -474,10 +479,12 @@ class AdminAnalyticsStore {
                     .query(Long.class)
                     .single();
             if (queueCount > 0) {
-                throw new DomainException(ErrorCode.INVALID_INPUT,
-                        "Delete all queues in this location before removing it");
+                throw new DomainException(
+                        ErrorCode.INVALID_INPUT, "Delete all queues in this location before removing it");
             }
-            jdbc.sql("delete from core.location where id = :id").param("id", locationId).update();
+            jdbc.sql("delete from core.location where id = :id")
+                    .param("id", locationId)
+                    .update();
             return name;
         });
     }
@@ -491,14 +498,16 @@ class AdminAnalyticsStore {
         }
         String email = rawEmail.strip().toLowerCase(Locale.ROOT);
         boolean orgExists = jdbc.sql("select count(*) from core.organization where id = :id")
-                .param("id", orgId)
-                .query(Long.class)
-                .single() > 0;
+                        .param("id", orgId)
+                        .query(Long.class)
+                        .single()
+                > 0;
         if (!orgExists) {
             throw new DomainException(ErrorCode.ORGANIZATION_NOT_FOUND, "Organization not found");
         }
         record AccountRow(UUID id, String email, @Nullable String name, boolean suspended) {}
-        var account = jdbc.sql("select id, email, name, (suspended_at is not null) as suspended from core.account where email = :email")
+        var account = jdbc.sql(
+                        "select id, email, name, (suspended_at is not null) as suspended from core.account where email = :email")
                 .param("email", email)
                 .query((rs, rowNum) -> new AccountRow(
                         rs.getObject("id", UUID.class),
@@ -508,11 +517,13 @@ class AdminAnalyticsStore {
                 .optional()
                 .orElseThrow(() -> new DomainException(ErrorCode.MEMBER_NOT_FOUND, "Account not found"));
 
-        boolean alreadyMember = jdbc.sql("select count(*) from core.membership where organization_id = :org and account_id = :acc")
-                .param("org", orgId)
-                .param("acc", account.id())
-                .query(Long.class)
-                .single() > 0;
+        boolean alreadyMember =
+                jdbc.sql("select count(*) from core.membership where organization_id = :org and account_id = :acc")
+                                .param("org", orgId)
+                                .param("acc", account.id())
+                                .query(Long.class)
+                                .single()
+                        > 0;
         if (alreadyMember) {
             throw new DomainException(ErrorCode.ALREADY_MEMBER, "This account is already a member");
         }
@@ -528,12 +539,7 @@ class AdminAnalyticsStore {
                 .query((rs, rowNum) -> rs.getTimestamp("created_at").toInstant().toString())
                 .single();
         return new AdminOrgMemberItem(
-                account.id().toString(),
-                account.email(),
-                account.name(),
-                role,
-                account.suspended(),
-                joinedAt);
+                account.id().toString(), account.email(), account.name(), role, account.suspended(), joinedAt);
     }
 
     String updateMemberRole(UUID orgId, UUID accountId, @Nullable Role role) {
@@ -585,7 +591,8 @@ class AdminAnalyticsStore {
     }
 
     private void requireNotLastOwner(UUID orgId) {
-        long ownerCount = jdbc.sql("select count(*) from core.membership where organization_id = :org and role = 'OWNER'")
+        long ownerCount = jdbc.sql(
+                        "select count(*) from core.membership where organization_id = :org and role = 'OWNER'")
                 .param("org", orgId)
                 .query(Long.class)
                 .single();
@@ -619,10 +626,11 @@ class AdminAnalyticsStore {
                     select count(*) from core.queue
                     where organization_id = :org and public_code = :demoCode
                     """)
-                    .param("org", orgId)
-                    .param("demoCode", demoCode)
-                    .query(Long.class)
-                    .single() > 0;
+                            .param("org", orgId)
+                            .param("demoCode", demoCode)
+                            .query(Long.class)
+                            .single()
+                    > 0;
             if (ownsDemo) {
                 throw new DomainException(ErrorCode.INVALID_INPUT, "Cannot delete the demo organization");
             }
@@ -634,10 +642,18 @@ class AdminAnalyticsStore {
             for (UUID qid : queueIds) {
                 deleteQueueRows(qid);
             }
-            jdbc.sql("delete from core.invite where organization_id = :org").param("org", orgId).update();
-            jdbc.sql("delete from core.location where organization_id = :org").param("org", orgId).update();
-            jdbc.sql("delete from core.membership where organization_id = :org").param("org", orgId).update();
-            jdbc.sql("delete from core.organization where id = :org").param("org", orgId).update();
+            jdbc.sql("delete from core.invite where organization_id = :org")
+                    .param("org", orgId)
+                    .update();
+            jdbc.sql("delete from core.location where organization_id = :org")
+                    .param("org", orgId)
+                    .update();
+            jdbc.sql("delete from core.membership where organization_id = :org")
+                    .param("org", orgId)
+                    .update();
+            jdbc.sql("delete from core.organization where id = :org")
+                    .param("org", orgId)
+                    .update();
             return orgName;
         });
     }
@@ -715,9 +731,10 @@ class AdminAnalyticsStore {
 
     int revokeSessions(UUID accountId) {
         boolean exists = jdbc.sql("select count(*) from core.account where id = :id")
-                .param("id", accountId)
-                .query(Long.class)
-                .single() > 0;
+                        .param("id", accountId)
+                        .query(Long.class)
+                        .single()
+                > 0;
         if (!exists) {
             throw new DomainException(ErrorCode.MEMBER_NOT_FOUND, "Account not found");
         }
@@ -762,13 +779,27 @@ class AdminAnalyticsStore {
     }
 
     private void deleteQueueRows(UUID queueId) {
-        jdbc.sql("delete from notifications.push_subscription where queue_id = :id").param("id", queueId).update();
-        jdbc.sql("delete from notifications.queue_cursor where queue_id = :id").param("id", queueId).update();
-        jdbc.sql("delete from core.queue_desk where queue_id = :id").param("id", queueId).update();
-        jdbc.sql("delete from core.display where queue_id = :id").param("id", queueId).update();
-        jdbc.sql("delete from core.ticket where queue_id = :id").param("id", queueId).update();
-        jdbc.sql("delete from core.service_day_counter where queue_id = :id").param("id", queueId).update();
-        jdbc.sql("delete from core.idempotency_key where scope like :scope").param("scope", "%:" + queueId).update();
+        jdbc.sql("delete from notifications.push_subscription where queue_id = :id")
+                .param("id", queueId)
+                .update();
+        jdbc.sql("delete from notifications.queue_cursor where queue_id = :id")
+                .param("id", queueId)
+                .update();
+        jdbc.sql("delete from core.queue_desk where queue_id = :id")
+                .param("id", queueId)
+                .update();
+        jdbc.sql("delete from core.display where queue_id = :id")
+                .param("id", queueId)
+                .update();
+        jdbc.sql("delete from core.ticket where queue_id = :id")
+                .param("id", queueId)
+                .update();
+        jdbc.sql("delete from core.service_day_counter where queue_id = :id")
+                .param("id", queueId)
+                .update();
+        jdbc.sql("delete from core.idempotency_key where scope like :scope")
+                .param("scope", "%:" + queueId)
+                .update();
         jdbc.sql("delete from core.queue where id = :id").param("id", queueId).update();
     }
 
@@ -914,10 +945,8 @@ class AdminAnalyticsStore {
                 limit 10
                 """)
                 .param("days", days)
-                .query((rs, rowNum) -> new TopPath(
-                        rs.getString("path"),
-                        rs.getLong("views"),
-                        rs.getLong("unique_visitors")))
+                .query((rs, rowNum) ->
+                        new TopPath(rs.getString("path"), rs.getLong("views"), rs.getLong("unique_visitors")))
                 .list();
     }
 
@@ -1007,7 +1036,8 @@ class AdminAnalyticsStore {
         return SUPPORTED_LANGUAGES.stream()
                 .filter(tag -> tag.equalsIgnoreCase(raw.strip()))
                 .findFirst()
-                .orElseThrow(() -> new DomainException(ErrorCode.INVALID_INPUT, "Language must be one of " + SUPPORTED_LANGUAGES));
+                .orElseThrow(() ->
+                        new DomainException(ErrorCode.INVALID_INPUT, "Language must be one of " + SUPPORTED_LANGUAGES));
     }
 
     private static String normalizeCode(String code) {

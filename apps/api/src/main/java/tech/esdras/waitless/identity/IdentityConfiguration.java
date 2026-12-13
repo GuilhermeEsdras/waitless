@@ -15,7 +15,12 @@ import tech.esdras.waitless.identity.application.SignInTokenStore;
 class IdentityConfiguration {
 
     @Bean
-    SignIn signIn(AccountStore accounts, SignInTokenStore tokens, SignInMailer mailer, WaitlessProperties properties, Clock clock) {
+    SignIn signIn(
+            AccountStore accounts,
+            SignInTokenStore tokens,
+            SignInMailer mailer,
+            WaitlessProperties properties,
+            Clock clock) {
         return new SignIn(accounts, tokens, mailer, properties.webUrl(), clock);
     }
 

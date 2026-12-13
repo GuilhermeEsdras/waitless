@@ -14,7 +14,8 @@ public class WaitlessApplication {
 
     static {
         // Avro only (de)serializes classes from trusted packages: our generated event contracts.
-        System.setProperty("org.apache.avro.SERIALIZABLE_PACKAGES",
+        System.setProperty(
+                "org.apache.avro.SERIALIZABLE_PACKAGES",
                 "java.lang,java.util,java.math,java.time,tech.esdras.waitless.contracts.events");
     }
 

@@ -12,7 +12,8 @@ final class ResendMailSender implements MailSender {
     private final String from;
 
     ResendMailSender(String from, String apiKey) {
-        this.http = RestClient.builder().baseUrl("https://api.resend.com")
+        this.http = RestClient.builder()
+                .baseUrl("https://api.resend.com")
                 .defaultHeader("Authorization", "Bearer " + apiKey)
                 .build();
         this.from = from;
@@ -20,7 +21,8 @@ final class ResendMailSender implements MailSender {
 
     @Override
     public void send(OutgoingEmail email) {
-        http.post().uri("/emails")
+        http.post()
+                .uri("/emails")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of(
                         "from", from,

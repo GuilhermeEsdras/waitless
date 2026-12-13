@@ -61,8 +61,7 @@ class InsightsConfiguration {
     @Bean
     @SuppressWarnings("removal")
     StreamsBuilderFactoryBean insightsStreamsFactory(
-            KafkaProperties kafkaProperties,
-            ObjectProvider<KafkaConnectionDetails> connectionDetailsProvider) {
+            KafkaProperties kafkaProperties, ObjectProvider<KafkaConnectionDetails> connectionDetailsProvider) {
         Map<String, Object> props = new HashMap<>(kafkaProperties.buildStreamsProperties());
         var connectionDetails = connectionDetailsProvider.getIfAvailable();
         var bootstrapServers = connectionDetails != null
@@ -73,13 +72,16 @@ class InsightsConfiguration {
         }
 
         String appId = kafkaProperties.getStreams().getApplicationId();
-        props.putIfAbsent(StreamsConfig.APPLICATION_ID_CONFIG, appId != null && !appId.isBlank() ? appId : "waitless-insights");
+        props.putIfAbsent(
+                StreamsConfig.APPLICATION_ID_CONFIG, appId != null && !appId.isBlank() ? appId : "waitless-insights");
         props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
         props.put(StreamsConfig.NUM_STREAM_THREADS_CONFIG, 1);
         props.put(StreamsConfig.STATESTORE_CACHE_MAX_BYTES_CONFIG, 0L);
         props.put(StreamsConfig.COMMIT_INTERVAL_MS_CONFIG, 1_000L);
-        props.putIfAbsent(StreamsConfig.STATE_DIR_CONFIG,
-                Path.of(System.getProperty("java.io.tmpdir"), "waitless-streams-" + UUID.randomUUID()).toString());
+        props.putIfAbsent(
+                StreamsConfig.STATE_DIR_CONFIG,
+                Path.of(System.getProperty("java.io.tmpdir"), "waitless-streams-" + UUID.randomUUID())
+                        .toString());
 
         var eventSerde = new SpecificAvroSerde<QueueEvent>();
         eventSerde.configure(props, false);

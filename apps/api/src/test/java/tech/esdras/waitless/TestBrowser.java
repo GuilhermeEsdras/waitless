@@ -29,7 +29,8 @@ public class TestBrowser {
     }
 
     private final CookieManager cookies = new CookieManager(null, CookiePolicy.ACCEPT_ALL);
-    private final HttpClient http = HttpClient.newBuilder().cookieHandler(cookies).build();
+    private final HttpClient http =
+            HttpClient.newBuilder().cookieHandler(cookies).build();
     private final int port;
     private final JsonMapper json;
     private @Nullable String csrf;
@@ -60,7 +61,9 @@ public class TestBrowser {
     }
 
     public List<String> cookieNames() {
-        return cookies.getCookieStore().getCookies().stream().map(HttpCookie::getName).toList();
+        return cookies.getCookieStore().getCookies().stream()
+                .map(HttpCookie::getName)
+                .toList();
     }
 
     public void refreshCsrf() throws IOException, InterruptedException {

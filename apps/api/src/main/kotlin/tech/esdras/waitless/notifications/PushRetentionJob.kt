@@ -6,8 +6,9 @@ import org.springframework.stereotype.Component
 
 /** Forgets Web Push subscriptions and applied events older than 24 hours. */
 @Component
-class PushRetentionJob(private val service: NotificationService) {
-
+class PushRetentionJob(
+    private val service: NotificationService,
+) {
     private val log = LoggerFactory.getLogger(javaClass)
 
     @Scheduled(fixedDelayString = "\${waitless.retention.interval:PT1H}", initialDelayString = "\${waitless.retention.initial-delay:PT5M}")

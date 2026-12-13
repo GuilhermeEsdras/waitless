@@ -35,7 +35,8 @@ public class RateLimiter {
         }
         String ip = clientIp(request);
         if (!allow("queue-create:" + ip, config.queuesPerHour(), LONGEST_WINDOW, Instant.now())) {
-            throw new DomainException(ErrorCode.RATE_LIMITED, "Too many queues created from this address. Try again later.");
+            throw new DomainException(
+                    ErrorCode.RATE_LIMITED, "Too many queues created from this address. Try again later.");
         }
     }
 
@@ -47,7 +48,8 @@ public class RateLimiter {
         }
         String ip = clientIp(request);
         if (!allow("ticket-take:" + ip, config.ticketsPerMinute(), Duration.ofMinutes(1), Instant.now())) {
-            throw new DomainException(ErrorCode.RATE_LIMITED, "Too many tickets requested. Wait a moment and try again.");
+            throw new DomainException(
+                    ErrorCode.RATE_LIMITED, "Too many tickets requested. Wait a moment and try again.");
         }
     }
 
@@ -75,8 +77,10 @@ public class RateLimiter {
     }
 
     void forgetQuietSince(Instant cutoff) {
-        buckets.forEach((key, ignored) -> buckets.computeIfPresent(key,
-                (same, timestamps) -> timestamps.isEmpty() || timestamps.peekLast().isBefore(cutoff) ? null : timestamps));
+        buckets.forEach((key, ignored) -> buckets.computeIfPresent(
+                key,
+                (same, timestamps) ->
+                        timestamps.isEmpty() || timestamps.peekLast().isBefore(cutoff) ? null : timestamps));
     }
 
     int trackedAddresses() {

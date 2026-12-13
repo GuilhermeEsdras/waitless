@@ -52,7 +52,9 @@ class AuthController {
     record SessionView(@Nullable AccountView account, String csrfToken, boolean google) {}
 
     @GetMapping("/session")
-    SessionView session(@Parameter(hidden = true) @Nullable Authentication authentication, @Parameter(hidden = true) CsrfToken csrf) {
+    SessionView session(
+            @Parameter(hidden = true) @Nullable Authentication authentication,
+            @Parameter(hidden = true) CsrfToken csrf) {
         var account = authentication != null && authentication.getPrincipal() instanceof AccountPrincipal principal
                 ? signIn.account(principal.accountId()).map(this::view).orElse(null)
                 : null;
@@ -67,24 +69,39 @@ class AuthController {
     }
 
     @PostMapping("/magic-link/verify")
-    SessionView verify(@RequestBody VerifyRequest request, @Parameter(hidden = true) CsrfToken csrf,
-                       HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+    SessionView verify(
+            @RequestBody VerifyRequest request,
+            @Parameter(hidden = true) CsrfToken csrf,
+            HttpServletRequest httpRequest,
+            HttpServletResponse httpResponse) {
         var account = signIn.verifyLink(request.token());
         sessions.signIn(account, httpRequest, httpResponse);
-        audit.record("ACCOUNT_SIGN_IN", account.email().value(), "magic-link",
-                "ACCOUNT", account.id().toString(), account.email().value(), null, httpRequest);
+        audit.record(
+                "ACCOUNT_SIGN_IN",
+                account.email().value(),
+                "magic-link",
+                "ACCOUNT",
+                account.id().toString(),
+                account.email().value(),
+                null,
+                httpRequest);
         return new SessionView(view(account), csrf.getToken(), google);
     }
 
     @PostMapping("/sign-out")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void signOut(@Parameter(hidden = true) @Nullable Authentication authentication,
-                 HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+    void signOut(
+            @Parameter(hidden = true) @Nullable Authentication authentication,
+            HttpServletRequest httpRequest,
+            HttpServletResponse httpResponse) {
         sessions.signOut(httpRequest, httpResponse, authentication);
     }
 
     private AccountView view(Account account) {
-        return new AccountView(account.id().toString(), account.email().value(), account.name(),
+        return new AccountView(
+                account.id().toString(),
+                account.email().value(),
+                account.name(),
                 properties.isAdmin(account.email().value()));
     }
 }

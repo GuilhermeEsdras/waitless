@@ -41,7 +41,8 @@ final class ServiceTimeTracker {
         this(0L, 0.0, 0, new LinkedHashMap<>());
     }
 
-    private ServiceTimeTracker(long lastSequence, double ewmaSeconds, int sampleCount, LinkedHashMap<String, Long> calledAtMillis) {
+    private ServiceTimeTracker(
+            long lastSequence, double ewmaSeconds, int sampleCount, LinkedHashMap<String, Long> calledAtMillis) {
         this.lastSequence = lastSequence;
         this.ewmaSeconds = ewmaSeconds;
         this.sampleCount = sampleCount;
@@ -126,7 +127,8 @@ final class ServiceTimeTracker {
             if (value == null) {
                 return null;
             }
-            try (var out = new ByteArrayOutputStream(); var data = new DataOutputStream(out)) {
+            try (var out = new ByteArrayOutputStream();
+                    var data = new DataOutputStream(out)) {
                 data.writeLong(value.lastSequence);
                 data.writeDouble(value.ewmaSeconds);
                 data.writeInt(value.sampleCount);

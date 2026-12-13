@@ -50,6 +50,8 @@ class JdbcSignInTokenStore implements SignInTokenStore {
 
     @Override
     public void deleteAll(Email email) {
-        jdbc.sql("delete from sign_in_token where email = :email").param("email", email.value()).update();
+        jdbc.sql("delete from sign_in_token where email = :email")
+                .param("email", email.value())
+                .update();
     }
 }

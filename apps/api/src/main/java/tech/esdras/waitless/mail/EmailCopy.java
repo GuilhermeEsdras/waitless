@@ -37,14 +37,21 @@ public final class EmailCopy {
 
     /** Unknown or missing language tags fall back to English, the source language. */
     public static String language(String tag) {
-        return LANGUAGES.stream().filter(language -> language.equalsIgnoreCase(tag)).findFirst().orElse("en");
+        return LANGUAGES.stream()
+                .filter(language -> language.equalsIgnoreCase(tag))
+                .findFirst()
+                .orElse("en");
     }
 
     /** Reads {@code email.<prefix>Subject}, {@code ...Title}, {@code ...Body}, {@code ...Button} and {@code ...Footer}. */
     public Template template(String language, String prefix, Map<String, String> values) {
         var email = emails.get(language(language));
-        return new Template(fill(email, prefix + "Subject", values), fill(email, prefix + "Title", values),
-                fill(email, prefix + "Body", values), fill(email, prefix + "Button", values), fill(email, prefix + "Footer", values));
+        return new Template(
+                fill(email, prefix + "Subject", values),
+                fill(email, prefix + "Title", values),
+                fill(email, prefix + "Body", values),
+                fill(email, prefix + "Button", values),
+                fill(email, prefix + "Footer", values));
     }
 
     /** One phrase from the {@code email} messages, like a role's name. */
@@ -65,7 +72,13 @@ public final class EmailCopy {
                 <tr><td style="padding-top:28px"><a href="%s" style="display:inline-block;background:#2f4ae0;color:#ffffff;text-decoration:none;font-weight:600;font-size:16px;padding:14px 28px;border-radius:999px">%s</a></td></tr>
                 <tr><td style="padding-top:28px;font-size:13px;line-height:1.5;color:#4a5468">%s</td></tr>
                 </table></td></tr></table></body></html>
-                """.formatted(language(language), esc(copy.title()), esc(copy.body()), esc(link), esc(copy.button()), esc(copy.footer()));
+                """.formatted(
+                        language(language),
+                        esc(copy.title()),
+                        esc(copy.body()),
+                        esc(link),
+                        esc(copy.button()),
+                        esc(copy.footer()));
         return new OutgoingEmail(to, copy.subject(), text, html);
     }
 
