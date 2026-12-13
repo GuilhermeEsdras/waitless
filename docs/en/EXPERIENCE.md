@@ -54,7 +54,7 @@ carries information.
 |---|---|---|
 | Hover, press, enter states, staggers, reveals, color changes | CSS keyframes and transitions, `@starting-style`, scroll-driven animations (`animation-timeline: view()` behind `@supports`) | Everywhere, zero JavaScript. All of it lives in `app/motion.css` |
 | The line moving one step | Web Animations API on the dot row | Ticket page, join page |
-| Changing numbers | NumberFlow | Ticket page, staff console, dashboard, landing live board |
+| Changing numbers | NumberFlow | Ticket page, dashboard, landing live board. The console tab uses the CSS roll-in animation |
 | Scroll story, pinned "How it works" | GSAP + ScrollTrigger (`lib/gsap.ts`) | **Landing only**, dynamically imported after first paint. Sections render server side in their final state, so nothing is hidden if the script never loads |
 | Hero line | Three.js: one `Points` mesh, all motion in a vertex shader driven by a few uniforms (`components/landing/scene.ts`) | **Landing hero only**, imported on idle after the load event. Skipped under reduced motion, Save-Data or without WebGL2; the CSS dot grid stays as the fallback. Renders only while the hero is on screen and the tab is visible, halves its frame rate and pixel ratio on low-power devices |
 | Site menu | Native `<dialog>` with `showModal()`: focus trap, Escape and an inert page for free; CSS-only motion with `@starting-style` and `allow-discrete` | Every page with the full header |
@@ -88,7 +88,7 @@ The cobalt "you're up" flood turns everything over it white, in either theme.
 ## Performance budget
 
 Measured on a mid-range Android over 4G (Lighthouse "Moto G Power" profile). The JavaScript column is
-what the page adds on top of the React and Next.js runtime that every page shares (about 182 KB).
+what the page adds on top of the React and Next.js runtime that every page shares (about 180 KB).
 
 | Page | JS (gzip, first load) | LCP | INP | CLS |
 |---|---|---|---|---|

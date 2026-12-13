@@ -1,6 +1,5 @@
 "use client";
 
-import NumberFlow from "@number-flow/react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -305,7 +304,10 @@ export default function ConsolePage() {
                       value: "waiting",
                       label: (
                         <>
-                          {t("waitingList")} <NumberFlow value={data.waiting.length} className="tabular-nums" />
+                          {t("waitingList")}{" "}
+                          <span key={data.waiting.length} className="roll-in inline-block tabular-nums">
+                            {data.waiting.length}
+                          </span>
                         </>
                       ),
                     },
