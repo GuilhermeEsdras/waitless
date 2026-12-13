@@ -283,7 +283,7 @@ export function StatusView() {
             >
               <div className="grid gap-2">
                 <p className="text-sm font-medium">{badge.title}</p>
-                {/* Plain img preserves exact vector crispness for SVG badges. */}
+                {/* oxlint-disable-next-line nextjs/no-img-element -- a plain img keeps the SVG badge crisp. */}
                 <img src={badge.src} alt={badge.title} height={20} className="h-5 w-auto" />
               </div>
               <button

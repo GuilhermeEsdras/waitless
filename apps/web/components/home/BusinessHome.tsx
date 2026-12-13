@@ -123,7 +123,7 @@ export function BusinessHome({
         </div>
 
         {activeTickets.length > 0 && (
-          <section role="region" aria-label={ta("region")} className="mt-7 grid gap-2.5">
+          <section aria-label={ta("region")} className="mt-7 grid gap-2.5">
             <p className="font-mono text-xs tracking-[0.16em] text-fg-muted uppercase">{th("activeTicketsTitle")}</p>
             {activeTickets.map((ticket) => {
               const called = ticket.status === "CALLED";

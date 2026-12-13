@@ -86,7 +86,7 @@ export function RecentActivity({
     if (tick === firstTick.current) return;
     void loadFirst();
     // Only a new tick refreshes; a filter change already loads above.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [tick]);
 
   async function loadMore() {

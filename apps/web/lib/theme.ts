@@ -4,8 +4,7 @@ import { useSyncExternalStore } from "react";
 
 import { THEME_EVENT, THEME_KEY, type Theme, type ThemePref } from "./theme-script";
 
-export { THEME_EVENT };
-export type { Theme, ThemePref };
+export type { ThemePref };
 
 declare global {
   interface Window {

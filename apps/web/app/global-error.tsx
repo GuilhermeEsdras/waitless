@@ -139,6 +139,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
             >
               {copy.retry}
             </button>
+            {/* oxlint-disable-next-line nextjs/no-html-link-for-pages -- the app crashed, so leave with a full page load. */}
             <a
               href="/waitless"
               className="wl-quiet"

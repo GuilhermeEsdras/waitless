@@ -11,8 +11,9 @@ export function Mark({
   return (
     <svg
       viewBox="0 0 96 96"
-      role="img"
-      aria-label={label}
+      role={label ? "img" : undefined}
+      aria-label={label || undefined}
+      aria-hidden={label ? undefined : true}
       className={`${animated ? "mark-draw" : ""} ${className ?? ""}`}
     >
       <path
