@@ -13,7 +13,7 @@ defaults:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -32,4 +32,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:messages
       - run: pnpm typecheck
-      - run: pnpm build
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm lint:contract
+      - run: pnpm lint:unused
+      # Unit tests, then every design system story in a real browser, in both themes.
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test
+      # What Vercel runs: the design system, then the site.
+      - run: pnpm vercel-build
