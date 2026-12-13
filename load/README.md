@@ -52,6 +52,21 @@ ticket rose to 772 ms, still with no errors. After a minute of rest, the same pr
 19 ms, so nothing builds up over time. The exact cause is not isolated: the whole stack and the load
 share one fanless laptop.
 
+**The production image in a small container**
+
+The same rush against the image built from `apps/api/Dockerfile`, with 512 MB of memory. The database,
+Kafka and k6 run outside that limit.
+
+| CPU | People/s | Take a ticket, median | p95 | Failed |
+|---|---|---|---|---|
+| 0.5 | 20 (10 desks) | 6 ms | 15 ms | 0 of 8,486 |
+| 0.1, warm | 2 (2 desks) | 1.0 s | 3.3 s | 0 of 612 |
+| 0.1, just started | 2 (2 desks) | 8.0 s | 16.3 s | 2 of 479 |
+| 0.1 | 5 (2 desks) | 13.0 s | 30.8 s | 115 of 786 |
+
+Memory was never the limit: about 355 MB at 20 people a second. CPU is. Half a core serves a busy
+place with room to spare, and a tenth of a core handles about nine requests a second.
+
 ## What the load found
 
 Every one of these passed the functional tests. Each now has a fix, and where it can be tested in

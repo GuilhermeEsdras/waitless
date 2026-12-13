@@ -112,6 +112,13 @@ instead of waiting or failing.
 "Take a ticket" and "call next" accept an `Idempotency-Key`. A double tap or a retry on a bad
 connection returns the first answer instead of creating a second ticket.
 
+### A limit that fits a full room
+
+Taking a ticket needs no account, so it is limited per address: 120 a minute. Everyone on a venue's
+Wi-Fi shares one address, so a page that reaches the limit says the room is crowded and tries again
+by itself with the same idempotency key. The address comes from the header the edge proxy overwrites,
+never from `X-Forwarded-For`, which any client can make up.
+
 ## Events
 
 ### Contract
