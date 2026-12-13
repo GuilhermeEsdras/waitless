@@ -75,22 +75,50 @@ jobs:
     if: ${{ needs.changes.outputs.e2e == 'true' }}
     uses: ./.github/workflows/e2e.yml
 
+  # Conventional Commits, the same rules as the local commit-msg hook.
+  commits:
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          package_json_file: apps/web/package.json
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: apps/web
+      - run: pnpm exec commitlint --from "$BASE" --to "$HEAD" --verbose
+        working-directory: apps/web
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+
   ci-ok:
     name: ci-ok
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    needs: [changes, api, web, e2e]
+    needs: [changes, commits, api, web, e2e]
     if: always()
     steps:
       - name: Verify required CI outcomes
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
+          COMMITS_RESULT: ${{ needs.commits.result }}
           API_RESULT: ${{ needs.api.result }}
           WEB_RESULT: ${{ needs.web.result }}
           E2E_RESULT: ${{ needs.e2e.result }}
         run: |
           for job_result in \
             "changes:$CHANGES_RESULT" \
+            "commits:$COMMITS_RESULT" \
             "api:$API_RESULT" \
             "web:$WEB_RESULT" \
             "e2e:$E2E_RESULT"; do
