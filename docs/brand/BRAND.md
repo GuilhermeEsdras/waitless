@@ -93,6 +93,7 @@ One accent, cool neutrals. Waiting rooms are noisy; the interface is the quiet p
 | **Cobalt** | `#2f4ae0` | **The one accent**: primary actions, links and the "your turn" state |
 | Cobalt Lift | `#7b8fff` | Cobalt on dark surfaces (6.3:1 on Ink) |
 | Danger | `#c8323c` | Errors and destructive actions only |
+| Danger Lift | `#f2707a` | Danger on dark surfaces (5.9:1 on the dark surface) |
 
 **Cobalt means "act now".** A ticket turns fully cobalt when it is called, the TV board flashes
 cobalt behind the number being called, and the primary button is cobalt. If something is cobalt

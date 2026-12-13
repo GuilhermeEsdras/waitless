@@ -29,7 +29,10 @@ export function Ticket({
       {/* "You're up": a flash of light spreads from the number. Keyed so it plays on every call. */}
       {state === "called" && <span key={number} className="ticket-flash" aria-hidden />}
       <div className="relative px-7 pt-6 pb-6">
-        <div className="text-sm font-medium opacity-80">{top}</div>
+        {/* A closed ticket is already muted; fading it more would drop below the contrast floor. */}
+        <div className={`text-sm font-medium ${state === "waiting" || state === "called" ? "opacity-80" : ""}`}>
+          {top}
+        </div>
         <div
           key={number}
           className={`ticket-number pop-in mt-3 ${size === "lg" ? "text-[clamp(6rem,30vw,12rem)]" : "text-[clamp(5rem,24vw,9rem)]"}`}
