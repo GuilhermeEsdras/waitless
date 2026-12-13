@@ -5,12 +5,23 @@
   "packageManager": "pnpm@10.22.0",
   "scripts": {
     "generate": "node scripts/tokens.mjs && openapi-typescript ../../contracts/openapi/waitless-api.yaml -o lib/api-schema.ts --root-types --root-types-no-schema-prefix -q && node scripts/build-sw.mjs",
+    "prepare": "node scripts/tokens.mjs && (lefthook install || true)",
     "predev": "pnpm generate",
     "dev": "next dev",
     "prebuild": "pnpm generate",
     "build": "next build",
     "start": "next start",
+    "vercel-build": "pnpm build:design-system && pnpm build",
+    "design-system": "pnpm generate && storybook dev -p 6006 --no-open",
+    "build:design-system": "pnpm generate && rm -rf public/design-system storybook-static && storybook build -o storybook-static --quiet && mv storybook-static public/design-system",
     "typecheck": "pnpm generate && tsc --noEmit",
+    "lint": "oxlint",
+    "lint:contract": "redocly lint --config ../../contracts/openapi/redocly.yaml ../../contracts/openapi/waitless-api.yaml",
+    "lint:unused": "knip",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
     "check:messages": "node scripts/check-messages.mjs",
     "test:e2e": "playwright test"
   },
@@ -25,17 +36,39 @@
     "three": "0.187.0"
   },
   "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
     "@playwright/test": "1.65.2",
+    "@redocly/cli": "2.91.0",
+    "@storybook/addon-a11y": "11.0.5",
+    "@storybook/addon-docs": "11.0.5",
+    "@storybook/addon-vitest": "11.0.5",
+    "@storybook/nextjs-vite": "11.0.5",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.10.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
+    "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
     "esbuild": "0.28.2",
+    "happy-dom": "21.0.4",
+    "knip": "6.55.0",
+    "lefthook": "2.3.2",
     "openapi-typescript": "7.13.0",
+    "oxlint": "1.97.0",
+    "prettier": "3.10.2",
+    "prettier-plugin-tailwindcss": "0.8.1",
     "serwist": "9.6.0",
-    "sharp": "0.35.6",
+    "storybook": "11.0.5",
     "tailwindcss": "4.3.5",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  },
+  "pnpm": {
+    "ignoredBuiltDependencies": [
+      "lefthook"
+    ]
   }
 }

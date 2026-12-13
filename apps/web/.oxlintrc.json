@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "react", "jsx-a11y", "nextjs"],
+  "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
+  "options": { "reportUnusedDisableDirectives": "error" },
+  "env": { "browser": true, "node": true, "es2024": true },
+  "ignorePatterns": ["lib/api-schema.ts", "public", "next-env.d.ts", "storybook-static"],
+  "rules": {
+    "eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_", "ignoreRestSiblings": true }],
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    "jsx-a11y/label-has-associated-control": ["error", { "depth": 4 }],
+    "jsx-a11y/control-has-associated-label": [
+      "error",
+      { "ignoreElements": ["audio", "canvas", "embed", "input", "option", "textarea", "tr", "video"] }
+    ],
+    "react/no-unstable-nested-components": ["error", { "allowAsProps": true }],
+
+    // The automatic JSX runtime needs no React in scope.
+    "react/react-in-jsx-scope": "off",
+    // react-hooks/exhaustive-deps already covers this.
+    "react/exhaustive-effect-dependencies": "off",
+    // Pages load their data in an effect; moving that to a data library is its own change.
+    "react/set-state-in-effect": "off",
+    // Index keys are only used on lists that never reorder.
+    "react/no-array-index-key": "off",
+    // Focus only moves right after someone opens a form by pressing a button.
+    "jsx-a11y/no-autofocus": "off",
+    // role="status" is the live region screen readers support best.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    // toSorted and toReversed are missing on the older phones Waitless supports.
+    "unicorn/no-array-sort": "off",
+    "unicorn/no-array-reverse": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "eslint/no-underscore-dangle": "off",
+    "eslint/no-await-in-loop": "off"
+  }
+}

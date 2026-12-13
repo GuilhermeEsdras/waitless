@@ -1,0 +1,52 @@
+# Git hooks, installed by `pnpm install` in apps/web. They check only what a change touches; CI checks everything.
+# Skip once with LEFTHOOK=0 git commit.
+lefthook: apps/web/node_modules/.bin/lefthook
+
+pre-commit:
+  jobs:
+    - name: format web
+      root: apps/web/
+      glob: "*.{ts,tsx,mjs,js,json,css,mdx}"
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: lint web
+      root: apps/web/
+      glob: "*.{ts,tsx,mjs,js}"
+      run: pnpm exec oxlint {staged_files}
+    - name: format go
+      root: apps/web/
+      glob: "*.go"
+      run: gofmt -w {staged_files}
+      stage_fixed: true
+    - name: messages
+      root: apps/web/
+      glob: "messages/*.json"
+      run: pnpm check:messages
+    - name: contract
+      glob: "contracts/openapi/*"
+      run: cd apps/web && pnpm lint:contract
+    - name: format api
+      glob: "apps/api/src/**/*.{java,kt}"
+      run: ./gradlew :apps:api:spotlessApply --no-configuration-cache --quiet
+      stage_fixed: true
+
+commit-msg:
+  jobs:
+    - name: conventional commit
+      run: apps/web/node_modules/.bin/commitlint --config apps/web/commitlint.config.mjs --edit {1}
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: types
+      root: apps/web/
+      glob: "*.{ts,tsx,json}"
+      run: pnpm typecheck
+    - name: unit tests
+      root: apps/web/
+      glob: "*.{ts,tsx,json}"
+      run: pnpm test:unit
+    - name: unused code
+      root: apps/web/
+      glob: "*.{ts,tsx,mjs,json}"
+      run: pnpm lint:unused

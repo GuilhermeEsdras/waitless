@@ -6,3 +6,6 @@ next-env.d.ts
 .vercel
 test-results/
 playwright-report/
+public/design-system/
+coverage/
+storybook-static/

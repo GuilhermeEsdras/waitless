@@ -1,0 +1,10 @@
+.next
+app/tokens.css
+lib/api-schema.ts
+public
+pnpm-lock.yaml
+next-env.d.ts
+*.go
+*.md
+coverage
+storybook-static
