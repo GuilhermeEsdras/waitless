@@ -4,8 +4,11 @@ import org.springframework.stereotype.Service
 import tech.esdras.waitless.WaitlessProperties
 import tech.esdras.waitless.contracts.events.v1.QueueClosed
 import tech.esdras.waitless.contracts.events.v1.QueueEvent
+import tech.esdras.waitless.contracts.events.v1.QueueOpened
+import tech.esdras.waitless.contracts.events.v1.QueuePaused
 import tech.esdras.waitless.contracts.events.v1.TicketCalled
 import tech.esdras.waitless.contracts.events.v1.TicketCancelled
+import tech.esdras.waitless.contracts.events.v1.TicketIssued
 import tech.esdras.waitless.contracts.events.v1.TicketMarkedNoShow
 import tech.esdras.waitless.contracts.events.v1.TicketRecalled
 import tech.esdras.waitless.contracts.events.v1.TicketServed
@@ -67,13 +70,11 @@ class NotificationService(
     }
 
     fun handle(event: QueueEvent, isRetry: Boolean) {
+        // These three never notify anyone, and they are most of the traffic.
+        if (event.payload is TicketIssued || event.payload is QueueOpened || event.payload is QueuePaused) return
         val queueId = event.queueId
-        if (!isRetry) {
-            val seen = store.lastSequence(queueId)
-            if (seen != null && event.sequence <= seen) {
-                return
-            }
-        }
+        // By event and not by last sequence: an event that arrives late still has someone to notify.
+        if (!isRetry && store.wasApplied(queueId, event.sequence)) return
 
         var retryFailure: RetryableDeliveryException? = null
         when (val payload = event.payload) {
@@ -106,8 +107,10 @@ class NotificationService(
         if (retryFailure != null) {
             throw retryFailure
         }
-        store.advanceCursor(queueId, event.sequence, clock.instant())
+        store.markApplied(queueId, event.sequence, clock.instant())
     }
+
+    fun forgetOldEvents(): Int = store.forgetAppliedBefore(clock.instant().minus(SUBSCRIPTION_RETENTION))
 
     fun purgeStaleSubscriptions(): Int =
         store.deleteOlderThan(clock.instant().minus(SUBSCRIPTION_RETENTION))
