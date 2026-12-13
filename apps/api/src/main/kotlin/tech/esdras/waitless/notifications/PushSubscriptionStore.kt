@@ -40,9 +40,11 @@ interface PushSubscriptionStore {
 
     fun deleteOlderThan(cutoff: Instant): Int
 
-    fun lastSequence(queueId: UUID): Long?
+    fun wasApplied(queueId: UUID, sequence: Long): Boolean
 
-    fun advanceCursor(queueId: UUID, sequence: Long, at: Instant)
+    fun markApplied(queueId: UUID, sequence: Long, at: Instant)
+
+    fun forgetAppliedBefore(cutoff: Instant): Int
 }
 
 @Component
@@ -162,21 +164,19 @@ class JdbcPushSubscriptionStore(private val jdbc: JdbcClient) : PushSubscription
             .param("cutoff", Timestamp.from(cutoff))
             .update()
 
-    override fun lastSequence(queueId: UUID): Long? =
-        jdbc.sql("select last_sequence from notifications.queue_cursor where queue_id = :queueId")
+    override fun wasApplied(queueId: UUID, sequence: Long): Boolean =
+        jdbc.sql("select exists (select 1 from notifications.applied_event where queue_id = :queueId and sequence = :seq)")
             .param("queueId", queueId)
-            .query(Long::class.java)
-            .optional()
-            .orElse(null)
+            .param("seq", sequence)
+            .query(Boolean::class.java)
+            .single()
 
-    override fun advanceCursor(queueId: UUID, sequence: Long, at: Instant) {
+    override fun markApplied(queueId: UUID, sequence: Long, at: Instant) {
         jdbc.sql(
             """
-            insert into notifications.queue_cursor (queue_id, last_sequence, updated_at)
+            insert into notifications.applied_event (queue_id, sequence, applied_at)
             values (:queueId, :seq, :at)
-            on conflict (queue_id) do update set
-                last_sequence = greatest(notifications.queue_cursor.last_sequence, excluded.last_sequence),
-                updated_at = excluded.updated_at
+            on conflict do nothing
             """.trimIndent(),
         )
             .param("queueId", queueId)
@@ -184,6 +184,11 @@ class JdbcPushSubscriptionStore(private val jdbc: JdbcClient) : PushSubscription
             .param("at", Timestamp.from(at))
             .update()
     }
+
+    override fun forgetAppliedBefore(cutoff: Instant): Int =
+        jdbc.sql("delete from notifications.applied_event where applied_at < :cutoff")
+            .param("cutoff", Timestamp.from(cutoff))
+            .update()
 
     private fun map(rs: ResultSet): PushSubscription =
         PushSubscription(

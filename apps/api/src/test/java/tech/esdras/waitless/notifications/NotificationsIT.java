@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.security.SecureRandom;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
@@ -26,6 +27,9 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import tech.esdras.waitless.IntegrationTest;
 import tech.esdras.waitless.TestBrowser;
+import tech.esdras.waitless.contracts.events.v1.QueueEvent;
+import tech.esdras.waitless.contracts.events.v1.TicketRecalled;
+import tech.esdras.waitless.contracts.events.v1.TicketServed;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -193,6 +197,36 @@ class NotificationsIT {
         jdbc.sql("update notifications.push_subscription set created_at = now() - interval '25 hours' where endpoint like '%/push/dlt'")
                 .update();
         assertThat(notifications.purgeStaleSubscriptions()).isGreaterThanOrEqualTo(1);
+    }
+
+    @Test
+    void aCallThatArrivesAfterALaterEventStillNotifiesAndARepeatDoesNot() throws Exception {
+        var client = new TestBrowser(port, json);
+        var created = client.post("/api/queues", Map.of("name", "Swapped Queue", "prefix", "S")).body();
+        var code = created.get("code").asString();
+        var queueId = UUID.fromString(created.get("queueId").asString());
+        var token = client.post("/api/queues/" + code + "/tickets", "{}", "Idempotency-Key", UUID.randomUUID().toString())
+                .body().get("token").asString();
+        subscribe(client, token, "/push/late", "en");
+
+        // Two desks act at once: sequence 1001 reaches Kafka before 1000.
+        notifications.handle(event(queueId, 1001, new TicketServed("S099")), false);
+        var late = event(queueId, 1000, new TicketRecalled("S001", "Desk 1"));
+        notifications.handle(late, false);
+        notifications.handle(late, false);
+
+        assertThat(RECEIVED).extracting(ReceivedPush::path).containsExactly("/push/late");
+    }
+
+    private static QueueEvent event(UUID queueId, long sequence, Object payload) {
+        return QueueEvent.newBuilder()
+                .setEventId(UUID.randomUUID())
+                .setQueueId(queueId)
+                .setOrganizationId(UUID.randomUUID())
+                .setSequence(sequence)
+                .setOccurredAt(Instant.now())
+                .setPayload(payload)
+                .build();
     }
 
     private void subscribe(TestBrowser client, String token, String path, String locale) throws Exception {
