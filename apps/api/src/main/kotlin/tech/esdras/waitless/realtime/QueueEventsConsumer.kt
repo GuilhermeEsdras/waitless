@@ -1,6 +1,8 @@
 package tech.esdras.waitless.realtime
 
+import org.apache.kafka.common.TopicPartition
 import org.springframework.kafka.annotation.KafkaListener
+import org.springframework.kafka.listener.ConsumerSeekAware
 import org.springframework.stereotype.Component
 import tech.esdras.waitless.contracts.events.v1.QueueClosed
 import tech.esdras.waitless.contracts.events.v1.QueueEvent
@@ -14,16 +16,31 @@ import tech.esdras.waitless.contracts.events.v1.TicketRecalled
 import tech.esdras.waitless.contracts.events.v1.TicketServed
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Reads queue events and forwards them to the queue's viewers. Every instance uses its own consumer
  * group, so each one sees every event (a broadcast). Delivery is at least once: an event whose
  * sequence was already forwarded is ignored.
+ *
+ * Joining a new group takes Kafka about three seconds, and the API already takes requests by then.
+ * The first assignment therefore starts at the moment this instance came up, not at the end of the
+ * topic, so a call made right after a restart still reaches every screen.
  */
 @Component
-class QueueEventsConsumer(private val streams: QueueStreams) {
+class QueueEventsConsumer(private val streams: QueueStreams) : ConsumerSeekAware {
 
     private val lastSequence = ConcurrentHashMap<UUID, Long>()
+    private val startedAt = System.currentTimeMillis()
+    private val positioned = AtomicBoolean()
+
+    override fun onPartitionsAssigned(
+        assignments: Map<TopicPartition, Long>,
+        callback: ConsumerSeekAware.ConsumerSeekCallback,
+    ) {
+        // A later rebalance carries on from the committed offsets.
+        if (positioned.compareAndSet(false, true)) callback.seekToTimestamp(assignments.keys, startedAt)
+    }
 
     @KafkaListener(
         topics = ["waitless.queue.events.v1"],
