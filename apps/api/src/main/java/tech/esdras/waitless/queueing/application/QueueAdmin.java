@@ -25,6 +25,8 @@ public final class QueueAdmin {
     /** One letter per queue at a location keeps ticket numbers from two lines apart (A001, B001). */
     public static final int MAX_QUEUES_PER_LOCATION = 26;
     public static final int MAX_CLAIMABLE_CHECKS = 20;
+    public static final int ACTIVITY_PAGE = 20;
+    public static final int MAX_DAYS = 31;
 
     private final QueueStore queues;
     private final QueueReads reads;
@@ -46,9 +48,7 @@ public final class QueueAdmin {
     public record Claimable(String code, String name) {}
 
     public List<QueueReads.QueueSummary> queues(UUID accountId, UUID organizationId) {
-        if (organizations.roleOf(organizationId, accountId).isEmpty()) {
-            throw new DomainException(ErrorCode.ORGANIZATION_NOT_FOUND, "Organization not found");
-        }
+        requireMember(accountId, organizationId);
         return reads.inOrganization(organizationId);
     }
 
@@ -94,11 +94,22 @@ public final class QueueAdmin {
         });
     }
 
-    public List<QueueReads.ActivityItem> recentActivity(UUID accountId, UUID organizationId) {
-        if (organizations.roleOf(organizationId, accountId).isEmpty()) {
-            throw new DomainException(ErrorCode.ORGANIZATION_NOT_FOUND, "Organization not found");
+    /** Closed tickets, newest first, one page at a time. Any member may read them. */
+    public List<QueueReads.ActivityItem> recentActivity(UUID accountId, UUID organizationId, QueueReads.ActivityFilter filter) {
+        requireMember(accountId, organizationId);
+        if (filter.status() != null && !filter.status().isClosed()) {
+            throw new DomainException(ErrorCode.INVALID_INPUT, "Activity only lists closed tickets");
         }
-        return reads.recentInOrganization(organizationId, 20);
+        return reads.recentInOrganization(organizationId, filter, ACTIVITY_PAGE);
+    }
+
+    /** How the last days went: tickets, outcomes and average times. */
+    public List<QueueReads.DaySummary> days(UUID accountId, UUID organizationId, int days) {
+        requireMember(accountId, organizationId);
+        if (days < 1 || days > MAX_DAYS) {
+            throw new DomainException(ErrorCode.INVALID_INPUT, "Days must be between 1 and " + MAX_DAYS);
+        }
+        return reads.daysInOrganization(organizationId, days);
     }
 
     /**
@@ -187,6 +198,12 @@ public final class QueueAdmin {
     private void publish(Queue queue, QueueChange.Kind kind) {
         var sequence = queues.nextSequence(queue.id());
         publisher.publish(new QueueChange(UUID.randomUUID(), queue.id(), queue.organizationId(), sequence, clock.instant(), kind, null, null));
+    }
+
+    private void requireMember(UUID accountId, UUID organizationId) {
+        if (organizations.roleOf(organizationId, accountId).isEmpty()) {
+            throw new DomainException(ErrorCode.ORGANIZATION_NOT_FOUND, "Organization not found");
+        }
     }
 
     private static void requirePlaces(Role role) {
