@@ -13,6 +13,7 @@ import {
 } from "@/lib/api";
 import { currentOrganization, myTickets, ticketCache } from "@/lib/storage";
 import { useActiveTickets } from "@/lib/useActiveTickets";
+import { useLiveRefresh } from "@/lib/useLiveRefresh";
 import { hasSignedInHint, useSession } from "@/lib/useSession";
 import { BusinessHome } from "./BusinessHome";
 import { CustomerHome } from "./CustomerHome";
@@ -76,6 +77,15 @@ export function HomeGate({ children }: { children: ReactNode }) {
       setBusiness(undefined);
     }
   }, [session?.account, sessionLoading, loadBusiness]);
+
+  const businessId = business?.organization?.id;
+  useLiveRefresh(async () => {
+    if (!businessId) return;
+    const [queues, activity] = await Promise.all([places.queues(businessId), places.activity(businessId)]).catch(() => []);
+    // The numbers on screen stay when a refresh fails; the next one tries again.
+    if (!queues || !activity) return;
+    setBusiness((current) => (current?.organization?.id === businessId ? { ...current, queues, activity } : current));
+  }, Boolean(businessId));
 
   async function switchOrg(orgId: string) {
     setSwitching(true);

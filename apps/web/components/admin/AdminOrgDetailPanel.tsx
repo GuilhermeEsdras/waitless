@@ -11,6 +11,7 @@ import {
   type Role,
 } from "@/lib/api";
 import { QUEUE_STATUS_STYLE, toQueueStatus } from "@/components/admin/queueStatus";
+import { AdminDetailSkeleton } from "@/components/Skeleton";
 import { Spinner } from "@/components/Spinner";
 
 const ROLES: Role[] = ["OWNER", "MANAGER", "STAFF"];
@@ -270,11 +271,7 @@ export function AdminOrgDetailPanel({
   }
 
   if (loading && !detail) {
-    return (
-      <div className="mt-4 border-t border-hairline pt-4 text-xs text-fg-muted">
-        {tc("loading")}
-      </div>
-    );
+    return <AdminDetailSkeleton label={tc("loading")} />;
   }
 
   if (!detail) return null;

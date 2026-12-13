@@ -83,3 +83,58 @@ test("signed-in users see tailored home screens before and after setting up a bu
   await expect(page.getByRole("link", { name: /Open console/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Leave the line. Keep your place." })).toHaveCount(0);
 });
+
+test("the dashboard follows the line by itself and manages desks, pauses and history", async ({ page, request }) => {
+  await signIn(page, request, uniqueEmail("manager"));
+  await page.getByLabel("Business name").fill("E2E Clinic");
+  await page.getByLabel("First queue").fill("Triage");
+  await page.getByRole("button", { name: "Open my place" }).click();
+  const queue = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Triage" }) });
+  const code = (await queue.locator(".font-mono").textContent())!.trim();
+
+  // Three rooms in one go, and one more carries on from the last number.
+  await queue.getByRole("button", { name: "Set up" }).click();
+  const deskForm = queue.locator("[data-desks]");
+  await deskForm.getByLabel("Name").fill("Room");
+  await deskForm.getByLabel("How many").selectOption("3");
+  await expect(deskForm.getByText("Creates Room 1 to Room 3.")).toBeVisible();
+  await deskForm.getByRole("button", { name: "Add 3" }).click();
+  const desks = queue.getByRole("list", { name: "Who is at each desk" });
+  await expect(desks.getByRole("listitem")).toHaveCount(3);
+  await expect(desks.getByText("Free")).toHaveCount(3);
+
+  // Two people join from somewhere else; the numbers change here with nobody touching the page.
+  for (const firstName of ["Ana", "Bruno"]) {
+    const joined = await request.post(`${apiUrl}/api/queues/${code}/tickets`, {
+      headers: { "Idempotency-Key": `e2e-${code}-${firstName}` },
+      data: { firstName },
+    });
+    expect(joined.ok()).toBe(true);
+  }
+  await expect(queue.getByText("2 waiting")).toBeVisible({ timeout: 15_000 });
+
+  // Pause and open without leaving the dashboard.
+  await queue.getByRole("button", { name: "Pause" }).click();
+  await expect(queue.getByText("Paused", { exact: true })).toBeVisible();
+  await queue.getByRole("button", { name: "Open queue" }).click();
+  await expect(queue.getByText("Open", { exact: true })).toBeVisible();
+
+  // Serve Ana from the console, then find her in the history and filter her out.
+  await queue.getByRole("link", { name: "Open console" }).click();
+  await page.getByRole("button", { name: "Call next · A001" }).click();
+  await page.getByRole("button", { name: /^Served/ }).first().click();
+  await page.goto("app");
+  const history = page.getByRole("region", { name: "Recent services" });
+  await expect(history.getByText("Ana")).toBeVisible();
+  await history.getByLabel("Filter by outcome").selectOption({ label: "Missed" });
+  await expect(history.getByText("Nothing matches this filter yet.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Last 7 days" }).getByText("1 served, 0 missed.")).toBeVisible();
+});
+
+test("a wrong address offers the queue code instead of a dead end", async ({ page }) => {
+  const response = await page.goto("nowhere");
+  expect(response?.status()).toBe(404);
+  await page.getByLabel("Have a queue code?").fill("demo42");
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await expect(page).toHaveURL(/\/waitless\/join\/DEMO42$/);
+});

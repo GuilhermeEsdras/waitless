@@ -2,15 +2,20 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Spinner } from "@/components/Spinner";
-import { places, type QueueSummary } from "@/lib/api";
+import { api, places, type QueueStatus, type QueueSummary } from "@/lib/api";
 import { appUrl } from "@/lib/storage";
+import { DeskEditor } from "./DeskEditor";
 
-const MAX_DESKS = 20;
+const STATUS_STYLE: Record<QueueStatus, string> = {
+  OPEN: "bg-accent/10 text-accent",
+  PAUSED: "bg-hairline text-fg",
+  CLOSED: "bg-hairline text-fg-muted",
+};
 
-/** One queue on the dashboard: live metrics, pre-registered desks, quick actions, and settings. */
+/** One queue on the dashboard: how it is going, who is at each desk, quick actions and settings. */
 export function QueueItem({
   queue,
   canManage,
@@ -20,28 +25,24 @@ export function QueueItem({
   queue: QueueSummary;
   canManage: boolean;
   csrfToken: string;
-  onChanged: () => void;
+  onChanged: () => Promise<unknown> | void;
 }) {
   const t = useTranslations("places");
   const [name, setName] = useState(queue.name);
-  const [desks, setDesks] = useState<string[]>(queue.desks);
-  const [newDesk, setNewDesk] = useState("");
   const [copied, setCopied] = useState(false);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const busy = busyAction !== null;
   const [error, setError] = useState<unknown>();
+  const settings = useRef<HTMLDetailsElement>(null);
 
-  useEffect(() => {
-    setName(queue.name);
-    setDesks(queue.desks);
-  }, [queue.name, queue.desks]);
+  useEffect(() => setName(queue.name), [queue.name]);
 
   async function run(key: string, action: () => Promise<unknown>) {
     setBusyAction(key);
     setError(undefined);
     try {
       await action();
-      onChanged();
+      await onChanged();
     } catch (e) {
       setError(e);
     } finally {
@@ -49,54 +50,38 @@ export function QueueItem({
     }
   }
 
-  function addDesk() {
-    const trimmed = newDesk.trim();
-    if (!trimmed || desks.length >= MAX_DESKS) return;
-    if (desks.some((d) => d.toLowerCase() === trimmed.toLowerCase())) {
-      setNewDesk("");
-      return;
-    }
-    const next = [...desks, trimmed];
-    setDesks(next);
-    setNewDesk("");
-    run("add-desk", () => places.updateQueue(csrfToken, queue.code, { desks: next }));
-  }
-
-  function removeDesk(target: string) {
-    const next = desks.filter((d) => d !== target);
-    setDesks(next);
-    run(`rm-desk-${target}`, () => places.updateQueue(csrfToken, queue.code, { desks: next }));
-  }
-
+  const open = queue.status === "OPEN";
   const paceMinutes = queue.averageServiceSeconds ? Math.max(1, Math.round(queue.averageServiceSeconds / 60)) : null;
+  // Registered desks first, then any desk staff typed by hand that has someone at it now.
+  const serving = new Map(queue.nowServing.map((c) => [(c.desk ?? "").toLowerCase(), c.number]).reverse() as [string, string][]);
+  const registered = new Set(queue.desks.map((d) => d.toLowerCase()));
+  const desks = [
+    ...queue.desks.map((d) => ({ name: d, number: serving.get(d.toLowerCase()) })),
+    ...queue.nowServing
+      .filter((c) => !registered.has((c.desk ?? "").toLowerCase()))
+      .map((c) => ({ name: c.desk ?? t("noDesk"), number: c.number })),
+  ];
 
   return (
-    <li className="row-in grid gap-4 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
+    <li className="row-in grid gap-5 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="truncate text-xl font-semibold tracking-[-0.02em]">{queue.name}</h3>
-          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm text-fg-muted">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <h3 className="text-xl font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]">{queue.name}</h3>
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[queue.status]}`}>
+              {t(`status${queue.status}`)}
+            </span>
+          </div>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-muted tabular-nums">
             <span className="font-mono tracking-wider">{queue.code}</span>
-            <span aria-hidden>·</span>
-            <span>{t(`status${queue.status}`)}</span>
-            <span aria-hidden>·</span>
-            <span className="tabular-nums">{t("waiting", { count: queue.waiting })}</span>
-            <span aria-hidden>·</span>
-            <span className="tabular-nums">{t("servedToday", { count: queue.servedToday })}</span>
+            <span>{t("waiting", { count: queue.waiting })}</span>
+            <span>{t("servedToday", { count: queue.servedToday })}</span>
+            {paceMinutes !== null && <span>{t("pace", { minutes: paceMinutes })}</span>}
             {queue.viewers > 0 && (
-              <>
-                <span aria-hidden>·</span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-fg tabular-nums">
-                  <span className="live-dot text-accent" aria-hidden />
-                  {t("viewers", { count: queue.viewers })}
-                </span>
-              </>
-            )}
-            {paceMinutes !== null && (
-              <>
-                <span aria-hidden>·</span>
-                <span className="tabular-nums">{t("pace", { minutes: paceMinutes })}</span>
-              </>
+              <span className="inline-flex items-center gap-1.5 font-medium text-fg">
+                <span className="live-dot text-accent" aria-hidden />
+                {t("viewers", { count: queue.viewers })}
+              </span>
             )}
           </p>
         </div>
@@ -105,29 +90,62 @@ export function QueueItem({
         </span>
       </div>
 
-      {queue.desks.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5" aria-label={t("desksLabel")}>
-          {queue.desks.map((d) => (
-            <span key={d} className="rounded-full bg-bg px-2.5 py-0.5 text-xs font-medium text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
-              {d}
-            </span>
+      {desks.length > 0 ? (
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2" aria-label={t("desksNow")}>
+          {desks.map((desk, i) => (
+            <li
+              key={`${desk.name}-${i}`}
+              className={`rounded-md px-3.5 py-2.5 ${desk.number ? "bg-accent/10" : "bg-bg shadow-[inset_0_0_0_1px_var(--hairline)]"}`}
+            >
+              <p className="truncate text-xs font-medium text-fg-muted">{desk.name}</p>
+              {desk.number ? (
+                <p className="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums">{desk.number}</p>
+              ) : (
+                <p className="mt-0.5 text-sm leading-[1.875rem] text-fg-muted">{t("deskFree")}</p>
+              )}
+            </li>
           ))}
-        </div>
+        </ul>
+      ) : (
+        canManage && (
+          <button
+            type="button"
+            className="flex items-center justify-between gap-3 rounded-md bg-bg px-4 py-3 text-left text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)] hover:text-fg"
+            onClick={() => {
+              if (!settings.current) return;
+              settings.current.open = true;
+              settings.current.querySelector<HTMLInputElement>("[data-desks] input")?.focus();
+            }}
+          >
+            <span>{t("desksEmpty")}</span>
+            <span className="shrink-0 font-semibold text-accent">{t("desksSetUp")}</span>
+          </button>
+        )
       )}
 
-      <div className="flex flex-wrap gap-2">
-        <Link href={`/console/${queue.code}`} className="btn btn-primary">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <Link href={`/console/${queue.code}`} className="btn btn-primary col-span-2 min-h-11">
           {t("openConsole")}
         </Link>
-        <Link href={`/poster/${queue.code}`} className="btn btn-quiet">
+        <button
+          type="button"
+          className="btn btn-quiet min-h-11"
+          disabled={busy}
+          aria-busy={busyAction === "status"}
+          onClick={() => run("status", () => api.queueStatus(queue.code, { csrfToken }, open ? "pause" : "open"))}
+        >
+          {busyAction === "status" && <Spinner className="size-3.5" />}
+          {open ? t("pauseQueue") : t("openQueue")}
+        </button>
+        <Link href={`/poster/${queue.code}`} className="btn btn-quiet min-h-11">
           {t("poster")}
         </Link>
-        <Link href={`/display/${queue.code}`} className="btn btn-quiet">
+        <Link href={`/display/${queue.code}`} className="btn btn-quiet min-h-11">
           {t("tv")}
         </Link>
         <button
           type="button"
-          className="btn btn-quiet min-w-28"
+          className="btn btn-quiet min-h-11 sm:min-w-28"
           onClick={async () => {
             await navigator.clipboard.writeText(appUrl(`/join/${queue.code}`));
             setCopied(true);
@@ -137,10 +155,11 @@ export function QueueItem({
           {copied ? t("linkCopied") : t("copyJoinLink")}
         </button>
       </div>
+      <ErrorNote error={error} />
 
       {canManage && (
-        <details className="group text-sm">
-          <summary className="cursor-pointer font-medium text-fg-muted hover:text-fg">{t("edit")}</summary>
+        <details ref={settings} className="text-sm">
+          <summary className="w-fit cursor-pointer font-medium text-fg-muted hover:text-fg">{t("edit")}</summary>
           <div className="mt-4 grid gap-5">
             <form
               className="flex flex-wrap items-end gap-3"
@@ -159,76 +178,29 @@ export function QueueItem({
               </button>
             </form>
 
-            <div className="grid gap-2.5 border-t border-hairline pt-4">
-              <div>
-                <p className="font-medium text-fg">{t("desksTitle")}</p>
-                <p className="text-xs text-fg-muted">{t("desksHint")}</p>
-              </div>
-              {desks.length > 0 && (
-                <ul className="flex flex-wrap gap-2">
-                  {desks.map((d) => (
-                    <li
-                      key={d}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-bg py-1 pl-3 pr-2 text-xs font-medium text-fg shadow-[inset_0_0_0_1px_var(--hairline)]"
-                    >
-                      <span>{d}</span>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        aria-label={t("removeDesk", { name: d })}
-                        className="grid size-5 place-items-center rounded-full text-fg-muted hover:bg-hairline hover:text-danger"
-                        onClick={() => removeDesk(d)}
-                      >
-                        ×
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="flex flex-wrap items-end gap-3">
-                <label className="grid flex-1 gap-1.5">
-                  <span className="sr-only">{t("deskPlaceholder")}</span>
-                  <input
-                    className="field min-h-11"
-                    maxLength={20}
-                    value={newDesk}
-                    placeholder={t("deskPlaceholder")}
-                    onChange={(e) => setNewDesk(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) {
-                        e.preventDefault();
-                        addDesk();
-                      }
-                    }}
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="btn btn-quiet min-h-11"
-                  disabled={busy || !newDesk.trim() || desks.length >= MAX_DESKS}
-                  aria-busy={busyAction === "add-desk"}
-                  onClick={addDesk}
-                >
-                  {busyAction === "add-desk" && <Spinner className="size-3.5" />}
-                  {t("addDesk")}
-                </button>
-              </div>
+            <div data-desks className="border-t border-hairline pt-4">
+              <DeskEditor
+                desks={queue.desks}
+                busy={busy}
+                onChange={(next) => run("desks", () => places.updateQueue(csrfToken, queue.code, { desks: next }))}
+              />
             </div>
 
-            {queue.staffLink && <p className="text-fg-muted">{t("staffLinkOn")}</p>}
-            <ErrorNote error={error} />
-            <button
-              type="button"
-              className="inline-flex w-fit items-center gap-1.5 font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
-              disabled={busy}
-              aria-busy={busyAction === "archive"}
-              onClick={() => {
-                if (window.confirm(t("archiveConfirm", { name: queue.name }))) run("archive", () => places.archiveQueue(csrfToken, queue.code));
-              }}
-            >
-              {busyAction === "archive" && <Spinner className="size-3.5" />}
-              {t("archive")}
-            </button>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
+              <button
+                type="button"
+                className="inline-flex min-h-11 w-fit items-center gap-1.5 font-medium text-fg-muted underline underline-offset-4 hover:text-danger"
+                disabled={busy}
+                aria-busy={busyAction === "archive"}
+                onClick={() => {
+                  if (window.confirm(t("archiveConfirm", { name: queue.name }))) run("archive", () => places.archiveQueue(csrfToken, queue.code));
+                }}
+              >
+                {busyAction === "archive" && <Spinner className="size-3.5" />}
+                {t("archive")}
+              </button>
+              {queue.staffLink && <p className="text-fg-muted">{t("staffLinkOn")}</p>}
+            </div>
           </div>
         </details>
       )}

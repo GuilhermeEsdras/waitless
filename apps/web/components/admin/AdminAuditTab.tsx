@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminListSkeleton } from "@/components/Skeleton";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { admin, type AuditEventView } from "@/lib/api";
@@ -61,8 +62,8 @@ export function AdminAuditTab({ onError }: { onError: (err: unknown) => void }) 
         </button>
       </div>
 
-      {loading ? (
-        <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{tc("loading")}</p>
+      {loading && items.length === 0 ? (
+        <AdminListSkeleton label={tc("loading")} rows={6} actions={false} />
       ) : items.length === 0 ? (
         <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{t("empty")}</p>
       ) : (

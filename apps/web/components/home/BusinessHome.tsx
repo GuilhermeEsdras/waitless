@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Header } from "@/components/Header";
+import { StatBand } from "@/components/places/StatBand";
 import {
   type ActivityItem,
   type Membership,
@@ -164,30 +165,16 @@ export function BusinessHome({
           </section>
         )}
 
-        <section
-          aria-label={th("businessEyebrow")}
-          className="mt-8 grid grid-cols-2 divide-y divide-hairline rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)] sm:grid-cols-4 sm:divide-x sm:divide-y-0"
-        >
-          <div className="p-4">
-            <p className="text-xs font-medium text-fg-muted">{th("metricOpenQueues")}</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {openQueues}
-              <span className="text-sm font-normal text-fg-muted"> / {queues.length}</span>
-            </p>
-          </div>
-          <div className="p-4">
-            <p className="text-xs font-medium text-fg-muted">{th("metricWaiting")}</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">{totalWaiting}</p>
-          </div>
-          <div className="p-4">
-            <p className="text-xs font-medium text-fg-muted">{th("metricServed")}</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">{totalServed}</p>
-          </div>
-          <div className="p-4">
-            <p className="text-xs font-medium text-fg-muted">{th("metricWatching")}</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">{totalViewers}</p>
-          </div>
-        </section>
+        <StatBand
+          className="mt-8"
+          label={th("businessEyebrow")}
+          stats={[
+            { label: th("metricOpenQueues"), value: openQueues, suffix: ` / ${queues.length}` },
+            { label: th("metricWaiting"), value: totalWaiting },
+            { label: th("metricServed"), value: totalServed },
+            { label: th("metricWatching"), value: totalViewers, live: totalViewers > 0 },
+          ]}
+        />
 
         <section className="mt-10" aria-labelledby="home-queues-title">
           <div className="flex items-baseline justify-between gap-3">

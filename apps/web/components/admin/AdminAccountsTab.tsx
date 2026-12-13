@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { AdminListSkeleton } from "@/components/Skeleton";
 import { Spinner } from "@/components/Spinner";
 import { admin, type AdminAccountItem } from "@/lib/api";
 
@@ -91,8 +92,8 @@ export function AdminAccountsTab({
         />
       </div>
 
-      {loading ? (
-        <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{tc("loading")}</p>
+      {loading && items.length === 0 ? (
+        <AdminListSkeleton label={tc("loading")} />
       ) : items.length === 0 ? (
         <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{t("empty")}</p>
       ) : (

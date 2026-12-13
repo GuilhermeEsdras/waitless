@@ -60,7 +60,120 @@ export function SkeletonArea({
   );
 }
 
-/** Skeleton for `/app` dashboard while session, business, and queues load. */
+function StatBandSkeleton() {
+  return (
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-hairline shadow-[0_0_0_1px_var(--hairline)] sm:grid-cols-4">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="bg-surface p-4">
+          <div className="sk h-4 w-20" />
+          <div className="sk mt-1 h-9 w-14" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Skeleton for `/app`: the overview band, the queue cards, the week and the recent services beside them. */
+export function PlacesSkeleton({ label }: { label: string }) {
+  return (
+    <SkeletonArea label={label} className="mt-6">
+      <div className="grid gap-2">
+        <div className="sk h-4 w-24" />
+        <div className="sk h-10 w-72 max-w-full" />
+        <div className="sk h-4 w-44" />
+      </div>
+      <div className="mt-6">
+        <StatBandSkeleton />
+      </div>
+      <div className="mt-10 grid grid-cols-1 gap-x-7 gap-y-12 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="grid content-start gap-4">
+          <div className="sk mb-6 h-8 w-32" />
+          {[0, 1].map((i) => (
+            <div key={i} className="grid gap-5 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
+              <div className="flex items-start justify-between gap-3">
+                <div className="grid flex-1 gap-2">
+                  <div className="sk h-6 w-40" />
+                  <div className="sk h-4 w-64 max-w-full" />
+                </div>
+                <div className="sk h-8 w-6" />
+              </div>
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2">
+                <div className="sk h-16 rounded-md" />
+                <div className="sk h-16 rounded-md" />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <div className="sk sk-pill h-11 w-36" />
+                <div className="sk sk-pill h-11 w-24" />
+                <div className="sk sk-pill h-11 w-24" />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="grid content-start gap-5">
+          <div className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
+            <div className="sk h-6 w-32" />
+            <div className="mt-9 flex items-end gap-2">
+              {[40, 64, 52, 80, 34, 70, 96].map((height, i) => (
+                <div key={i} className="sk flex-1" style={{ height }} />
+              ))}
+            </div>
+          </div>
+          <div className="divide-y divide-hairline rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)]">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex items-center gap-3 px-5 py-3.5">
+                <div className="sk h-7 w-14" />
+                <div className="grid flex-1 gap-1.5">
+                  <div className="sk h-4 w-28" />
+                  <div className="sk h-3 w-36 max-w-full" />
+                </div>
+                <div className="sk sk-pill h-6 w-16" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </SkeletonArea>
+  );
+}
+
+/** Skeleton for the admin lists: accounts, businesses, queues and the audit trail. */
+export function AdminListSkeleton({ label, rows = 4, actions = true }: { label: string; rows?: number; actions?: boolean }) {
+  return (
+    <SkeletonArea label={label} className="grid gap-3">
+      {Array.from({ length: rows }, (_, i) => (
+        <div
+          key={i}
+          className="flex flex-wrap items-start justify-between gap-3 rounded-lg bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]"
+        >
+          <div className="grid flex-1 gap-2">
+            <div className="sk h-5 w-52 max-w-full" />
+            <div className="sk h-3.5 w-72 max-w-full" />
+          </div>
+          {actions && (
+            <div className="flex gap-1.5">
+              <div className="sk sk-pill h-9 w-20" />
+              <div className="sk sk-pill h-9 w-24" />
+            </div>
+          )}
+        </div>
+      ))}
+    </SkeletonArea>
+  );
+}
+
+/** Skeleton for one business opened in the admin: its locations and people. */
+export function AdminDetailSkeleton({ label }: { label: string }) {
+  return (
+    <SkeletonArea label={label} className="mt-4 grid gap-4 border-t border-hairline pt-4">
+      <div className="sk h-4 w-28" />
+      <div className="sk h-16 w-full rounded-md" />
+      <div className="sk h-4 w-24" />
+      <div className="sk h-16 w-full rounded-md" />
+    </SkeletonArea>
+  );
+}
+
+/** Skeleton for the signed-in home and the admin overview: heading, overview band and queue cards. */
 export function DashboardSkeleton({ label }: { label: string }) {
   return (
     <SkeletonArea label={label} className="mt-6 grid gap-8">
@@ -73,14 +186,7 @@ export function DashboardSkeleton({ label }: { label: string }) {
         <div className="sk h-10 w-36 rounded-[var(--radius-md)]" />
       </div>
 
-      <div className="grid grid-cols-2 divide-y divide-hairline rounded-lg bg-surface shadow-[inset_0_0_0_1px_var(--hairline)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="grid gap-2 p-4">
-            <div className="sk h-3.5 w-20" />
-            <div className="sk h-8 w-14" />
-          </div>
-        ))}
-      </div>
+      <StatBandSkeleton />
 
       <div className="grid gap-4">
         {[0, 1].map((i) => (
