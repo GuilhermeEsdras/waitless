@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
@@ -131,7 +132,7 @@ class AdminController {
                 admin.email(),
                 "admin",
                 "QUEUE",
-                code.toUpperCase(),
+                code.toUpperCase(Locale.ROOT),
                 null,
                 "status=" + status,
                 request);
@@ -145,7 +146,15 @@ class AdminController {
             HttpServletRequest request) {
         var admin = requireAdmin(principal);
         queueControl.archive(code);
-        audit.record("ADMIN_QUEUE_ARCHIVED", admin.email(), "admin", "QUEUE", code.toUpperCase(), null, null, request);
+        audit.record(
+                "ADMIN_QUEUE_ARCHIVED",
+                admin.email(),
+                "admin",
+                "QUEUE",
+                code.toUpperCase(Locale.ROOT),
+                null,
+                null,
+                request);
     }
 
     @PatchMapping("/queues/{code}")
@@ -158,7 +167,14 @@ class AdminController {
         var admin = requireAdmin(principal);
         queueControl.update(code, body.name(), body.desks());
         audit.record(
-                "ADMIN_QUEUE_UPDATED", admin.email(), "admin", "QUEUE", code.toUpperCase(), body.name(), null, request);
+                "ADMIN_QUEUE_UPDATED",
+                admin.email(),
+                "admin",
+                "QUEUE",
+                code.toUpperCase(Locale.ROOT),
+                body.name(),
+                null,
+                request);
     }
 
     @DeleteMapping("/queues/{code}")
@@ -169,7 +185,15 @@ class AdminController {
             HttpServletRequest request) {
         var admin = requireAdmin(principal);
         store.deleteQueuePermanently(code);
-        audit.record("ADMIN_QUEUE_DELETED", admin.email(), "admin", "QUEUE", code.toUpperCase(), null, null, request);
+        audit.record(
+                "ADMIN_QUEUE_DELETED",
+                admin.email(),
+                "admin",
+                "QUEUE",
+                code.toUpperCase(Locale.ROOT),
+                null,
+                null,
+                request);
     }
 
     // Organization governance

@@ -98,7 +98,7 @@ public class AuditTrail {
             return lastDot > 0 ? ip.substring(0, lastDot) + ".x" : ip;
         }
         if (ip.contains(":")) {
-            String[] parts = ip.split(":");
+            String[] parts = ip.split(":", -1);
             if (parts.length > 4) {
                 return parts[0] + ":" + parts[1] + ":" + parts[2] + ":" + parts[3] + ":xxxx";
             }
@@ -116,9 +116,9 @@ public class AuditTrail {
 
         String browser = "Browser";
         if (lower.contains("edg/")) browser = "Edge";
-        else if (lower.contains("chrome/") && !lower.contains("edg/")) browser = "Chrome";
+        else if (lower.contains("chrome/")) browser = "Chrome";
         else if (lower.contains("firefox/")) browser = "Firefox";
-        else if (lower.contains("safari/") && !lower.contains("chrome/")) browser = "Safari";
+        else if (lower.contains("safari/")) browser = "Safari";
 
         String os = "Unknown OS";
         if (lower.contains("iphone") || lower.contains("ipad")) os = "iOS";

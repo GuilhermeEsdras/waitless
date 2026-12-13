@@ -35,14 +35,14 @@ final class ServiceTimeTracker {
     private long lastSequence;
     private double ewmaSeconds;
     private int sampleCount;
-    private final LinkedHashMap<String, Long> calledAtMillis;
+    private final Map<String, Long> calledAtMillis;
 
     ServiceTimeTracker() {
         this(0L, 0.0, 0, new LinkedHashMap<>());
     }
 
     private ServiceTimeTracker(
-            long lastSequence, double ewmaSeconds, int sampleCount, LinkedHashMap<String, Long> calledAtMillis) {
+            long lastSequence, double ewmaSeconds, int sampleCount, Map<String, Long> calledAtMillis) {
         this.lastSequence = lastSequence;
         this.ewmaSeconds = ewmaSeconds;
         this.sampleCount = sampleCount;

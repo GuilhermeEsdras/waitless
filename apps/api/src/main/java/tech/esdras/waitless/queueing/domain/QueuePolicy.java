@@ -31,7 +31,7 @@ public final class QueuePolicy {
     }
 
     public static char prefix(String raw) {
-        var prefix = raw == null || raw.isBlank() ? "A" : raw.strip().toUpperCase();
+        var prefix = raw == null || raw.isBlank() ? "A" : raw.strip().toUpperCase(Locale.ROOT);
         if (!PREFIX.matcher(prefix).matches()) {
             throw new DomainException(ErrorCode.INVALID_INPUT, "Prefix must be one letter from A to Z");
         }

@@ -2,6 +2,7 @@ package tech.esdras.waitless.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Locale;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,7 +50,7 @@ class SignInIT {
         browser.refreshCsrf();
 
         var requested = browser.post(
-                "/api/auth/magic-link", "{\"email\":\"" + email.toUpperCase() + "\",\"locale\":\"pt-BR\"}");
+                "/api/auth/magic-link", "{\"email\":\"" + email.toUpperCase(Locale.ROOT) + "\",\"locale\":\"pt-BR\"}");
         assertThat(requested.status()).isEqualTo(202);
         var sent = mail.to(email);
         assertThat(sent).hasSize(1);
@@ -107,7 +108,7 @@ class SignInIT {
     @Test
     void oneAddressIsOneAccountWhateverItsCasing() throws Exception {
         var email = unique("davi");
-        for (var typed : new String[] {email, "  " + email.toUpperCase() + " "}) {
+        for (var typed : new String[] {email, "  " + email.toUpperCase(Locale.ROOT) + " "}) {
             var browser = newBrowser();
             browser.refreshCsrf();
             browser.post("/api/auth/magic-link", json.writeValueAsString(java.util.Map.of("email", typed)));
