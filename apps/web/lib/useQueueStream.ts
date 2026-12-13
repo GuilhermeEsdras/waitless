@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { API_URL } from "./api";
 
 export type QueueUpdate = {
@@ -35,28 +35,26 @@ export function useQueueStream(
   options?: StreamOptions,
 ) {
   const [connected, setConnected] = useState(false);
-  const callback = useRef(onUpdate);
-  callback.current = onUpdate;
-  const viewersCallback = useRef(options?.onViewers);
-  viewersCallback.current = options?.onViewers;
-  const statsCallback = useRef(options?.onStats);
-  statsCallback.current = options?.onStats;
+  // Always the caller's latest functions, without reopening the stream when they change.
+  const update = useEffectEvent(onUpdate);
+  const viewers = useEffectEvent((count: number) => options?.onViewers?.(count));
+  const stats = useEffectEvent((data: QueueStatsUpdate) => options?.onStats?.(data));
   const role = options?.role ?? "viewer";
 
   useEffect(() => {
     if (!queueId) return;
     const query = role !== "viewer" ? `?role=${encodeURIComponent(role)}` : "";
     const source = new EventSource(`${API_URL}/api/streams/queues/${queueId}${query}`);
-    source.onopen = () => {
+    source.addEventListener("open", () => {
       setConnected(true);
-      callback.current(null);
-    };
-    source.onerror = () => setConnected(false);
-    source.addEventListener("queue", (event) => callback.current(JSON.parse((event as MessageEvent).data)));
+      update(null);
+    });
+    source.addEventListener("error", () => setConnected(false));
+    source.addEventListener("queue", (event) => update(JSON.parse((event as MessageEvent).data)));
     source.addEventListener("viewers", (event) => {
       try {
         const data = JSON.parse((event as MessageEvent).data) as { viewers: number };
-        viewersCallback.current?.(data.viewers);
+        viewers(data.viewers);
       } catch {
         // Ignore malformed payloads.
       }
@@ -64,12 +62,12 @@ export function useQueueStream(
     source.addEventListener("stats", (event) => {
       try {
         const data = JSON.parse((event as MessageEvent).data) as QueueStatsUpdate;
-        statsCallback.current?.(data);
+        stats(data);
       } catch {
         // Ignore malformed payloads.
       }
     });
-    const refresh = () => document.visibilityState === "visible" && callback.current(null);
+    const refresh = () => document.visibilityState === "visible" && update(null);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       source.close();
