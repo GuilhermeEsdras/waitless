@@ -1,0 +1,7 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "entry": ["worker/sw.ts", "scripts/*.mjs"],
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": ["@commitlint/cli"],
+  "ignoreIssues": { "lib/api.ts": ["types"] }
+}

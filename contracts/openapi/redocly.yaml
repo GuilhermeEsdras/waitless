@@ -1,0 +1,10 @@
+# Lints the contract the API generates (springdoc) and the web reads.
+extends:
+  - recommended
+rules:
+  # Generated from code: operation ids are the names, and sessions and staff keys are described in the README.
+  operation-summary: off
+  security-defined: off
+  # Every object the web turns into a type must say what it holds.
+  no-unused-components: error
+  no-ambiguous-paths: error
