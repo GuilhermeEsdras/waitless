@@ -229,6 +229,7 @@
     "firstNameHint": "Só a equipe vê. Apagamos um dia depois da sua vez.",
     "take": "Pegar senha",
     "taking": "Pegando sua senha",
+    "crowded": "Muita gente entrando agora. Fique nesta página e sua senha sai sozinha.",
     "existing": "Você já tem a senha {number} aqui.",
     "openTicket": "Abrir minha senha",
     "closed": "Esta fila não está distribuindo senhas agora.",

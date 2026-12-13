@@ -10,7 +10,7 @@ import { LineDots } from "@/components/LineDots";
 import { startNavigationProgress } from "@/components/NavigationProgress";
 import { JoinSkeleton } from "@/components/Skeleton";
 import { Spinner } from "@/components/Spinner";
-import { api, newIdempotencyKey } from "@/lib/api";
+import { api, ApiError, newIdempotencyKey } from "@/lib/api";
 import { myTickets } from "@/lib/storage";
 import { useLatest } from "@/lib/useLatest";
 import { useQueueStream } from "@/lib/useQueueStream";
@@ -24,10 +24,19 @@ export default function JoinPage() {
   const { data: board, error, refresh } = useLatest(load);
   const [firstName, setFirstName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [crowded, setCrowded] = useState(false);
   const [takeError, setTakeError] = useState<unknown>();
   const [existing, setExisting] = useState<{ token: string; number: string } | null>(null);
   // One key per visit to this page: a double tap or a retry returns the same ticket.
   const idempotencyKey = useRef(newIdempotencyKey());
+  const onPage = useRef(true);
+
+  useEffect(() => {
+    onPage.current = true;
+    return () => {
+      onPage.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     refresh();
@@ -35,18 +44,36 @@ export default function JoinPage() {
   }, [code, refresh]);
   useQueueStream(board?.queueId, () => refresh());
 
+  /**
+   * Everyone on the venue's Wi-Fi shares one address, so a full room can reach the ticket limit. The page
+   * then tries again by itself for about a minute. The key stays the same, so it can't take two tickets.
+   */
+  async function takePatiently() {
+    for (let tries = 1; onPage.current; tries++) {
+      try {
+        return await api.takeTicket(code, idempotencyKey.current, firstName);
+      } catch (e) {
+        if (!(e instanceof ApiError) || e.code !== "RATE_LIMITED" || tries === 12) throw e;
+        setCrowded(true);
+        await new Promise((resolve) => setTimeout(resolve, 4_000 + Math.random() * 3_000));
+      }
+    }
+  }
+
   async function take(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setTakeError(undefined);
     try {
-      const ticket = await api.takeTicket(code, idempotencyKey.current, firstName);
+      const ticket = await takePatiently();
+      if (!ticket) return;
       myTickets.set(ticket.queueCode, { token: ticket.token, number: ticket.number });
       startNavigationProgress();
       router.push(`/t/${ticket.token}`);
     } catch (e) {
       setTakeError(e);
       setBusy(false);
+      setCrowded(false);
     }
   }
 
@@ -104,6 +131,9 @@ export default function JoinPage() {
                   <span className="text-sm text-fg-muted">{t("firstNameHint")}</span>
                 </label>
                 <ErrorNote error={takeError} />
+                <p role="status" className={crowded ? "rounded-md bg-surface p-4 text-sm shadow-[inset_0_0_0_1px_var(--hairline)]" : "sr-only"}>
+                  {crowded && t("crowded")}
+                </p>
                 <button className="btn btn-primary min-h-14 text-lg" disabled={busy} aria-busy={busy}>
                   {busy && <Spinner />}
                   {busy ? t("taking") : t("take")} {!busy && <span className="arrow" aria-hidden>→</span>}

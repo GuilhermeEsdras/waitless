@@ -229,6 +229,7 @@
     "firstNameHint": "Only staff see it. We delete it a day after your turn.",
     "take": "Take a ticket",
     "taking": "Taking your ticket",
+    "crowded": "Lots of people are joining right now. Stay on this page and your ticket will come by itself.",
     "existing": "You already have ticket {number} here.",
     "openTicket": "Open my ticket",
     "closed": "This queue isn't taking tickets right now.",
