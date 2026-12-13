@@ -20,10 +20,12 @@ public class RateLimiter {
     private static final Duration LONGEST_WINDOW = Duration.ofHours(1);
 
     private final WaitlessProperties properties;
+    private final ClientAddress clientAddress;
     private final ConcurrentHashMap<String, Deque<Instant>> buckets = new ConcurrentHashMap<>();
 
-    public RateLimiter(WaitlessProperties properties) {
+    public RateLimiter(WaitlessProperties properties, ClientAddress clientAddress) {
         this.properties = properties;
+        this.clientAddress = clientAddress;
     }
 
     public void checkQueueCreate(HttpServletRequest request) {
@@ -37,6 +39,7 @@ public class RateLimiter {
         }
     }
 
+    /** Counts per address, and everyone on one Wi-Fi shares it, so the limit has to fit a whole waiting room. */
     public void checkTicketTake(HttpServletRequest request) {
         var config = properties.rateLimit();
         if (config == null || !config.enabled() || config.ticketsPerMinute() <= 0) {
@@ -80,8 +83,8 @@ public class RateLimiter {
         return buckets.size();
     }
 
-    private static String clientIp(HttpServletRequest request) {
-        String ip = AuditTrail.firstIp(request.getHeader("X-Forwarded-For"), request.getRemoteAddr());
+    private String clientIp(HttpServletRequest request) {
+        String ip = clientAddress.of(request);
         return ip != null ? ip : "unknown";
     }
 }

@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tech.esdras.waitless.admin.AdminModels.VisitRequest;
+import tech.esdras.waitless.audit.ClientAddress;
 
 /** Collects lightweight, cookie-free page view beacons. */
 @RestController
@@ -16,9 +17,11 @@ import tech.esdras.waitless.admin.AdminModels.VisitRequest;
 class AnalyticsController {
 
     private final AdminAnalyticsStore store;
+    private final ClientAddress clientAddress;
 
-    AnalyticsController(AdminAnalyticsStore store) {
+    AnalyticsController(AdminAnalyticsStore store, ClientAddress clientAddress) {
         this.store = store;
+        this.clientAddress = clientAddress;
     }
 
     @PostMapping("/visit")
@@ -28,17 +31,8 @@ class AnalyticsController {
         if (isBot(ua)) {
             return;
         }
-        var ip = firstIp(httpRequest.getHeader("X-Forwarded-For"), httpRequest.getRemoteAddr());
-        var fingerprint = ip + "|" + (ua != null ? ua : "");
+        var fingerprint = clientAddress.of(httpRequest) + "|" + (ua != null ? ua : "");
         store.recordVisit(request.path(), request.locale(), fingerprint);
-    }
-
-    private static String firstIp(String forwardedFor, String remoteAddr) {
-        if (forwardedFor != null && !forwardedFor.isBlank()) {
-            var comma = forwardedFor.indexOf(',');
-            return (comma >= 0 ? forwardedFor.substring(0, comma) : forwardedFor).trim();
-        }
-        return remoteAddr != null ? remoteAddr : "";
     }
 
     private static boolean isBot(String userAgent) {

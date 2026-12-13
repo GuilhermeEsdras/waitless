@@ -24,10 +24,12 @@ public class AuditTrail {
     private static final Logger log = LoggerFactory.getLogger(AuditTrail.class);
     private final JdbcClient jdbc;
     private final String pepper;
+    private final ClientAddress clientAddress;
 
-    AuditTrail(JdbcClient jdbc, WaitlessProperties properties) {
+    AuditTrail(JdbcClient jdbc, WaitlessProperties properties, ClientAddress clientAddress) {
         this.jdbc = jdbc;
         this.pepper = properties.tokenPepper();
+        this.clientAddress = clientAddress;
     }
 
     public void record(
@@ -40,7 +42,7 @@ public class AuditTrail {
             @Nullable String details,
             @Nullable HttpServletRequest request) {
         try {
-            String rawIp = request == null ? null : firstIp(request.getHeader("X-Forwarded-For"), request.getRemoteAddr());
+            String rawIp = request == null ? null : clientAddress.of(request);
             String ipMasked = maskIp(rawIp);
             byte[] ipHash = rawIp == null || rawIp.isBlank() ? null : sha256(pepper + "|" + rawIp);
             String userAgent = request == null ? null : summarizeUserAgent(request.getHeader("User-Agent"));
@@ -85,14 +87,6 @@ public class AuditTrail {
         if (removed > 0) {
             log.info("Audit retention: removed {} events older than 180 days", removed);
         }
-    }
-
-    static @Nullable String firstIp(@Nullable String forwardedFor, @Nullable String remoteAddr) {
-        if (forwardedFor != null && !forwardedFor.isBlank()) {
-            int comma = forwardedFor.indexOf(',');
-            return (comma >= 0 ? forwardedFor.substring(0, comma) : forwardedFor).trim();
-        }
-        return remoteAddr != null && !remoteAddr.isBlank() ? remoteAddr.trim() : null;
     }
 
     static @Nullable String maskIp(@Nullable String ip) {
