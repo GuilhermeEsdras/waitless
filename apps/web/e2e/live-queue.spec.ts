@@ -73,6 +73,31 @@ test("a retried ticket request never creates a second ticket", async ({ request 
   expect((await again.json()).number).toBe("R001");
 });
 
+test("a crowded room waits for its ticket instead of seeing an error", async ({ page, request }) => {
+  const created = await request.post(`${apiUrl}/api/queues`, { data: { name: "E2E crowd", prefix: "C" } });
+  const { code } = (await created.json()) as { code: string };
+  const keys: (string | undefined)[] = [];
+  await page.route(`**/api/queues/${code}/tickets`, async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    keys.push(route.request().headers()["idempotency-key"]);
+    if (keys.length > 1) return route.continue();
+    await route.fulfill({
+      status: 429,
+      headers: { "access-control-allow-origin": "*" },
+      contentType: "application/problem+json",
+      body: JSON.stringify({ status: 429, code: "RATE_LIMITED" }),
+    });
+  });
+
+  await page.goto(`join/${code}`);
+  await page.getByRole("button", { name: "Take a ticket" }).click();
+
+  await expect(page.getByText("Lots of people are joining right now.")).toBeVisible();
+  await expect(page).toHaveURL(/\/t\//, { timeout: 15_000 });
+  await expect(page.getByText("C001").first()).toBeVisible();
+  expect(new Set(keys).size).toBe(1);
+});
+
 test("a customer who returns to the home page sees their active ticket and can jump back in", async ({ browser, request, baseURL }) => {
   const created = await request.post(`${apiUrl}/api/queues`, { data: { name: "E2E return", prefix: "A" } });
   expect(created.ok()).toBeTruthy();
