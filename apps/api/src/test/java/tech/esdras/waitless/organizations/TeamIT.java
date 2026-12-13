@@ -2,6 +2,7 @@ package tech.esdras.waitless.organizations;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -33,7 +34,7 @@ class TeamIT {
 
         var invited = owner.post(
                 "/api/me/organizations/" + place.organizationId() + "/invites",
-                Map.of("email", email.toUpperCase(), "role", "STAFF", "locale", "pt-BR"));
+                Map.of("email", email.toUpperCase(Locale.ROOT), "role", "STAFF", "locale", "pt-BR"));
         assertThat(invited.status()).isEqualTo(201);
         assertThat(invited.body().get("email").asString()).isEqualTo(email);
         var sent = mail.to(email).getLast();

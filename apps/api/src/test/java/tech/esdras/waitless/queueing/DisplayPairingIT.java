@@ -2,6 +2,7 @@ package tech.esdras.waitless.queueing;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Locale;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,7 +53,7 @@ class DisplayPairingIT {
                 .isEqualTo("PAIRING_CODE_INVALID");
 
         // Staff type what they read on the TV, in whatever case and spacing.
-        var typed = pairingCode.substring(0, 3).toLowerCase() + " " + pairingCode.substring(3);
+        var typed = pairingCode.substring(0, 3).toLowerCase(Locale.ROOT) + " " + pairingCode.substring(3);
         var paired = staff.post("/api/queues/" + code + "/displays", Map.of("pairingCode", typed), "X-Staff-Key", key);
         assertThat(paired.status()).isEqualTo(201);
         var displayId = paired.body().get("id").asString();

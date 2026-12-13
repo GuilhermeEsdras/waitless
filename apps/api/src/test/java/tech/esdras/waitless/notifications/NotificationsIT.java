@@ -5,6 +5,7 @@ import static org.awaitility.Awaitility.await;
 
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -49,7 +50,7 @@ class NotificationsIT {
 
     static {
         try {
-            PUSH_SERVER = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            PUSH_SERVER = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
             PUSH_PORT = PUSH_SERVER.getAddress().getPort();
             PUSH_SERVER.createContext("/push/", exchange -> {
                 var path = exchange.getRequestURI().getPath();
