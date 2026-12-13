@@ -1,11 +1,16 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ErrorNote } from "@/components/ErrorNote";
 import { Spinner } from "@/components/Spinner";
 import { places } from "@/lib/api";
-import { LocaleFields } from "./LocaleFields";
+
+// The browser defaults usually work. Load the time zone search only when changing them.
+const LocaleFields = dynamic(() => import("./LocaleFields").then((m) => m.LocaleFields), {
+  loading: () => <Spinner />,
+});
 
 /** Business name and first queue, nothing else: language and time zone come from this browser. */
 export function Onboarding({ csrfToken, onDone }: { csrfToken: string; onDone: (organizationId: string) => void }) {
