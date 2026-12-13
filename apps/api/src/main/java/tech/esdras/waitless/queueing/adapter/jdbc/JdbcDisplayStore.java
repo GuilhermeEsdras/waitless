@@ -26,16 +26,19 @@ class JdbcDisplayStore implements DisplayStore {
                 insert into display (id, token_hash, pairing_code, pairing_expires_at) values (:id, :hash, :code, :expires)
                 on conflict (pairing_code) do nothing
                 """)
-                .param("id", id)
-                .param("hash", tokenHash)
-                .param("code", code.value())
-                .param("expires", Timestamp.from(expiresAt))
-                .update() == 1;
+                        .param("id", id)
+                        .param("hash", tokenHash)
+                        .param("code", code.value())
+                        .param("expires", Timestamp.from(expiresAt))
+                        .update()
+                == 1;
     }
 
     @Override
     public void deleteExpiredPairings(Instant now) {
-        jdbc.sql("delete from display where queue_id is null and pairing_expires_at <= :now").param("now", Timestamp.from(now)).update();
+        jdbc.sql("delete from display where queue_id is null and pairing_expires_at <= :now")
+                .param("now", Timestamp.from(now))
+                .update();
     }
 
     @Override
@@ -50,7 +53,8 @@ class JdbcDisplayStore implements DisplayStore {
                     var pairing = rs.getString(2);
                     var expires = rs.getTimestamp(3);
                     var queue = rs.getString(4);
-                    return new DisplayState(rs.getObject(1, UUID.class),
+                    return new DisplayState(
+                            rs.getObject(1, UUID.class),
                             pairing == null ? null : new PairingCode(pairing),
                             expires == null ? null : expires.toInstant(),
                             queue == null ? null : new QueueCode(queue));
@@ -60,7 +64,10 @@ class JdbcDisplayStore implements DisplayStore {
 
     @Override
     public void touch(UUID id, Instant now) {
-        jdbc.sql("update display set last_seen_at = :now where id = :id").param("id", id).param("now", Timestamp.from(now)).update();
+        jdbc.sql("update display set last_seen_at = :now where id = :id")
+                .param("id", id)
+                .param("now", Timestamp.from(now))
+                .update();
     }
 
     @Override
@@ -79,7 +86,10 @@ class JdbcDisplayStore implements DisplayStore {
 
     @Override
     public int countPaired(UUID queueId) {
-        return jdbc.sql("select count(*) from display where queue_id = :queue").param("queue", queueId).query(Integer.class).single();
+        return jdbc.sql("select count(*) from display where queue_id = :queue")
+                .param("queue", queueId)
+                .query(Integer.class)
+                .single();
     }
 
     @Override
@@ -88,13 +98,20 @@ class JdbcDisplayStore implements DisplayStore {
                 .param("queue", queueId)
                 .query((rs, i) -> {
                     var seen = rs.getTimestamp(3);
-                    return new PairedDisplay(rs.getObject(1, UUID.class), rs.getTimestamp(2).toInstant(), seen == null ? null : seen.toInstant());
+                    return new PairedDisplay(
+                            rs.getObject(1, UUID.class),
+                            rs.getTimestamp(2).toInstant(),
+                            seen == null ? null : seen.toInstant());
                 })
                 .list();
     }
 
     @Override
     public boolean unpair(UUID queueId, UUID displayId) {
-        return jdbc.sql("delete from display where id = :id and queue_id = :queue").param("id", displayId).param("queue", queueId).update() == 1;
+        return jdbc.sql("delete from display where id = :id and queue_id = :queue")
+                        .param("id", displayId)
+                        .param("queue", queueId)
+                        .update()
+                == 1;
     }
 }

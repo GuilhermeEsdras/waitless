@@ -19,19 +19,27 @@ import java.util.concurrent.CopyOnWriteArraySet
  * message per person already there, so a crowd of a thousand would mean half a million messages.
  */
 @Component
-class QueueStreams(private val json: JsonMapper) : QueuePresence {
-
-    private class Connection(val emitter: SseEmitter, val role: String)
+class QueueStreams(
+    private val json: JsonMapper,
+) : QueuePresence {
+    private class Connection(
+        val emitter: SseEmitter,
+        val role: String,
+    )
 
     private val log = LoggerFactory.getLogger(javaClass)
     private val viewers = ConcurrentHashMap<UUID, MutableSet<Connection>>()
     private val countChanged: MutableSet<UUID> = ConcurrentHashMap.newKeySet()
 
-    fun open(queueId: UUID, role: String = "viewer"): SseEmitter {
-        val normalizedRole = when (role) {
-            "staff", "display" -> role
-            else -> "viewer"
-        }
+    fun open(
+        queueId: UUID,
+        role: String = "viewer",
+    ): SseEmitter {
+        val normalizedRole =
+            when (role) {
+                "staff", "display" -> role
+                else -> "viewer"
+            }
         val emitter = SseEmitter(0L)
         val connection = Connection(emitter, normalizedRole)
         // Added inside compute, so the cleanup in heartbeat() can never drop the set in between.
@@ -53,7 +61,15 @@ class QueueStreams(private val json: JsonMapper) : QueuePresence {
 
     fun broadcast(update: QueueUpdate) {
         val set = viewers[update.queueId] ?: return
-        sendToSet(update.queueId, set, SseEmitter.event().id(update.sequence.toString()).name("queue").json(update))
+        sendToSet(
+            update.queueId,
+            set,
+            SseEmitter
+                .event()
+                .id(update.sequence.toString())
+                .name("queue")
+                .json(update),
+        )
     }
 
     fun broadcastStats(stats: QueueStatsUpdate) {
@@ -64,7 +80,11 @@ class QueueStreams(private val json: JsonMapper) : QueuePresence {
     /** Serialized here, once per message. Passing the object would serialize it again for every connection. */
     private fun SseEmitter.SseEventBuilder.json(body: Any) = data(json.writeValueAsString(body), MediaType.APPLICATION_JSON)
 
-    private fun sendToSet(queueId: UUID, set: MutableSet<Connection>, event: SseEmitter.SseEventBuilder) {
+    private fun sendToSet(
+        queueId: UUID,
+        set: MutableSet<Connection>,
+        event: SseEmitter.SseEventBuilder,
+    ) {
         // Built once: every build() adds another blank line to the same event, so building it per
         // connection sent the thousandth viewer a thousand of them.
         val message = event.build()

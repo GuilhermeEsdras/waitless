@@ -18,7 +18,9 @@ class OpenApiConfiguration {
                         .title("Waitless API")
                         .version("1")
                         .description("Virtual queues: take a ticket, call the next one, follow the line live.")
-                        .license(new License().name("MIT").url("https://github.com/GuilhermeEsdras/waitless/blob/main/LICENSE")))
+                        .license(new License()
+                                .name("MIT")
+                                .url("https://github.com/GuilhermeEsdras/waitless/blob/main/LICENSE")))
                 .addServersItem(new Server().url("https://waitless-api.esdras.tech"));
     }
 }

@@ -28,40 +28,101 @@ public interface QueueReads {
     /** One row per day up to today, oldest first, including days without tickets. */
     List<DaySummary> daysInOrganization(UUID organizationId, int days);
 
-    record Board(String queueId, String code, String name, QueueStatus status, long sequence, List<Called> nowServing,
-                 List<String> waiting, int servedToday, int viewers, @Nullable Integer averageServiceSeconds) {}
+    record Board(
+            String queueId,
+            String code,
+            String name,
+            QueueStatus status,
+            long sequence,
+            List<Called> nowServing,
+            List<String> waiting,
+            int servedToday,
+            int viewers,
+            @Nullable Integer averageServiceSeconds) {}
 
     record Called(String number, @Nullable String desk, Instant calledAt) {}
 
     /** {@code guest} is true for a queue made at /new that no business has claimed yet. */
-    record Console(Board board, List<Waiting> waiting, boolean guest, List<String> desks, List<RecentTicket> recent,
-                   int viewers) {}
+    record Console(
+            Board board,
+            List<Waiting> waiting,
+            boolean guest,
+            List<String> desks,
+            List<RecentTicket> recent,
+            int viewers) {}
 
-    record QueueSummary(String code, String name, String prefix, QueueStatus status, @Nullable String locationId,
-                        int waiting, int servedToday, boolean staffLink, List<String> desks, int viewers,
-                        @Nullable Integer averageServiceSeconds, List<Called> nowServing) {}
+    record QueueSummary(
+            String code,
+            String name,
+            String prefix,
+            QueueStatus status,
+            @Nullable String locationId,
+            int waiting,
+            int servedToday,
+            boolean staffLink,
+            List<String> desks,
+            int viewers,
+            @Nullable Integer averageServiceSeconds,
+            List<Called> nowServing) {}
 
     /** Narrows the activity feed. {@code before} is the close time of the last row already shown. */
-    record ActivityFilter(@Nullable QueueCode queue, @Nullable TicketStatus status, @Nullable Instant before) {
+    record ActivityFilter(
+            @Nullable QueueCode queue,
+            @Nullable TicketStatus status,
+            @Nullable Instant before) {
 
         public static final ActivityFilter NONE = new ActivityFilter(null, null, null);
     }
 
-    record DaySummary(LocalDate day, int issued, int served, int noShow, int cancelled,
-                      @Nullable Integer averageWaitSeconds, @Nullable Integer averageServiceSeconds) {}
+    record DaySummary(
+            LocalDate day,
+            int issued,
+            int served,
+            int noShow,
+            int cancelled,
+            @Nullable Integer averageWaitSeconds,
+            @Nullable Integer averageServiceSeconds) {}
 
     /** The printed poster: the queue, its business ({@code placeName}) and the language it speaks. */
-    record QueueCard(String code, String name, String prefix, @Nullable String placeName, @Nullable String language) {}
+    record QueueCard(
+            String code,
+            String name,
+            String prefix,
+            @Nullable String placeName,
+            @Nullable String language) {}
 
     record Waiting(String number, @Nullable String firstName, Instant issuedAt) {}
 
-    record RecentTicket(String number, @Nullable String firstName, TicketStatus status, @Nullable String desk,
-                        Instant issuedAt, @Nullable Instant calledAt, @Nullable Instant closedAt) {}
+    record RecentTicket(
+            String number,
+            @Nullable String firstName,
+            TicketStatus status,
+            @Nullable String desk,
+            Instant issuedAt,
+            @Nullable Instant calledAt,
+            @Nullable Instant closedAt) {}
 
-    record ActivityItem(String queueCode, String queueName, String number, @Nullable String firstName, TicketStatus status,
-                        @Nullable String desk, Instant issuedAt, @Nullable Instant calledAt, @Nullable Instant closedAt) {}
+    record ActivityItem(
+            String queueCode,
+            String queueName,
+            String number,
+            @Nullable String firstName,
+            TicketStatus status,
+            @Nullable String desk,
+            Instant issuedAt,
+            @Nullable Instant calledAt,
+            @Nullable Instant closedAt) {}
 
-    record TicketView(String number, TicketStatus status, String queueId, String queueCode, String queueName,
-                      QueueStatus queueStatus, int ahead, @Nullable String desk, Instant issuedAt, @Nullable Instant calledAt,
-                      @Nullable Integer averageServiceSeconds) {}
+    record TicketView(
+            String number,
+            TicketStatus status,
+            String queueId,
+            String queueCode,
+            String queueName,
+            QueueStatus queueStatus,
+            int ahead,
+            @Nullable String desk,
+            Instant issuedAt,
+            @Nullable Instant calledAt,
+            @Nullable Integer averageServiceSeconds) {}
 }

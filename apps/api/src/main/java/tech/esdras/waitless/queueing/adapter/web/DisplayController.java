@@ -40,7 +40,11 @@ class DisplayController {
     record PairingResponse(String token, String pairingCode, String expiresAt) {}
 
     /** What a TV should show: its pairing code while it waits, or the queue it was paired to. */
-    record DisplayStateResponse(boolean paired, @Nullable String pairingCode, @Nullable String expiresAt, @Nullable String queueCode) {}
+    record DisplayStateResponse(
+            boolean paired,
+            @Nullable String pairingCode,
+            @Nullable String expiresAt,
+            @Nullable String queueCode) {}
 
     record PairDisplayRequest(@Size(max = 20) String pairingCode) {}
 
@@ -50,36 +54,48 @@ class DisplayController {
     @ResponseStatus(HttpStatus.CREATED)
     PairingResponse start() {
         var pairing = displays.start();
-        return new PairingResponse(pairing.token(), pairing.code().value(), pairing.expiresAt().toString());
+        return new PairingResponse(
+                pairing.token(), pairing.code().value(), pairing.expiresAt().toString());
     }
 
     @GetMapping("/displays/current")
     DisplayStateResponse current(@RequestHeader(name = "X-Display-Token", required = false) @Nullable String token) {
         var state = displays.current(token);
-        return new DisplayStateResponse(state.queueCode() != null,
+        return new DisplayStateResponse(
+                state.queueCode() != null,
                 state.pairingCode() == null ? null : state.pairingCode().value(),
-                state.pairingExpiresAt() == null ? null : state.pairingExpiresAt().toString(),
+                state.pairingExpiresAt() == null
+                        ? null
+                        : state.pairingExpiresAt().toString(),
                 state.queueCode() == null ? null : state.queueCode().value());
     }
 
     @GetMapping("/queues/{code}/displays")
-    List<DisplayView> list(@PathVariable String code, @RequestHeader(name = "X-Staff-Key", required = false) @Nullable String staffKey,
-                           @Parameter(hidden = true) @AuthenticationPrincipal @Nullable AccountPrincipal me) {
-        return displays.list(QueueCode.parse(code), staff(staffKey, me)).stream().map(DisplayController::view).toList();
+    List<DisplayView> list(
+            @PathVariable String code,
+            @RequestHeader(name = "X-Staff-Key", required = false) @Nullable String staffKey,
+            @Parameter(hidden = true) @AuthenticationPrincipal @Nullable AccountPrincipal me) {
+        return displays.list(QueueCode.parse(code), staff(staffKey, me)).stream()
+                .map(DisplayController::view)
+                .toList();
     }
 
     @PostMapping("/queues/{code}/displays")
     @ResponseStatus(HttpStatus.CREATED)
-    DisplayView pair(@PathVariable String code, @RequestHeader(name = "X-Staff-Key", required = false) @Nullable String staffKey,
-                     @Parameter(hidden = true) @AuthenticationPrincipal @Nullable AccountPrincipal me,
-                     @RequestBody PairDisplayRequest request) {
+    DisplayView pair(
+            @PathVariable String code,
+            @RequestHeader(name = "X-Staff-Key", required = false) @Nullable String staffKey,
+            @Parameter(hidden = true) @AuthenticationPrincipal @Nullable AccountPrincipal me,
+            @RequestBody PairDisplayRequest request) {
         return view(displays.pair(QueueCode.parse(code), staff(staffKey, me), request.pairingCode()));
     }
 
     @DeleteMapping("/queues/{code}/displays/{id}")
-    ResponseEntity<Void> unpair(@PathVariable String code, @PathVariable UUID id,
-                                @RequestHeader(name = "X-Staff-Key", required = false) @Nullable String staffKey,
-                                @Parameter(hidden = true) @AuthenticationPrincipal @Nullable AccountPrincipal me) {
+    ResponseEntity<Void> unpair(
+            @PathVariable String code,
+            @PathVariable UUID id,
+            @RequestHeader(name = "X-Staff-Key", required = false) @Nullable String staffKey,
+            @Parameter(hidden = true) @AuthenticationPrincipal @Nullable AccountPrincipal me) {
         displays.unpair(QueueCode.parse(code), staff(staffKey, me), id);
         return ResponseEntity.noContent().build();
     }
@@ -90,7 +106,9 @@ class DisplayController {
     }
 
     private static DisplayView view(PairedDisplay display) {
-        return new DisplayView(display.id().toString(), display.pairedAt().toString(),
+        return new DisplayView(
+                display.id().toString(),
+                display.pairedAt().toString(),
                 display.lastSeenAt() == null ? null : display.lastSeenAt().toString());
     }
 }

@@ -40,12 +40,22 @@ class SecurityConfiguration {
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS", "TRACE");
     private static final PathPatternRequestMatcher.Builder PATHS = PathPatternRequestMatcher.withDefaults();
     /** Routes that read or change the signed-in session, and so need CSRF protection. */
-    private static final RequestMatcher SESSION_ROUTES = new OrRequestMatcher(PATHS.matcher("/api/auth/**"), PATHS.matcher("/api/me/**"),
-            PATHS.matcher("/api/invites/**"), PATHS.matcher("/api/admin/**"));
+    private static final RequestMatcher SESSION_ROUTES = new OrRequestMatcher(
+            PATHS.matcher("/api/auth/**"),
+            PATHS.matcher("/api/me/**"),
+            PATHS.matcher("/api/invites/**"),
+            PATHS.matcher("/api/admin/**"));
+
     private static final String SESSION_COOKIE = "WAITLESS_SESSION";
 
     @Bean
-    SecurityFilterChain api(HttpSecurity http, WaitlessProperties properties, Sessions sessions, SignIn signIn, AuditTrail audit, JsonMapper json)
+    SecurityFilterChain api(
+            HttpSecurity http,
+            WaitlessProperties properties,
+            Sessions sessions,
+            SignIn signIn,
+            AuditTrail audit,
+            JsonMapper json)
             throws Exception {
         var csrfTokens = new CookieCsrfTokenRepository();
         csrfTokens.setCookieName("WAITLESS_XSRF");
@@ -53,39 +63,50 @@ class SecurityConfiguration {
         csrfTokens.setCookieCustomizer(cookie -> cookie.sameSite("Lax"));
 
         http.cors(withDefaults())
-                .csrf(csrf -> csrf
-                        .csrfTokenRepository(csrfTokens)
+                .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens)
                         .requireCsrfProtectionMatcher(request -> !SAFE_METHODS.contains(request.getMethod())
                                 && (SESSION_ROUTES.matches(request) || sendsSessionCookie(request))))
-                .authorizeHttpRequests(routes -> routes
-                        .requestMatchers(PATHS.matcher("/api/me/**"), PATHS.matcher("/api/admin/**")).authenticated()
-                        .anyRequest().permitAll())
+                .authorizeHttpRequests(
+                        routes -> routes.requestMatchers(PATHS.matcher("/api/me/**"), PATHS.matcher("/api/admin/**"))
+                                .authenticated()
+                                .anyRequest()
+                                .permitAll())
                 .securityContext(context -> context.securityContextRepository(sessions.repository()))
                 // Nothing is saved for a later redirect: anonymous visits never create a session.
                 .requestCache(cache -> cache.disable())
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
-                .exceptionHandling(errors -> errors
-                        .authenticationEntryPoint((request, response, e) -> problem(response, json, ErrorCode.NOT_SIGNED_IN, "Sign in first"))
-                        .accessDeniedHandler((request, response, e) -> problem(response, json, ErrorCode.REQUEST_FORBIDDEN, "Refresh the page and try again")));
+                .exceptionHandling(errors -> errors.authenticationEntryPoint((request, response, e) ->
+                                problem(response, json, ErrorCode.NOT_SIGNED_IN, "Sign in first"))
+                        .accessDeniedHandler((request, response, e) -> problem(
+                                response, json, ErrorCode.REQUEST_FORBIDDEN, "Refresh the page and try again")));
 
         var google = properties.google();
         if (google.enabled()) {
-            var registration = CommonOAuth2Provider.GOOGLE.getBuilder("google")
+            var registration = CommonOAuth2Provider.GOOGLE
+                    .getBuilder("google")
                     .clientId(google.clientId())
                     .clientSecret(google.clientSecret())
                     .build();
             var web = properties.webUrl();
-            http.oauth2Login(oauth -> oauth
-                    .clientRegistrationRepository(new InMemoryClientRegistrationRepository(registration))
+            http.oauth2Login(oauth -> oauth.clientRegistrationRepository(
+                            new InMemoryClientRegistrationRepository(registration))
                     .successHandler((request, response, authentication) -> {
                         var user = (OidcUser) authentication.getPrincipal();
                         try {
-                            var account = signIn.withGoogle(user.getEmail(), Boolean.TRUE.equals(user.getEmailVerified()), user.getFullName());
+                            var account = signIn.withGoogle(
+                                    user.getEmail(), Boolean.TRUE.equals(user.getEmailVerified()), user.getFullName());
                             sessions.signIn(account, request, response);
-                            audit.record("ACCOUNT_SIGN_IN", account.email().value(), "oauth:google",
-                                    "ACCOUNT", account.id().toString(), account.email().value(), null, request);
+                            audit.record(
+                                    "ACCOUNT_SIGN_IN",
+                                    account.email().value(),
+                                    "oauth:google",
+                                    "ACCOUNT",
+                                    account.id().toString(),
+                                    account.email().value(),
+                                    null,
+                                    request);
                             response.sendRedirect(web + "/app");
                         } catch (DomainException e) {
                             sessions.signOut(request, response, authentication);
@@ -121,7 +142,8 @@ class SecurityConfiguration {
         return false;
     }
 
-    private static void problem(HttpServletResponse response, JsonMapper json, ErrorCode code, String detail) throws IOException {
+    private static void problem(HttpServletResponse response, JsonMapper json, ErrorCode code, String detail)
+            throws IOException {
         var body = new LinkedHashMap<String, Object>();
         body.put("status", code.httpStatus());
         body.put("detail", detail);

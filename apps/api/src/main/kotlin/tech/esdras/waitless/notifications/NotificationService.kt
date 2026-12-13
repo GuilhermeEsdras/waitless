@@ -33,20 +33,27 @@ class NotificationService(
     private val properties: WaitlessProperties,
     private val clock: Clock,
 ) {
-
     companion object {
         const val NEAR_THRESHOLD = 3
         val SUBSCRIPTION_RETENTION: Duration = Duration.ofHours(24)
     }
 
-    fun subscribe(token: String, endpoint: String, p256dh: String, auth: String, locale: String?) {
+    fun subscribe(
+        token: String,
+        endpoint: String,
+        p256dh: String,
+        auth: String,
+        locale: String?,
+    ) {
         val cleanEndpoint = endpoint.trim()
         validateEndpoint(cleanEndpoint)
         if (!WebPushCrypto.isValidSubscriptionKeys(p256dh, auth)) {
             throw DomainException(ErrorCode.INVALID_INPUT, "Invalid push subscription keys")
         }
-        val active = tickets.findByToken(token)
-            .orElseThrow { DomainException(ErrorCode.TICKET_NOT_FOUND, "Ticket not found") }
+        val active =
+            tickets
+                .findByToken(token)
+                .orElseThrow { DomainException(ErrorCode.TICKET_NOT_FOUND, "Ticket not found") }
         if (active.closed()) {
             throw DomainException(ErrorCode.ILLEGAL_TRANSITION, "Ticket is already closed")
         }
@@ -65,11 +72,17 @@ class NotificationService(
         )
     }
 
-    fun unsubscribe(token: String, endpoint: String) {
+    fun unsubscribe(
+        token: String,
+        endpoint: String,
+    ) {
         store.deleteByTokenAndEndpoint(WebPushCrypto.sha256(token), endpoint.trim())
     }
 
-    fun handle(event: QueueEvent, isRetry: Boolean) {
+    fun handle(
+        event: QueueEvent,
+        isRetry: Boolean,
+    ) {
         // These three never notify anyone, and they are most of the traffic.
         if (event.payload is TicketIssued || event.payload is QueueOpened || event.payload is QueuePaused) return
         val queueId = event.queueId
@@ -82,23 +95,28 @@ class NotificationService(
                 retryFailure = mergeFailure(retryFailure, deliverCalled(queueId, payload.number, payload.desk, NotificationKind.CALLED))
                 retryFailure = mergeFailure(retryFailure, notifyNearTurn(queueId))
             }
+
             is TicketRecalled -> {
                 retryFailure = mergeFailure(retryFailure, deliverCalled(queueId, payload.number, payload.desk, NotificationKind.RECALLED))
             }
+
             is TicketCancelled -> {
                 store.deleteForTicket(queueId, payload.number)
                 retryFailure = mergeFailure(retryFailure, notifyNearTurn(queueId))
             }
+
             is TicketServed, is TicketMarkedNoShow -> {
-                val number = when (payload) {
-                    is TicketServed -> payload.number
-                    is TicketMarkedNoShow -> payload.number
-                    else -> null
-                }
+                val number =
+                    when (payload) {
+                        is TicketServed -> payload.number
+                        is TicketMarkedNoShow -> payload.number
+                        else -> null
+                    }
                 if (number != null) {
                     store.deleteForTicket(queueId, number)
                 }
             }
+
             is QueueClosed -> {
                 store.deleteForQueue(queueId)
             }
@@ -112,8 +130,7 @@ class NotificationService(
 
     fun forgetOldEvents(): Int = store.forgetAppliedBefore(clock.instant().minus(SUBSCRIPTION_RETENTION))
 
-    fun purgeStaleSubscriptions(): Int =
-        store.deleteOlderThan(clock.instant().minus(SUBSCRIPTION_RETENTION))
+    fun purgeStaleSubscriptions(): Int = store.deleteOlderThan(clock.instant().minus(SUBSCRIPTION_RETENTION))
 
     private fun deliverCalled(
         queueId: UUID,
@@ -127,15 +144,16 @@ class NotificationService(
             if (kind == NotificationKind.CALLED && sub.notifiedCalledAt != null) {
                 continue
             }
-            val msg = NotificationMessage(
-                kind = kind,
-                queueName = sub.queueName,
-                ticketNumber = sub.ticketNumber,
-                desk = desk,
-                ahead = null,
-                urlPath = ticketUrlPath(sub.ticketToken),
-                locale = sub.locale,
-            )
+            val msg =
+                NotificationMessage(
+                    kind = kind,
+                    queueName = sub.queueName,
+                    ticketNumber = sub.ticketNumber,
+                    desk = desk,
+                    ahead = null,
+                    urlPath = ticketUrlPath(sub.ticketToken),
+                    locale = sub.locale,
+                )
             failure = mergeFailure(failure, deliverOne(sub, msg, markCalled = true))
         }
         return failure
@@ -152,15 +170,16 @@ class NotificationService(
         var failure: RetryableDeliveryException? = null
         for (sub in subscriptions) {
             val ahead = aheadByNumber[sub.ticketNumber] ?: continue
-            val msg = NotificationMessage(
-                kind = NotificationKind.NEAR_TURN,
-                queueName = sub.queueName,
-                ticketNumber = sub.ticketNumber,
-                desk = null,
-                ahead = ahead,
-                urlPath = ticketUrlPath(sub.ticketToken),
-                locale = sub.locale,
-            )
+            val msg =
+                NotificationMessage(
+                    kind = NotificationKind.NEAR_TURN,
+                    queueName = sub.queueName,
+                    ticketNumber = sub.ticketNumber,
+                    desk = null,
+                    ahead = ahead,
+                    urlPath = ticketUrlPath(sub.ticketToken),
+                    locale = sub.locale,
+                )
             failure = mergeFailure(failure, deliverOne(sub, msg, markCalled = false))
         }
         return failure
@@ -181,8 +200,14 @@ class NotificationService(
                         store.markNearNotified(sub.id, now)
                     }
                 }
-                DeliveryResult.GONE -> store.deleteById(sub.id)
-                DeliveryResult.FAILED -> Unit
+
+                DeliveryResult.GONE -> {
+                    store.deleteById(sub.id)
+                }
+
+                DeliveryResult.FAILED -> {
+                    Unit
+                }
             }
             null
         } catch (e: RetryableDeliveryException) {
@@ -198,11 +223,12 @@ class NotificationService(
         if (endpoint.isBlank() || endpoint.length > 2048) {
             throw DomainException(ErrorCode.INVALID_INPUT, "Push endpoint is missing or too long")
         }
-        val uri = try {
-            URI.create(endpoint)
-        } catch (_: IllegalArgumentException) {
-            throw DomainException(ErrorCode.INVALID_INPUT, "Invalid push endpoint URL")
-        }
+        val uri =
+            try {
+                URI.create(endpoint)
+            } catch (_: IllegalArgumentException) {
+                throw DomainException(ErrorCode.INVALID_INPUT, "Invalid push endpoint URL")
+            }
         val scheme = uri.scheme?.lowercase()
         val host = uri.host?.lowercase()
         val isLocal = host == "localhost" || host == "127.0.0.1"

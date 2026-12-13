@@ -55,8 +55,12 @@ class AdminController {
     private final QueueControl queueControl;
     private final AuditTrail audit;
 
-    AdminController(AdminAnalyticsStore store, WaitlessProperties properties,
-                    DemoControl demoControl, QueueControl queueControl, AuditTrail audit) {
+    AdminController(
+            AdminAnalyticsStore store,
+            WaitlessProperties properties,
+            DemoControl demoControl,
+            QueueControl queueControl,
+            AuditTrail audit) {
         this.store = store;
         this.properties = properties;
         this.demoControl = demoControl;
@@ -76,8 +80,8 @@ class AdminController {
     // Demo controls
 
     @PostMapping("/demo/pause")
-    DemoStatus pauseDemo(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal principal,
-                         HttpServletRequest request) {
+    DemoStatus pauseDemo(
+            @Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal principal, HttpServletRequest request) {
         var admin = requireAdmin(principal);
         var status = demoControl.pause();
         audit.record("DEMO_PAUSED", admin.email(), "admin", "QUEUE", status.code(), "Demo line", null, request);
@@ -85,8 +89,8 @@ class AdminController {
     }
 
     @PostMapping("/demo/resume")
-    DemoStatus resumeDemo(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal principal,
-                          HttpServletRequest request) {
+    DemoStatus resumeDemo(
+            @Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal principal, HttpServletRequest request) {
         var admin = requireAdmin(principal);
         var status = demoControl.resume();
         audit.record("DEMO_RESUMED", admin.email(), "admin", "QUEUE", status.code(), "Demo line", null, request);
@@ -94,8 +98,8 @@ class AdminController {
     }
 
     @PostMapping("/demo/reset")
-    DemoStatus resetDemo(@Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal principal,
-                         HttpServletRequest request) {
+    DemoStatus resetDemo(
+            @Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal principal, HttpServletRequest request) {
         var admin = requireAdmin(principal);
         var status = demoControl.reset();
         audit.record("ADMIN_DEMO_RESET", admin.email(), "admin", "QUEUE", status.code(), "Demo line", null, request);
@@ -122,8 +126,15 @@ class AdminController {
             HttpServletRequest request) {
         var admin = requireAdmin(principal);
         queueControl.changeStatus(code, status);
-        audit.record("ADMIN_QUEUE_STATUS", admin.email(), "admin",
-                "QUEUE", code.toUpperCase(), null, "status=" + status, request);
+        audit.record(
+                "ADMIN_QUEUE_STATUS",
+                admin.email(),
+                "admin",
+                "QUEUE",
+                code.toUpperCase(),
+                null,
+                "status=" + status,
+                request);
     }
 
     @PostMapping("/queues/{code}/archive")
@@ -146,7 +157,8 @@ class AdminController {
             HttpServletRequest request) {
         var admin = requireAdmin(principal);
         queueControl.update(code, body.name(), body.desks());
-        audit.record("ADMIN_QUEUE_UPDATED", admin.email(), "admin", "QUEUE", code.toUpperCase(), body.name(), null, request);
+        audit.record(
+                "ADMIN_QUEUE_UPDATED", admin.email(), "admin", "QUEUE", code.toUpperCase(), body.name(), null, request);
     }
 
     @DeleteMapping("/queues/{code}")
@@ -173,8 +185,7 @@ class AdminController {
 
     @GetMapping("/organizations/{id}")
     AdminOrgDetail organizationDetail(
-            @PathVariable UUID id,
-            @Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal principal) {
+            @PathVariable UUID id, @Parameter(hidden = true) @AuthenticationPrincipal AccountPrincipal principal) {
         requireAdmin(principal);
         return store.getOrganizationDetail(id);
     }
@@ -213,8 +224,15 @@ class AdminController {
             HttpServletRequest request) {
         var admin = requireAdmin(principal);
         var created = store.createLocation(id, body.name(), body.timeZone(), body.language());
-        audit.record("ADMIN_LOCATION_CREATED", admin.email(), "admin",
-                "LOCATION", created.id(), created.name(), "org=" + id, request);
+        audit.record(
+                "ADMIN_LOCATION_CREATED",
+                admin.email(),
+                "admin",
+                "LOCATION",
+                created.id(),
+                created.name(),
+                "org=" + id,
+                request);
         return created;
     }
 
@@ -226,7 +244,15 @@ class AdminController {
             HttpServletRequest request) {
         var admin = requireAdmin(principal);
         var updated = store.updateLocation(id, body.name(), body.timeZone(), body.language());
-        audit.record("ADMIN_LOCATION_UPDATED", admin.email(), "admin", "LOCATION", id.toString(), updated.name(), null, request);
+        audit.record(
+                "ADMIN_LOCATION_UPDATED",
+                admin.email(),
+                "admin",
+                "LOCATION",
+                id.toString(),
+                updated.name(),
+                null,
+                request);
         return updated;
     }
 
@@ -250,8 +276,15 @@ class AdminController {
             HttpServletRequest request) {
         var admin = requireAdmin(principal);
         var created = queueControl.createAtLocation(id, body.name(), body.prefix());
-        audit.record("ADMIN_QUEUE_CREATED", admin.email(), "admin",
-                "QUEUE", created.code(), created.name(), "location=" + id, request);
+        audit.record(
+                "ADMIN_QUEUE_CREATED",
+                admin.email(),
+                "admin",
+                "QUEUE",
+                created.code(),
+                created.name(),
+                "location=" + id,
+                request);
         return created;
     }
 
@@ -266,8 +299,15 @@ class AdminController {
             HttpServletRequest request) {
         var admin = requireAdmin(principal);
         var member = store.addMember(id, body.email(), body.role());
-        audit.record("ADMIN_MEMBER_ADDED", admin.email(), "admin",
-                "ORGANIZATION", id.toString(), member.email(), "role=" + member.role(), request);
+        audit.record(
+                "ADMIN_MEMBER_ADDED",
+                admin.email(),
+                "admin",
+                "ORGANIZATION",
+                id.toString(),
+                member.email(),
+                "role=" + member.role(),
+                request);
         return member;
     }
 
@@ -281,8 +321,15 @@ class AdminController {
             HttpServletRequest request) {
         var admin = requireAdmin(principal);
         String email = store.updateMemberRole(id, accountId, body.role());
-        audit.record("ADMIN_MEMBER_ROLE_UPDATED", admin.email(), "admin",
-                "ORGANIZATION", id.toString(), email, "role=" + body.role(), request);
+        audit.record(
+                "ADMIN_MEMBER_ROLE_UPDATED",
+                admin.email(),
+                "admin",
+                "ORGANIZATION",
+                id.toString(),
+                email,
+                "role=" + body.role(),
+                request);
     }
 
     @DeleteMapping("/organizations/{id}/members/{accountId}")
@@ -294,8 +341,8 @@ class AdminController {
             HttpServletRequest request) {
         var admin = requireAdmin(principal);
         String email = store.removeMember(id, accountId);
-        audit.record("ADMIN_MEMBER_REMOVED", admin.email(), "admin",
-                "ORGANIZATION", id.toString(), email, null, request);
+        audit.record(
+                "ADMIN_MEMBER_REMOVED", admin.email(), "admin", "ORGANIZATION", id.toString(), email, null, request);
     }
 
     @DeleteMapping("/invites/{id}")
@@ -338,7 +385,8 @@ class AdminController {
             HttpServletRequest request) {
         var admin = requireAdmin(principal);
         String email = store.unsuspendAccount(id);
-        audit.record("ADMIN_ACCOUNT_UNSUSPENDED", admin.email(), "admin", "ACCOUNT", id.toString(), email, null, request);
+        audit.record(
+                "ADMIN_ACCOUNT_UNSUSPENDED", admin.email(), "admin", "ACCOUNT", id.toString(), email, null, request);
     }
 
     @PostMapping("/accounts/{id}/revoke-sessions")
@@ -348,8 +396,15 @@ class AdminController {
             HttpServletRequest request) {
         var admin = requireAdmin(principal);
         int count = store.revokeSessions(id);
-        audit.record("ADMIN_SESSIONS_REVOKED", admin.email(), "admin",
-                "ACCOUNT", id.toString(), null, "revoked=" + count, request);
+        audit.record(
+                "ADMIN_SESSIONS_REVOKED",
+                admin.email(),
+                "admin",
+                "ACCOUNT",
+                id.toString(),
+                null,
+                "revoked=" + count,
+                request);
         return new RevokedResponse(count);
     }
 

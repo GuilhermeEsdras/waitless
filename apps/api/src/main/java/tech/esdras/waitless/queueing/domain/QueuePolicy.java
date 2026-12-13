@@ -1,7 +1,5 @@
 package tech.esdras.waitless.queueing.domain;
 
-import tech.esdras.waitless.errors.DomainException;
-import tech.esdras.waitless.errors.ErrorCode;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -9,6 +7,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
+import tech.esdras.waitless.errors.DomainException;
+import tech.esdras.waitless.errors.ErrorCode;
 
 /** Queue rules and limits, written once. API validation and the web forms follow these values. */
 public final class QueuePolicy {
@@ -70,12 +70,14 @@ public final class QueuePolicy {
             }
             var trimmed = entry.strip();
             if (trimmed.length() > DESK_MAX) {
-                throw new DomainException(ErrorCode.INVALID_INPUT, "Desk must have at most " + DESK_MAX + " characters");
+                throw new DomainException(
+                        ErrorCode.INVALID_INPUT, "Desk must have at most " + DESK_MAX + " characters");
             }
             if (seen.add(trimmed.toLowerCase(Locale.ROOT))) {
                 result.add(trimmed);
                 if (result.size() > MAX_DESKS) {
-                    throw new DomainException(ErrorCode.INVALID_INPUT, "A queue can have at most " + MAX_DESKS + " desks");
+                    throw new DomainException(
+                            ErrorCode.INVALID_INPUT, "A queue can have at most " + MAX_DESKS + " desks");
                 }
             }
         }

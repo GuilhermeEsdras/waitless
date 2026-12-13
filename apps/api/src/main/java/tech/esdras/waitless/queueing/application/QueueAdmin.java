@@ -24,6 +24,7 @@ public final class QueueAdmin {
 
     /** One letter per queue at a location keeps ticket numbers from two lines apart (A001, B001). */
     public static final int MAX_QUEUES_PER_LOCATION = 26;
+
     public static final int MAX_CLAIMABLE_CHECKS = 20;
     public static final int ACTIVITY_PAGE = 20;
     public static final int MAX_DAYS = 31;
@@ -35,8 +36,13 @@ public final class QueueAdmin {
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
-    public QueueAdmin(QueueStore queues, QueueReads reads, QueueChangePublisher publisher, Organizations organizations,
-                      UnitOfWork unitOfWork, Clock clock) {
+    public QueueAdmin(
+            QueueStore queues,
+            QueueReads reads,
+            QueueChangePublisher publisher,
+            Organizations organizations,
+            UnitOfWork unitOfWork,
+            Clock clock) {
         this.queues = queues;
         this.reads = reads;
         this.publisher = publisher;
@@ -55,22 +61,38 @@ public final class QueueAdmin {
     /** A new queue at a location. It has no staff link: the owner's team signs in to run it. */
     public QueueReads.QueueSummary create(UUID accountId, UUID locationId, String rawName, @Nullable String rawPrefix) {
         var name = QueuePolicy.name(rawName);
-        var place = organizations.location(locationId)
+        var place = organizations
+                .location(locationId)
                 .orElseThrow(() -> new DomainException(ErrorCode.LOCATION_NOT_FOUND, "Location not found"));
-        requirePlaces(organizations.roleOf(place.organizationId(), accountId)
+        requirePlaces(organizations
+                .roleOf(place.organizationId(), accountId)
                 .orElseThrow(() -> new DomainException(ErrorCode.LOCATION_NOT_FOUND, "Location not found")));
         return unitOfWork.inTransaction(() -> {
             var taken = queues.prefixesAt(locationId);
             if (taken.size() >= MAX_QUEUES_PER_LOCATION) {
-                throw new DomainException(ErrorCode.QUEUE_LIMIT_REACHED, "A location can have at most " + MAX_QUEUES_PER_LOCATION + " queues");
+                throw new DomainException(
+                        ErrorCode.QUEUE_LIMIT_REACHED,
+                        "A location can have at most " + MAX_QUEUES_PER_LOCATION + " queues");
             }
-            var prefix = rawPrefix == null || rawPrefix.isBlank() ? QueuePolicy.nextPrefix(taken) : QueuePolicy.prefix(rawPrefix);
-            var queue = new Queue(UUID.randomUUID(), place.organizationId(), locationId, name, prefix, QueueCode.random(),
-                    QueueStatus.OPEN, 0, place.timeZone());
+            var prefix = rawPrefix == null || rawPrefix.isBlank()
+                    ? QueuePolicy.nextPrefix(taken)
+                    : QueuePolicy.prefix(rawPrefix);
+            var queue = new Queue(
+                    UUID.randomUUID(),
+                    place.organizationId(),
+                    locationId,
+                    name,
+                    prefix,
+                    QueueCode.random(),
+                    QueueStatus.OPEN,
+                    0,
+                    place.timeZone());
             queues.insert(queue, null);
             publish(queue, QueueChange.Kind.QUEUE_OPENED);
             return reads.inOrganization(place.organizationId()).stream()
-                    .filter(summary -> summary.code().equals(queue.code().value())).findFirst().orElseThrow();
+                    .filter(summary -> summary.code().equals(queue.code().value()))
+                    .findFirst()
+                    .orElseThrow();
         });
     }
 
@@ -95,7 +117,8 @@ public final class QueueAdmin {
     }
 
     /** Closed tickets, newest first, one page at a time. Any member may read them. */
-    public List<QueueReads.ActivityItem> recentActivity(UUID accountId, UUID organizationId, QueueReads.ActivityFilter filter) {
+    public List<QueueReads.ActivityItem> recentActivity(
+            UUID accountId, UUID organizationId, QueueReads.ActivityFilter filter) {
         requireMember(accountId, organizationId);
         if (filter.status() != null && !filter.status().isClosed()) {
             throw new DomainException(ErrorCode.INVALID_INPUT, "Activity only lists closed tickets");
@@ -134,9 +157,11 @@ public final class QueueAdmin {
      * line do not stop on a busy day. Tickets keep their numbers and links.
      */
     public QueueReads.QueueSummary claim(UUID accountId, QueueCode code, String staffKey, UUID locationId) {
-        var place = organizations.location(locationId)
+        var place = organizations
+                .location(locationId)
                 .orElseThrow(() -> new DomainException(ErrorCode.LOCATION_NOT_FOUND, "Location not found"));
-        requirePlaces(organizations.roleOf(place.organizationId(), accountId)
+        requirePlaces(organizations
+                .roleOf(place.organizationId(), accountId)
                 .orElseThrow(() -> new DomainException(ErrorCode.LOCATION_NOT_FOUND, "Location not found")));
         return unitOfWork.inTransaction(() -> {
             var queue = queueWithKey(code, staffKey);
@@ -144,14 +169,18 @@ public final class QueueAdmin {
                 throw new DomainException(ErrorCode.QUEUE_ALREADY_CLAIMED, "This queue already belongs to a business");
             }
             if (queues.prefixesAt(locationId).size() >= MAX_QUEUES_PER_LOCATION) {
-                throw new DomainException(ErrorCode.QUEUE_LIMIT_REACHED, "A location can have at most " + MAX_QUEUES_PER_LOCATION + " queues");
+                throw new DomainException(
+                        ErrorCode.QUEUE_LIMIT_REACHED,
+                        "A location can have at most " + MAX_QUEUES_PER_LOCATION + " queues");
             }
             queues.moveTo(queue.id(), place.organizationId(), locationId);
             if (queues.countInOrganization(queue.organizationId()) == 0) {
                 organizations.deleteGuest(queue.organizationId());
             }
             return reads.inOrganization(place.organizationId()).stream()
-                    .filter(summary -> summary.code().equals(code.value())).findFirst().orElseThrow();
+                    .filter(summary -> summary.code().equals(code.value()))
+                    .findFirst()
+                    .orElseThrow();
         });
     }
 
@@ -177,9 +206,15 @@ public final class QueueAdmin {
     /** What the printed poster needs: the queue, the business it belongs to and the language it speaks. */
     public QueueReads.QueueCard card(QueueCode code) {
         var queue = queues.findByCode(code).orElseThrow(QueueAdmin::queueNotFound);
-        var place = queue.locationId() == null ? null : organizations.location(queue.locationId()).orElse(null);
-        return new QueueReads.QueueCard(queue.code().value(), queue.name(), queue.prefix() + "",
-                place == null ? null : place.displayName(), place == null ? null : place.language());
+        var place = queue.locationId() == null
+                ? null
+                : organizations.location(queue.locationId()).orElse(null);
+        return new QueueReads.QueueCard(
+                queue.code().value(),
+                queue.name(),
+                queue.prefix() + "",
+                place == null ? null : place.displayName(),
+                place == null ? null : place.language());
     }
 
     private Queue managed(UUID accountId, QueueCode code) {
@@ -197,7 +232,8 @@ public final class QueueAdmin {
 
     private void publish(Queue queue, QueueChange.Kind kind) {
         var sequence = queues.nextSequence(queue.id());
-        publisher.publish(new QueueChange(UUID.randomUUID(), queue.id(), queue.organizationId(), sequence, clock.instant(), kind, null, null));
+        publisher.publish(new QueueChange(
+                UUID.randomUUID(), queue.id(), queue.organizationId(), sequence, clock.instant(), kind, null, null));
     }
 
     private void requireMember(UUID accountId, UUID organizationId) {

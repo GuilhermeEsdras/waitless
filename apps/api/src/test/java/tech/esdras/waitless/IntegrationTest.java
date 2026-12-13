@@ -13,9 +13,9 @@ import org.springframework.context.annotation.Import;
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-        "spring.kafka.properties.schema.registry.url=mock://waitless-test",
-        "waitless.demo.enabled=false"
-})
+@SpringBootTest(
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = {"spring.kafka.properties.schema.registry.url=mock://waitless-test", "waitless.demo.enabled=false"
+        })
 @Import(TestcontainersConfiguration.class)
 public @interface IntegrationTest {}

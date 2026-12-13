@@ -52,16 +52,21 @@ class JdbcQueueStore implements QueueStore {
 
     @Override
     public boolean staffKeyMatches(QueueCode code, byte[] staffKeyHash) {
-        return jdbc.sql("select count(*) from queue where public_code = :code and staff_key_hash = :hash and archived_at is null")
-                .param("code", code.value())
-                .param("hash", staffKeyHash)
-                .query(Integer.class)
-                .single() == 1;
+        return jdbc.sql(
+                                "select count(*) from queue where public_code = :code and staff_key_hash = :hash and archived_at is null")
+                        .param("code", code.value())
+                        .param("hash", staffKeyHash)
+                        .query(Integer.class)
+                        .single()
+                == 1;
     }
 
     @Override
     public boolean hasStaffKey(UUID queueId) {
-        return jdbc.sql("select staff_key_hash is not null from queue where id = :id").param("id", queueId).query(Boolean.class).single();
+        return jdbc.sql("select staff_key_hash is not null from queue where id = :id")
+                .param("id", queueId)
+                .query(Boolean.class)
+                .single();
     }
 
     @Override
@@ -82,17 +87,25 @@ class JdbcQueueStore implements QueueStore {
 
     @Override
     public UUID findOrganization(UUID queueId) {
-        return jdbc.sql("select organization_id from queue where id = :id").param("id", queueId).query(UUID.class).single();
+        return jdbc.sql("select organization_id from queue where id = :id")
+                .param("id", queueId)
+                .query(UUID.class)
+                .single();
     }
 
     @Override
     public void rename(UUID queueId, String name) {
-        jdbc.sql("update queue set name = :name where id = :id").param("name", name).param("id", queueId).update();
+        jdbc.sql("update queue set name = :name where id = :id")
+                .param("name", name)
+                .param("id", queueId)
+                .update();
     }
 
     @Override
     public void archive(UUID queueId) {
-        jdbc.sql("update queue set archived_at = now(), staff_key_hash = null where id = :id").param("id", queueId).update();
+        jdbc.sql("update queue set archived_at = now(), staff_key_hash = null where id = :id")
+                .param("id", queueId)
+                .update();
     }
 
     @Override
@@ -126,7 +139,9 @@ class JdbcQueueStore implements QueueStore {
 
     @Override
     public void replaceDesks(UUID queueId, List<String> desks) {
-        jdbc.sql("delete from queue_desk where queue_id = :id").param("id", queueId).update();
+        jdbc.sql("delete from queue_desk where queue_id = :id")
+                .param("id", queueId)
+                .update();
         for (int i = 0; i < desks.size(); i++) {
             jdbc.sql("insert into queue_desk (queue_id, position, name) values (:id, :pos, :name)")
                     .param("id", queueId)

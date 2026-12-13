@@ -10,7 +10,8 @@ import tech.esdras.waitless.identity.domain.Account;
  * Who is signed in, kept in the server-side session. Other modules read it with
  * {@code @AuthenticationPrincipal AccountPrincipal}. Its name is the account id, never the email.
  */
-public record AccountPrincipal(UUID accountId, String email, @Nullable String name) implements AuthenticatedPrincipal, Serializable {
+public record AccountPrincipal(
+        UUID accountId, String email, @Nullable String name) implements AuthenticatedPrincipal, Serializable {
 
     public static AccountPrincipal of(Account account) {
         return new AccountPrincipal(account.id(), account.email().value(), account.name());

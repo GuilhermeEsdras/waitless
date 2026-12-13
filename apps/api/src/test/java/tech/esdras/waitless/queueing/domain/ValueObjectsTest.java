@@ -1,10 +1,10 @@
 package tech.esdras.waitless.queueing.domain;
 
-import tech.esdras.waitless.errors.DomainException;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
+import tech.esdras.waitless.errors.DomainException;
 
 class ValueObjectsTest {
 
@@ -34,6 +34,7 @@ class ValueObjectsTest {
                 .containsExactly("Chair 1", "Table 2");
         assertThatThrownBy(() -> QueuePolicy.prefix("AB")).isInstanceOf(DomainException.class);
         assertThatThrownBy(() -> QueuePolicy.name("x".repeat(61))).isInstanceOf(DomainException.class);
-        assertThatThrownBy(() -> QueuePolicy.desks(java.util.List.of("x".repeat(21)))).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> QueuePolicy.desks(java.util.List.of("x".repeat(21))))
+                .isInstanceOf(DomainException.class);
     }
 }

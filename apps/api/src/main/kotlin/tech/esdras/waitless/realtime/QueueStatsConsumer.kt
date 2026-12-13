@@ -9,8 +9,9 @@ import tech.esdras.waitless.contracts.events.v1.QueueStats
  * staff consoles, and TV boards as SSE "stats" events.
  */
 @Component
-class QueueStatsConsumer(private val streams: QueueStreams) {
-
+class QueueStatsConsumer(
+    private val streams: QueueStreams,
+) {
     @KafkaListener(
         topics = ["waitless.queue.stats.v1"],
         groupId = "\${waitless.realtime.group-id}-stats",

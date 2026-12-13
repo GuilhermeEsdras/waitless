@@ -53,7 +53,10 @@ class JdbcOrganizationStore implements OrganizationStore {
 
     @Override
     public void rename(UUID id, String name) {
-        jdbc.sql("update organization set name = :name where id = :id").param("name", name).param("id", id).update();
+        jdbc.sql("update organization set name = :name where id = :id")
+                .param("name", name)
+                .param("id", id)
+                .update();
     }
 
     @Override
@@ -70,9 +73,7 @@ class JdbcOrganizationStore implements OrganizationStore {
                 delete from organization o where o.id = :org
                 and not exists (select 1 from membership m where m.organization_id = o.id)
                 and not exists (select 1 from location l where l.organization_id = o.id)
-                """)
-                .param("org", organizationId)
-                .update();
+                """).param("org", organizationId).update();
     }
 
     @Override
@@ -91,7 +92,8 @@ class JdbcOrganizationStore implements OrganizationStore {
                 where m.account_id = :account order by m.created_at, o.name
                 """)
                 .param("account", accountId)
-                .query((rs, i) -> new Membership(rs.getObject(1, UUID.class), rs.getString(2), Role.valueOf(rs.getString(3))))
+                .query((rs, i) ->
+                        new Membership(rs.getObject(1, UUID.class), rs.getString(2), Role.valueOf(rs.getString(3))))
                 .list();
     }
 
@@ -121,7 +123,10 @@ class JdbcOrganizationStore implements OrganizationStore {
 
     @Override
     public Optional<Location> findLocation(UUID id) {
-        return jdbc.sql("select * from location where id = :id").param("id", id).query(JdbcOrganizationStore::location).optional();
+        return jdbc.sql("select * from location where id = :id")
+                .param("id", id)
+                .query(JdbcOrganizationStore::location)
+                .optional();
     }
 
     @Override
@@ -133,7 +138,11 @@ class JdbcOrganizationStore implements OrganizationStore {
     }
 
     private static Location location(ResultSet rs, int row) throws SQLException {
-        return new Location(rs.getObject("id", UUID.class), rs.getObject("organization_id", UUID.class), rs.getString("name"),
-                ZoneId.of(rs.getString("time_zone")), rs.getString("language"));
+        return new Location(
+                rs.getObject("id", UUID.class),
+                rs.getObject("organization_id", UUID.class),
+                rs.getString("name"),
+                ZoneId.of(rs.getString("time_zone")),
+                rs.getString("language"));
     }
 }

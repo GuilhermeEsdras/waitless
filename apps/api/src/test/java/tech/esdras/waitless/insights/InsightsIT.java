@@ -36,18 +36,31 @@ class InsightsIT {
         assertThat(created.status()).isEqualTo(201);
         String code = created.body().get("code").asString();
         String staffKey = created.body().get("staffKey").asString();
-        UUID queueId = UUID.fromString(client.get("/api/queues/" + code + "/board").body().get("queueId").asString());
+        UUID queueId = UUID.fromString(client.get("/api/queues/" + code + "/board")
+                .body()
+                .get("queueId")
+                .asString());
 
         for (int i = 0; i < 3; i++) {
-            assertThat(client.post("/api/queues/" + code + "/tickets", Map.of("firstName", "Guest" + i),
-                    "Idempotency-Key", "ins-issue-" + UUID.randomUUID()).status()).isEqualTo(201);
-            var called = client.post("/api/queues/" + code + "/call-next", Map.of("desk", "Desk 1"),
-                    "X-Staff-Key", staffKey,
-                    "Idempotency-Key", "ins-call-" + UUID.randomUUID());
+            assertThat(client.post(
+                                    "/api/queues/" + code + "/tickets",
+                                    Map.of("firstName", "Guest" + i),
+                                    "Idempotency-Key",
+                                    "ins-issue-" + UUID.randomUUID())
+                            .status())
+                    .isEqualTo(201);
+            var called = client.post(
+                    "/api/queues/" + code + "/call-next",
+                    Map.of("desk", "Desk 1"),
+                    "X-Staff-Key",
+                    staffKey,
+                    "Idempotency-Key",
+                    "ins-call-" + UUID.randomUUID());
             assertThat(called.status()).isEqualTo(200);
             String number = called.body().get("number").asString();
-            assertThat(client.post("/api/queues/" + code + "/tickets/" + number + "/serve", "",
-                    "X-Staff-Key", staffKey).status()).isEqualTo(204);
+            assertThat(client.post("/api/queues/" + code + "/tickets/" + number + "/serve", "", "X-Staff-Key", staffKey)
+                            .status())
+                    .isEqualTo(204);
         }
 
         await().atMost(Duration.ofSeconds(20)).untilAsserted(() -> {

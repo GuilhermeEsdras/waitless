@@ -11,7 +11,8 @@ class ProblemHandler {
 
     @ExceptionHandler(DomainException.class)
     ProblemDetail domain(DomainException e) {
-        var problem = ProblemDetail.forStatusAndDetail(HttpStatus.valueOf(e.code().httpStatus()), e.getMessage());
+        var problem =
+                ProblemDetail.forStatusAndDetail(HttpStatus.valueOf(e.code().httpStatus()), e.getMessage());
         problem.setProperty("code", e.code().name());
         return problem;
     }

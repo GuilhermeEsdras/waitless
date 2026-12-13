@@ -25,17 +25,23 @@ class OpenApiContractIT {
 
     @Test
     void theCommittedContractMatchesTheCode() throws Exception {
-        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v3/api-docs.yaml")).build();
-        var served = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString()).body();
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v3/api-docs.yaml"))
+                .build();
+        var served = HttpClient.newHttpClient()
+                .send(request, HttpResponse.BodyHandlers.ofString())
+                .body();
 
         if (Boolean.getBoolean("openapi.update")) {
             Files.createDirectories(CONTRACT.getParent());
             Files.writeString(CONTRACT, served);
         }
 
-        assertThat(CONTRACT).as("contracts/openapi is missing; run with -Popenapi.update").exists();
+        assertThat(CONTRACT)
+                .as("contracts/openapi is missing; run with -Popenapi.update")
+                .exists();
         assertThat(Files.readString(CONTRACT))
-                .as("contracts/openapi is out of date; run ./gradlew :apps:api:test --tests '*OpenApiContractIT' -Popenapi.update")
+                .as(
+                        "contracts/openapi is out of date; run ./gradlew :apps:api:test --tests '*OpenApiContractIT' -Popenapi.update")
                 .isEqualTo(served);
     }
 }

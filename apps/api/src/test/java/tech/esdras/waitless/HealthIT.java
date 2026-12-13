@@ -23,14 +23,16 @@ class HealthIT {
     void isUpWithoutAnSmtpServer() throws Exception {
         try (var http = HttpClient.newHttpClient()) {
             var response = http.send(
-                    HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/actuator/health")).build(),
+                    HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/actuator/health"))
+                            .build(),
                     HttpResponse.BodyHandlers.ofString());
 
             assertThat(response.statusCode()).isEqualTo(200);
             assertThat(response.body()).contains("\"status\":\"UP\"");
 
             var liveness = http.send(
-                    HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/actuator/health/liveness")).build(),
+                    HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/actuator/health/liveness"))
+                            .build(),
                     HttpResponse.BodyHandlers.ofString());
 
             assertThat(liveness.statusCode()).isEqualTo(200);

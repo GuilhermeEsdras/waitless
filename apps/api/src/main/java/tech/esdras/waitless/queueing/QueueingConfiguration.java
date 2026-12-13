@@ -38,19 +38,37 @@ class QueueingConfiguration {
     }
 
     @Bean
-    QueueCommands queueCommands(QueueStore queues, TicketStore tickets, IdempotencyStore idempotency, QueueChangePublisher publisher,
-                                Organizations organizations, UnitOfWork unitOfWork, Tokens tokens, Clock clock) {
+    QueueCommands queueCommands(
+            QueueStore queues,
+            TicketStore tickets,
+            IdempotencyStore idempotency,
+            QueueChangePublisher publisher,
+            Organizations organizations,
+            UnitOfWork unitOfWork,
+            Tokens tokens,
+            Clock clock) {
         return new QueueCommands(queues, tickets, idempotency, publisher, organizations, unitOfWork, tokens, clock);
     }
 
     @Bean
-    QueueAdmin queueAdmin(QueueStore queues, QueueReads reads, QueueChangePublisher publisher, Organizations organizations,
-                          UnitOfWork unitOfWork, Clock clock) {
+    QueueAdmin queueAdmin(
+            QueueStore queues,
+            QueueReads reads,
+            QueueChangePublisher publisher,
+            Organizations organizations,
+            UnitOfWork unitOfWork,
+            Clock clock) {
         return new QueueAdmin(queues, reads, publisher, organizations, unitOfWork, clock);
     }
 
     @Bean
-    Displays displays(DisplayStore displays, QueueStore queues, QueueCommands commands, UnitOfWork unitOfWork, Tokens tokens, Clock clock) {
+    Displays displays(
+            DisplayStore displays,
+            QueueStore queues,
+            QueueCommands commands,
+            UnitOfWork unitOfWork,
+            Tokens tokens,
+            Clock clock) {
         return new Displays(displays, queues, commands, unitOfWork, tokens, clock);
     }
 
@@ -60,8 +78,13 @@ class QueueingConfiguration {
     }
 
     @Bean
-    QueueControl queueControl(QueueCommands commands, QueueStore queues, QueueChangePublisher publisher,
-                              Organizations organizations, UnitOfWork unitOfWork, Clock clock) {
+    QueueControl queueControl(
+            QueueCommands commands,
+            QueueStore queues,
+            QueueChangePublisher publisher,
+            Organizations organizations,
+            UnitOfWork unitOfWork,
+            Clock clock) {
         return new QueueControl() {
             @Override
             public void changeStatus(String code, String status) {
@@ -83,8 +106,15 @@ class QueueingConfiguration {
                     if (queue.status() != QueueStatus.CLOSED) {
                         queues.updateStatus(queue.id(), QueueStatus.CLOSED);
                         var seq = queues.nextSequence(queue.id());
-                        publisher.publish(new QueueChange(UUID.randomUUID(), queue.id(), queue.organizationId(),
-                                seq, clock.instant(), QueueChange.Kind.QUEUE_CLOSED, null, null));
+                        publisher.publish(new QueueChange(
+                                UUID.randomUUID(),
+                                queue.id(),
+                                queue.organizationId(),
+                                seq,
+                                clock.instant(),
+                                QueueChange.Kind.QUEUE_CLOSED,
+                                null,
+                                null));
                     }
                     queues.archive(queue.id());
                     return null;
@@ -94,23 +124,40 @@ class QueueingConfiguration {
             @Override
             public CreatedQueue createAtLocation(UUID locationId, String rawName, @Nullable String rawPrefix) {
                 var name = QueuePolicy.name(rawName);
-                var place = organizations.location(locationId)
+                var place = organizations
+                        .location(locationId)
                         .orElseThrow(() -> new DomainException(ErrorCode.LOCATION_NOT_FOUND, "Location not found"));
                 return unitOfWork.inTransaction(() -> {
                     var taken = queues.prefixesAt(locationId);
                     if (taken.size() >= QueueAdmin.MAX_QUEUES_PER_LOCATION) {
-                        throw new DomainException(ErrorCode.QUEUE_LIMIT_REACHED,
+                        throw new DomainException(
+                                ErrorCode.QUEUE_LIMIT_REACHED,
                                 "A location can have at most " + QueueAdmin.MAX_QUEUES_PER_LOCATION + " queues");
                     }
                     var prefix = rawPrefix == null || rawPrefix.isBlank()
                             ? QueuePolicy.nextPrefix(taken)
                             : QueuePolicy.prefix(rawPrefix);
-                    var queue = new Queue(UUID.randomUUID(), place.organizationId(), locationId, name, prefix,
-                            QueueCode.random(), QueueStatus.OPEN, 0, place.timeZone());
+                    var queue = new Queue(
+                            UUID.randomUUID(),
+                            place.organizationId(),
+                            locationId,
+                            name,
+                            prefix,
+                            QueueCode.random(),
+                            QueueStatus.OPEN,
+                            0,
+                            place.timeZone());
                     queues.insert(queue, null);
                     var seq = queues.nextSequence(queue.id());
-                    publisher.publish(new QueueChange(UUID.randomUUID(), queue.id(), queue.organizationId(),
-                            seq, clock.instant(), QueueChange.Kind.QUEUE_OPENED, null, null));
+                    publisher.publish(new QueueChange(
+                            UUID.randomUUID(),
+                            queue.id(),
+                            queue.organizationId(),
+                            seq,
+                            clock.instant(),
+                            QueueChange.Kind.QUEUE_OPENED,
+                            null,
+                            null));
                     return new CreatedQueue(queue.code().value(), queue.name(), String.valueOf(queue.prefix()));
                 });
             }

@@ -1,10 +1,10 @@
 package tech.esdras.waitless.queueing.domain;
 
-import tech.esdras.waitless.errors.DomainException;
-import tech.esdras.waitless.errors.ErrorCode;
 import java.security.SecureRandom;
 import java.util.Locale;
 import java.util.regex.Pattern;
+import tech.esdras.waitless.errors.DomainException;
+import tech.esdras.waitless.errors.ErrorCode;
 
 /** The short public code printed on a queue's poster, like {@code BRB7K2}. */
 public record QueueCode(String value) {

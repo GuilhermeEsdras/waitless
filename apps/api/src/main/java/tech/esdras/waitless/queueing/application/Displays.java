@@ -30,7 +30,13 @@ public final class Displays {
     private final Tokens tokens;
     private final Clock clock;
 
-    public Displays(DisplayStore displays, QueueStore queues, QueueCommands commands, UnitOfWork unitOfWork, Tokens tokens, Clock clock) {
+    public Displays(
+            DisplayStore displays,
+            QueueStore queues,
+            QueueCommands commands,
+            UnitOfWork unitOfWork,
+            Tokens tokens,
+            Clock clock) {
         this.displays = displays;
         this.queues = queues;
         this.commands = commands;
@@ -63,7 +69,9 @@ public final class Displays {
         }
         var now = clock.instant();
         var state = displays.findByToken(Tokens.hash(token.strip())).orElseThrow(Displays::notFound);
-        if (state.queueCode() == null && state.pairingExpiresAt() != null && !state.pairingExpiresAt().isAfter(now)) {
+        if (state.queueCode() == null
+                && state.pairingExpiresAt() != null
+                && !state.pairingExpiresAt().isAfter(now)) {
             throw notFound();
         }
         if (state.queueCode() != null) {
@@ -78,11 +86,13 @@ public final class Displays {
         return unitOfWork.inTransaction(() -> {
             var queue = queues.findByCode(code).orElseThrow(Displays::queueNotFound);
             if (displays.countPaired(queue.id()) >= MAX_DISPLAYS_PER_QUEUE) {
-                throw new DomainException(ErrorCode.DISPLAY_LIMIT_REACHED, "This queue has " + MAX_DISPLAYS_PER_QUEUE + " TVs already");
+                throw new DomainException(
+                        ErrorCode.DISPLAY_LIMIT_REACHED, "This queue has " + MAX_DISPLAYS_PER_QUEUE + " TVs already");
             }
             var now = clock.instant();
             var id = displays.pair(pairingCode, queue.id(), now)
-                    .orElseThrow(() -> new DomainException(ErrorCode.PAIRING_CODE_INVALID, "No TV is showing that code"));
+                    .orElseThrow(
+                            () -> new DomainException(ErrorCode.PAIRING_CODE_INVALID, "No TV is showing that code"));
             return new PairedDisplay(id, now, null);
         });
     }

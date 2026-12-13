@@ -12,9 +12,14 @@ import tech.esdras.waitless.queueing.domain.QueueCode;
 public interface DisplayStore {
 
     /** A TV as it reads itself with its token. A paired TV whose queue was archived is not found. */
-    record DisplayState(UUID id, @Nullable PairingCode pairingCode, @Nullable Instant pairingExpiresAt, @Nullable QueueCode queueCode) {}
+    record DisplayState(
+            UUID id,
+            @Nullable PairingCode pairingCode,
+            @Nullable Instant pairingExpiresAt,
+            @Nullable QueueCode queueCode) {}
 
-    record PairedDisplay(UUID id, Instant pairedAt, @Nullable Instant lastSeenAt) {}
+    record PairedDisplay(
+            UUID id, Instant pairedAt, @Nullable Instant lastSeenAt) {}
 
     /** Inserts a TV waiting for staff. False when the code is taken; the caller tries another one. */
     boolean insertPending(UUID id, byte[] tokenHash, PairingCode code, Instant expiresAt);

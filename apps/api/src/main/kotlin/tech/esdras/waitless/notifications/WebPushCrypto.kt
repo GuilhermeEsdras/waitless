@@ -30,7 +30,6 @@ import javax.crypto.spec.SecretKeySpec
  * `aes128gcm` (RFC 8291 / RFC 8188). No third-party crypto dependency needed.
  */
 object WebPushCrypto {
-
     private const val CURVE = "secp256r1"
     private const val RECORD_SIZE = 4096
     private val random = SecureRandom()
@@ -44,7 +43,10 @@ object WebPushCrypto {
     }
 
     @JvmRecord
-    data class VapidKeys(val publicKey: String, val privateKey: String)
+    data class VapidKeys(
+        val publicKey: String,
+        val privateKey: String,
+    )
 
     @JvmStatic
     fun generateVapidKeys(): VapidKeys {
@@ -56,7 +58,10 @@ object WebPushCrypto {
         return VapidKeys(b64Enc.encodeToString(pub), b64Enc.encodeToString(priv))
     }
 
-    fun isValidSubscriptionKeys(p256dh: String, auth: String): Boolean =
+    fun isValidSubscriptionKeys(
+        p256dh: String,
+        auth: String,
+    ): Boolean =
         try {
             val pubBytes = b64Dec.decode(p256dh)
             val authBytes = b64Dec.decode(auth)
@@ -123,7 +128,11 @@ object WebPushCrypto {
     }
 
     /** Encrypts a UTF-8 Web Push payload according to RFC 8291 (`aes128gcm`). */
-    fun encryptAes128Gcm(plaintext: ByteArray, uaPublicBase64Url: String, authSecretBase64Url: String): ByteArray {
+    fun encryptAes128Gcm(
+        plaintext: ByteArray,
+        uaPublicBase64Url: String,
+        authSecretBase64Url: String,
+    ): ByteArray {
         val uaPublic = decodePublicKey(uaPublicBase64Url)
         val uaPublicBytes = encodeUncompressedPoint(uaPublic)
         val authSecret = b64Dec.decode(authSecretBase64Url)
@@ -155,26 +164,34 @@ object WebPushCrypto {
         cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(cek, "AES"), GCMParameterSpec(128, nonce))
         val ciphertext = cipher.doFinal(record)
 
-        val header = ByteBuffer.allocate(16 + 4 + 1 + 65)
-            .put(salt)
-            .putInt(RECORD_SIZE)
-            .put(65.toByte())
-            .put(asPublicBytes)
-            .array()
+        val header =
+            ByteBuffer
+                .allocate(16 + 4 + 1 + 65)
+                .put(salt)
+                .putInt(RECORD_SIZE)
+                .put(65.toByte())
+                .put(asPublicBytes)
+                .array()
 
         return header + ciphertext
     }
 
-    fun sha256(value: String): ByteArray =
-        MessageDigest.getInstance("SHA-256").digest(value.toByteArray(StandardCharsets.UTF_8))
+    fun sha256(value: String): ByteArray = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(StandardCharsets.UTF_8))
 
-    internal fun hkdfExtract(salt: ByteArray, ikm: ByteArray): ByteArray {
+    internal fun hkdfExtract(
+        salt: ByteArray,
+        ikm: ByteArray,
+    ): ByteArray {
         val mac = Mac.getInstance("HmacSHA256")
         mac.init(SecretKeySpec(if (salt.isEmpty()) ByteArray(32) else salt, "HmacSHA256"))
         return mac.doFinal(ikm)
     }
 
-    internal fun hkdfExpand(prk: ByteArray, info: ByteArray, length: Int): ByteArray {
+    internal fun hkdfExpand(
+        prk: ByteArray,
+        info: ByteArray,
+        length: Int,
+    ): ByteArray {
         require(length <= 32) { "HKDF expand length <= 32 expected" }
         val mac = Mac.getInstance("HmacSHA256")
         mac.init(SecretKeySpec(prk, "HmacSHA256"))
@@ -192,6 +209,5 @@ object WebPushCrypto {
         }
     }
 
-    private fun escapeJson(value: String): String =
-        value.replace("\\", "\\\\").replace("\"", "\\\"")
+    private fun escapeJson(value: String): String = value.replace("\\", "\\\\").replace("\"", "\\\"")
 }

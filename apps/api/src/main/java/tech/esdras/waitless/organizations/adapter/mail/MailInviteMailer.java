@@ -19,11 +19,12 @@ class MailInviteMailer implements InviteMailer {
     }
 
     @Override
-    public void sendInvite(String to, String link, String organizationName, String inviterName, Role role, String language) {
+    public void sendInvite(
+            String to, String link, String organizationName, String inviterName, Role role, String language) {
         // The role reads as a word in the email's language, from the same message files as the dashboard.
         var roleName = copy.text(language, "role" + role.name());
-        var template = copy.template(language, "invite", Map.of(
-                "organization", organizationName, "inviter", inviterName, "role", roleName));
+        var template = copy.template(
+                language, "invite", Map.of("organization", organizationName, "inviter", inviterName, "role", roleName));
         sender.send(copy.render(to, language, template, link));
     }
 }

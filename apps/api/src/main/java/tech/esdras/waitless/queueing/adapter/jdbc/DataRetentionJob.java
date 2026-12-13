@@ -18,12 +18,16 @@ class DataRetentionJob {
         this.retention = retention;
     }
 
-    @Scheduled(fixedDelayString = "${waitless.retention.interval:PT1H}", initialDelayString = "${waitless.retention.initial-delay:PT5M}")
+    @Scheduled(
+            fixedDelayString = "${waitless.retention.interval:PT1H}",
+            initialDelayString = "${waitless.retention.initial-delay:PT5M}")
     void run() {
         var result = retention.run();
         if (result.namesScrubbed() > 0 || result.idempotencyKeysRemoved() > 0) {
-            log.info("Data retention: scrubbed {} first names, removed {} idempotency keys",
-                    result.namesScrubbed(), result.idempotencyKeysRemoved());
+            log.info(
+                    "Data retention: scrubbed {} first names, removed {} idempotency keys",
+                    result.namesScrubbed(),
+                    result.idempotencyKeysRemoved());
         }
     }
 }

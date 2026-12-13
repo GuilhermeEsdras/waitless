@@ -1,9 +1,9 @@
 package tech.esdras.waitless.queueing.domain;
 
-import tech.esdras.waitless.errors.DomainException;
-import tech.esdras.waitless.errors.ErrorCode;
 import java.time.Instant;
 import java.util.UUID;
+import tech.esdras.waitless.errors.DomainException;
+import tech.esdras.waitless.errors.ErrorCode;
 
 /** One ticket in one queue. Transitions are checked here, before any SQL runs. */
 public final class Ticket {
@@ -16,7 +16,14 @@ public final class Ticket {
     private Instant calledAt;
     private Instant closedAt;
 
-    public Ticket(UUID id, UUID queueId, TicketNumber number, TicketStatus status, String desk, Instant calledAt, Instant closedAt) {
+    public Ticket(
+            UUID id,
+            UUID queueId,
+            TicketNumber number,
+            TicketStatus status,
+            String desk,
+            Instant calledAt,
+            Instant closedAt) {
         this.id = id;
         this.queueId = queueId;
         this.number = number;
@@ -69,14 +76,35 @@ public final class Ticket {
     }
 
     private DomainException illegal(TicketStatus target) {
-        return new DomainException(ErrorCode.ILLEGAL_TRANSITION, "Ticket " + number + " is " + status + " and cannot become " + target);
+        return new DomainException(
+                ErrorCode.ILLEGAL_TRANSITION, "Ticket " + number + " is " + status + " and cannot become " + target);
     }
 
-    public UUID id() { return id; }
-    public UUID queueId() { return queueId; }
-    public TicketNumber number() { return number; }
-    public TicketStatus status() { return status; }
-    public String desk() { return desk; }
-    public Instant calledAt() { return calledAt; }
-    public Instant closedAt() { return closedAt; }
+    public UUID id() {
+        return id;
+    }
+
+    public UUID queueId() {
+        return queueId;
+    }
+
+    public TicketNumber number() {
+        return number;
+    }
+
+    public TicketStatus status() {
+        return status;
+    }
+
+    public String desk() {
+        return desk;
+    }
+
+    public Instant calledAt() {
+        return calledAt;
+    }
+
+    public Instant closedAt() {
+        return closedAt;
+    }
 }

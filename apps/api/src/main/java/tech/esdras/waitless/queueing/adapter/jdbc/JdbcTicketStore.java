@@ -102,12 +102,16 @@ class JdbcTicketStore implements TicketStore {
 
     @Override
     public Optional<Ticket> findById(UUID id) {
-        return jdbc.sql("select * from ticket where id = :id").param("id", id).query(JdbcTicketStore::map).optional();
+        return jdbc.sql("select * from ticket where id = :id")
+                .param("id", id)
+                .query(JdbcTicketStore::map)
+                .optional();
     }
 
     @Override
     public void update(Ticket ticket) {
-        jdbc.sql("update ticket set status = :status, desk = :desk, called_at = :calledAt, closed_at = :closedAt where id = :id")
+        jdbc.sql(
+                        "update ticket set status = :status, desk = :desk, called_at = :calledAt, closed_at = :closedAt where id = :id")
                 .param("status", ticket.status().name())
                 .param("desk", ticket.desk())
                 .param("calledAt", timestamp(ticket.calledAt()))
@@ -121,9 +125,7 @@ class JdbcTicketStore implements TicketStore {
         return jdbc.sql("""
                 update ticket set first_name = null
                 where first_name is not null and closed_at is not null and closed_at < :cutoff
-                """)
-                .param("cutoff", Timestamp.from(cutoff))
-                .update();
+                """).param("cutoff", Timestamp.from(cutoff)).update();
     }
 
     private static Timestamp timestamp(Instant instant) {

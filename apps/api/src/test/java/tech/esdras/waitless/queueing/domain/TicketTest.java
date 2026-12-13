@@ -1,20 +1,21 @@
 package tech.esdras.waitless.queueing.domain;
 
-import tech.esdras.waitless.errors.DomainException;
-import tech.esdras.waitless.errors.ErrorCode;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import tech.esdras.waitless.errors.DomainException;
+import tech.esdras.waitless.errors.ErrorCode;
 
 class TicketTest {
 
     private static final Instant NOW = Instant.parse("2026-12-06T12:00:00Z");
 
     private static Ticket waiting() {
-        return new Ticket(UUID.randomUUID(), UUID.randomUUID(), new TicketNumber('A', 7), TicketStatus.WAITING, null, null, null);
+        return new Ticket(
+                UUID.randomUUID(), UUID.randomUUID(), new TicketNumber('A', 7), TicketStatus.WAITING, null, null, null);
     }
 
     @Test
@@ -30,8 +31,10 @@ class TicketTest {
 
     @Test
     void aWaitingTicketCannotBeServedOrRecalled() {
-        assertThatThrownBy(() -> waiting().serve(NOW)).isInstanceOf(DomainException.class)
-                .extracting("code").isEqualTo(ErrorCode.ILLEGAL_TRANSITION);
+        assertThatThrownBy(() -> waiting().serve(NOW))
+                .isInstanceOf(DomainException.class)
+                .extracting("code")
+                .isEqualTo(ErrorCode.ILLEGAL_TRANSITION);
         assertThatThrownBy(() -> waiting().recall(NOW)).isInstanceOf(DomainException.class);
     }
 

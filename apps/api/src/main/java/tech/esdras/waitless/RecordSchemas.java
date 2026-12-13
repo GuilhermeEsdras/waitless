@@ -20,13 +20,15 @@ import tools.jackson.databind.JavaType;
 class RecordSchemas implements ModelConverter {
 
     @Override
-    public @Nullable Schema<?> resolve(AnnotatedType type, ModelConverterContext context, Iterator<ModelConverter> chain) {
+    public @Nullable Schema<?> resolve(
+            AnnotatedType type, ModelConverterContext context, Iterator<ModelConverter> chain) {
         Schema<?> schema = chain.hasNext() ? chain.next().resolve(type, context, chain) : null;
         var record = recordClass(type.getType());
         if (schema == null || record == null) {
             return schema;
         }
-        var model = schema.get$ref() == null ? schema : context.getDefinedModels().get(nameOf(schema.get$ref()));
+        var model =
+                schema.get$ref() == null ? schema : context.getDefinedModels().get(nameOf(schema.get$ref()));
         if (model == null || model.getProperties() == null) {
             return schema;
         }
@@ -40,8 +42,10 @@ class RecordSchemas implements ModelConverter {
                     // A reference cannot carry a type of its own: "this object or null" is an anyOf.
                     var nullType = new Schema<>();
                     nullType.addType("null");
-                    model.getProperties().put(component.getName(),
-                            new Schema<>().anyOf(List.of(new Schema<>().$ref(property.get$ref()), nullType)));
+                    model.getProperties()
+                            .put(
+                                    component.getName(),
+                                    new Schema<>().anyOf(List.of(new Schema<>().$ref(property.get$ref()), nullType)));
                 } else {
                     property.addType("null");
                 }

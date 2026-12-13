@@ -43,8 +43,14 @@ public final class Team {
     private final String webUrl;
     private final Clock clock;
 
-    public Team(OrganizationStore organizations, TeamStore team, Accounts accounts, InviteMailer mailer, UnitOfWork unitOfWork,
-                String webUrl, Clock clock) {
+    public Team(
+            OrganizationStore organizations,
+            TeamStore team,
+            Accounts accounts,
+            InviteMailer mailer,
+            UnitOfWork unitOfWork,
+            String webUrl,
+            Clock clock) {
         this.organizations = organizations;
         this.team = team;
         this.accounts = accounts;
@@ -54,13 +60,18 @@ public final class Team {
         this.clock = clock;
     }
 
-    public record MemberView(UUID accountId, String email, @Nullable String name, Role role, Instant since, boolean you) {}
+    public record MemberView(
+            UUID accountId, String email, @Nullable String name, Role role, Instant since, boolean you) {}
 
     public record InviteView(UUID id, String email, Role role, Instant expiresAt) {}
 
     public record View(Role role, List<MemberView> members, List<InviteView> invites) {}
 
-    public record Preview(String organizationName, String email, Role role, @Nullable String invitedBy) {}
+    public record Preview(
+            String organizationName,
+            String email,
+            Role role,
+            @Nullable String invitedBy) {}
 
     public record Accepted(UUID accountId, UUID organizationId) {}
 
@@ -74,43 +85,65 @@ public final class Team {
                 .filter(m -> refs.containsKey(m.accountId()))
                 .map(m -> {
                     var ref = refs.get(m.accountId());
-                    return new MemberView(m.accountId(), ref.email(), ref.name(), m.role(), m.since(), m.accountId().equals(accountId));
+                    return new MemberView(
+                            m.accountId(),
+                            ref.email(),
+                            ref.name(),
+                            m.role(),
+                            m.since(),
+                            m.accountId().equals(accountId));
                 })
                 .sorted(Comparator.comparing(MemberView::role).thenComparing(MemberView::since))
                 .toList();
         var invites = role.canManageTeam()
                 ? team.pendingInvites(organizationId, clock.instant()).stream()
-                        .map(i -> new InviteView(i.id(), i.email(), i.role(), i.expiresAt())).toList()
+                        .map(i -> new InviteView(i.id(), i.email(), i.role(), i.expiresAt()))
+                        .toList()
                 : List.<InviteView>of();
         return new View(role, views, invites);
     }
 
     /** Emails an invite. Inviting the same address again replaces the earlier link. */
-    public InviteView invite(UUID accountId, UUID organizationId, String rawEmail, Role role, @Nullable String language) {
+    public InviteView invite(
+            UUID accountId, UUID organizationId, String rawEmail, Role role, @Nullable String language) {
         var inviterRole = member(accountId, organizationId);
         requireGrant(inviterRole, role);
         var email = accounts.normalizeEmail(rawEmail);
         var organization = organizations.find(organizationId).orElseThrow(Team::organizationNotFound);
-        var alreadyIn = accounts.find(team.members(organizationId).stream().map(m -> m.accountId()).toList()).stream()
+        var alreadyIn = accounts
+                .find(team.members(organizationId).stream()
+                        .map(m -> m.accountId())
+                        .toList())
+                .stream()
                 .anyMatch(ref -> ref.email().equals(email));
         if (alreadyIn) {
             throw new DomainException(ErrorCode.ALREADY_MEMBER, "This person is already on the team");
         }
         var now = clock.instant();
         var secret = randomSecret();
-        var invite = new Invite(UUID.randomUUID(), organizationId, email, role, accountId, now, now.plus(INVITE_LIFETIME), null, null);
+        var invite = new Invite(
+                UUID.randomUUID(), organizationId, email, role, accountId, now, now.plus(INVITE_LIFETIME), null, null);
         unitOfWork.inTransaction(() -> {
             team.revokePendingFor(organizationId, email, now);
             if (team.pendingInvites(organizationId, now).size() >= MAX_PENDING_INVITES) {
-                throw new DomainException(ErrorCode.INVALID_INPUT, "At most " + MAX_PENDING_INVITES + " invites can wait at once");
+                throw new DomainException(
+                        ErrorCode.INVALID_INPUT, "At most " + MAX_PENDING_INVITES + " invites can wait at once");
             }
             team.insertInvite(invite, hash(secret));
             return null;
         });
-        var inviter = accounts.find(List.of(accountId)).stream().findFirst()
-                .map(ref -> ref.name() == null ? ref.email() : ref.name()).orElse("");
+        var inviter = accounts.find(List.of(accountId)).stream()
+                .findFirst()
+                .map(ref -> ref.name() == null ? ref.email() : ref.name())
+                .orElse("");
         // The secret travels in the URL fragment, which browsers never send to the web server.
-        mailer.sendInvite(email, webUrl + "/invite#token=" + secret, organization.name(), inviter, role, language == null ? "en" : language);
+        mailer.sendInvite(
+                email,
+                webUrl + "/invite#token=" + secret,
+                organization.name(),
+                inviter,
+                role,
+                language == null ? "en" : language);
         return new InviteView(invite.id(), email, role, invite.expiresAt());
     }
 
@@ -162,9 +195,12 @@ public final class Team {
                 .filter(i -> i.pending(clock.instant()))
                 .orElseThrow(Team::inviteInvalid);
         var organization = organizations.find(invite.organizationId()).orElseThrow(Team::inviteInvalid);
-        var inviter = invite.invitedBy() == null ? null
-                : accounts.find(List.of(invite.invitedBy())).stream().findFirst()
-                        .map(ref -> ref.name() == null ? ref.email() : ref.name()).orElse(null);
+        var inviter = invite.invitedBy() == null
+                ? null
+                : accounts.find(List.of(invite.invitedBy())).stream()
+                        .findFirst()
+                        .map(ref -> ref.name() == null ? ref.email() : ref.name())
+                        .orElse(null);
         return new Preview(organization.name(), invite.email(), invite.role(), inviter);
     }
 
@@ -172,7 +208,9 @@ public final class Team {
     public Accepted accept(String secret) {
         var hash = hash(requireSecret(secret));
         return unitOfWork.inTransaction(() -> {
-            var invite = team.lockInviteByToken(hash).filter(i -> i.pending(clock.instant())).orElseThrow(Team::inviteInvalid);
+            var invite = team.lockInviteByToken(hash)
+                    .filter(i -> i.pending(clock.instant()))
+                    .orElseThrow(Team::inviteInvalid);
             var account = accounts.ensure(invite.email());
             team.addMember(invite.organizationId(), account.id(), invite.role());
             team.markAccepted(invite.id(), clock.instant());

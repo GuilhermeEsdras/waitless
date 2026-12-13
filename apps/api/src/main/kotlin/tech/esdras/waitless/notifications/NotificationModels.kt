@@ -15,7 +15,10 @@ enum class DeliveryResult {
     FAILED,
 }
 
-class RetryableDeliveryException(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
+class RetryableDeliveryException(
+    message: String,
+    cause: Throwable? = null,
+) : RuntimeException(message, cause)
 
 data class PushSubscription(
     val id: UUID,
@@ -44,5 +47,8 @@ data class NotificationMessage(
 
 /** Delivery strategy for customer turn alerts (Web Push today; extensible to SMS/WhatsApp later). */
 interface NotificationChannel {
-    fun send(subscription: PushSubscription, message: NotificationMessage): DeliveryResult
+    fun send(
+        subscription: PushSubscription,
+        message: NotificationMessage,
+    ): DeliveryResult
 }
