@@ -60,7 +60,7 @@ export function Screens({ code, access }: { code: string; access: StaffAuth }) {
       </summary>
       <div className="grid gap-4 border-t border-hairline px-5 py-4">
         <p className="text-sm text-fg-muted">
-          {t.rich("tvHow", { url: () => <span className="font-mono text-fg [overflow-wrap:anywhere]">{url}</span> })}
+          {t.rich("tvHow", { url: () => <span className="font-mono [overflow-wrap:anywhere] text-fg">{url}</span> })}
         </p>
         <form
           className="flex flex-wrap items-end gap-3"
@@ -72,7 +72,7 @@ export function Screens({ code, access }: { code: string; access: StaffAuth }) {
           <label className="grid flex-1 gap-2">
             <span className="font-medium">{t("tvCode")}</span>
             <input
-              className="field font-mono uppercase tracking-[0.3em]"
+              className="field font-mono tracking-[0.3em] uppercase"
               required
               maxLength={8}
               autoComplete="off"
@@ -122,7 +122,8 @@ export function Screens({ code, access }: { code: string; access: StaffAuth }) {
                   disabled={busy}
                   aria-busy={busyAction === `unpair-${display.id}`}
                   onClick={() => {
-                    if (window.confirm(t("tvUnpairConfirm"))) run(`unpair-${display.id}`, () => displays.unpair(code, access, display.id));
+                    if (window.confirm(t("tvUnpairConfirm")))
+                      run(`unpair-${display.id}`, () => displays.unpair(code, access, display.id));
                   }}
                 >
                   {busyAction === `unpair-${display.id}` && <Spinner className="size-3.5" />}

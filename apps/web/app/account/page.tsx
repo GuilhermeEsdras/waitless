@@ -52,9 +52,18 @@ export default function AccountPage() {
             <p className="mt-2 text-fg-muted">{t("signedInAs", { email: account.email })}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/app" className="btn btn-primary">
-                {t("headerPlaces")} <span className="arrow" aria-hidden>→</span>
+                {t("headerPlaces")}{" "}
+                <span className="arrow" aria-hidden>
+                  →
+                </span>
               </Link>
-              <button type="button" className="btn btn-quiet" disabled={signingOut} aria-busy={signingOut} onClick={signOut}>
+              <button
+                type="button"
+                className="btn btn-quiet"
+                disabled={signingOut}
+                aria-busy={signingOut}
+                onClick={signOut}
+              >
                 {signingOut && <Spinner />}
                 {t("signOut")}
               </button>
@@ -65,7 +74,10 @@ export default function AccountPage() {
             <>
               <p className="mt-6 text-fg-muted">{signedOut ? t("signedOut") : t("notSignedIn")}</p>
               <Link href="/signin" className="btn btn-primary mt-8">
-                {t("title")} <span className="arrow" aria-hidden>→</span>
+                {t("title")}{" "}
+                <span className="arrow" aria-hidden>
+                  →
+                </span>
               </Link>
             </>
           )

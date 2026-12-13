@@ -38,12 +38,15 @@ export function SignedInHome({
               <span className="size-2 rounded-full bg-emerald-500" aria-hidden />
               <span>{th("signedInAs", { email })}</span>
             </span>
-            <Link href="/account" className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-fg">
+            <Link
+              href="/account"
+              className="text-sm font-medium text-fg-muted underline underline-offset-4 hover:text-fg"
+            >
               {th("menuAccount")}
             </Link>
           </div>
 
-          <h1 className="mt-5 text-balance text-[clamp(2rem,5vw,3rem)] font-semibold leading-[1.05] tracking-[-0.035em]">
+          <h1 className="mt-5 text-[clamp(2rem,5vw,3rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-balance">
             {th("welcomeTitle")}
           </h1>
           <p className="mt-3 max-w-[56ch] text-base text-fg-muted">{th("welcomeLead")}</p>
@@ -51,7 +54,7 @@ export function SignedInHome({
 
         {activeTickets.length > 0 && (
           <section role="region" aria-label={ta("region")} className="mt-7 grid gap-3">
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-fg-muted">{th("activeTicketsTitle")}</p>
+            <p className="font-mono text-xs tracking-[0.16em] text-fg-muted uppercase">{th("activeTicketsTitle")}</p>
             {activeTickets.map((ticket) => {
               const called = ticket.status === "CALLED";
               return (
@@ -65,7 +68,9 @@ export function SignedInHome({
                   }
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="font-display text-3xl font-extrabold leading-none tabular-nums">{ticket.number}</span>
+                    <span className="font-display text-3xl leading-none font-extrabold tabular-nums">
+                      {ticket.number}
+                    </span>
                     <div className="min-w-0">
                       <p className="truncate font-semibold">{ticket.queueName}</p>
                       <p className={`text-xs ${called ? "text-white/90" : "text-fg-muted"}`}>
@@ -79,9 +84,7 @@ export function SignedInHome({
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 text-sm font-semibold">
-                    {called ? ta("openCalled") : ta("open")} →
-                  </span>
+                  <span className="shrink-0 text-sm font-semibold">{called ? ta("openCalled") : ta("open")} →</span>
                 </Link>
               );
             })}
@@ -89,7 +92,7 @@ export function SignedInHome({
         )}
 
         <section className="mt-8 rounded-[var(--radius-lg)] bg-surface p-6 shadow-[var(--shadow-ticket),inset_0_0_0_1px_var(--hairline)]">
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">{th("welcomeEyebrow")}</p>
+          <p className="font-mono text-xs tracking-[0.16em] text-accent uppercase">{th("welcomeEyebrow")}</p>
           <h2 className="mt-2 text-2xl font-semibold tracking-[-0.025em]">{th("setupTitle")}</h2>
           <p className="mt-2 max-w-[54ch] text-fg-muted">{th("setupBody")}</p>
           {deviceQueues > 0 && (
@@ -99,7 +102,10 @@ export function SignedInHome({
           )}
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/app" className="btn btn-primary">
-              {th("setupCta")} <span className="arrow" aria-hidden>→</span>
+              {th("setupCta")}{" "}
+              <span className="arrow" aria-hidden>
+                →
+              </span>
             </Link>
             <Link href="/new" className="btn btn-quiet">
               {th("quickQueueTitle")}

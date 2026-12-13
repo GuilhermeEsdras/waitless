@@ -47,7 +47,10 @@ export default function VerifyPage() {
               <ErrorNote error={error} />
             </div>
             <Link href="/signin" className="btn btn-primary mt-8">
-              {t("newLink")} <span className="arrow" aria-hidden>→</span>
+              {t("newLink")}{" "}
+              <span className="arrow" aria-hidden>
+                →
+              </span>
             </Link>
           </>
         ) : (

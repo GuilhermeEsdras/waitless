@@ -3,13 +3,7 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
-import {
-  admin,
-  type AdminLocationItem,
-  type AdminOrgDetail,
-  type AdminOrgQueueItem,
-  type Role,
-} from "@/lib/api";
+import { admin, type AdminLocationItem, type AdminOrgDetail, type AdminOrgQueueItem, type Role } from "@/lib/api";
 import { QUEUE_STATUS_STYLE, toQueueStatus } from "@/components/admin/queueStatus";
 import { AdminDetailSkeleton } from "@/components/Skeleton";
 import { Spinner } from "@/components/Spinner";
@@ -202,29 +196,17 @@ export function AdminOrgDetailPanel({
   }
 
   async function handleQueueStatus(code: string, action: "open" | "pause" | "close") {
-    await runAction(
-      `q-${code}`,
-      () => admin.queueStatus(csrf, code, action),
-      t("queueStatusUpdated", { code }),
-    );
+    await runAction(`q-${code}`, () => admin.queueStatus(csrf, code, action), t("queueStatusUpdated", { code }));
   }
 
   async function handleArchiveQueue(code: string) {
     if (!window.confirm(t("queueArchiveConfirm", { code }))) return;
-    await runAction(
-      `q-${code}`,
-      () => admin.archiveQueue(csrf, code),
-      t("queueArchivedNotice", { code }),
-    );
+    await runAction(`q-${code}`, () => admin.archiveQueue(csrf, code), t("queueArchivedNotice", { code }));
   }
 
   async function handleDeleteQueue(code: string) {
     if (!window.confirm(t("queueDeleteConfirm", { code }))) return;
-    await runAction(
-      `q-${code}`,
-      () => admin.deleteQueue(csrf, code),
-      t("queueDeletedNotice", { code }),
-    );
+    await runAction(`q-${code}`, () => admin.deleteQueue(csrf, code), t("queueDeletedNotice", { code }));
   }
 
   async function handleAddMember(e: React.FormEvent) {
@@ -263,11 +245,7 @@ export function AdminOrgDetailPanel({
   }
 
   async function handleRevokeInvite(inviteId: string, email: string) {
-    await runAction(
-      `inv-${inviteId}`,
-      () => admin.revokeInvite(csrf, inviteId),
-      t("inviteRevokedNotice", { email }),
-    );
+    await runAction(`inv-${inviteId}`, () => admin.revokeInvite(csrf, inviteId), t("inviteRevokedNotice", { email }));
   }
 
   if (loading && !detail) {
@@ -287,7 +265,7 @@ export function AdminOrgDetailPanel({
       {/* Locations */}
       <section aria-label={t("locationsSection")} className="grid gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
+          <h3 className="text-xs font-semibold tracking-wide text-fg-muted uppercase">
             {t("locationsSection")} ({detail.locations.length})
           </h3>
           {!detail.demo && (
@@ -302,7 +280,10 @@ export function AdminOrgDetailPanel({
         </div>
 
         {showAddLoc && (
-          <form onSubmit={handleCreateLocation} className="grid gap-2.5 rounded-md bg-bg p-3 shadow-[inset_0_0_0_1px_var(--hairline)] sm:grid-cols-3">
+          <form
+            onSubmit={handleCreateLocation}
+            className="grid gap-2.5 rounded-md bg-bg p-3 shadow-[inset_0_0_0_1px_var(--hairline)] sm:grid-cols-3"
+          >
             <input
               className="field min-h-9 text-xs"
               placeholder={t("locationNamePlaceholder")}
@@ -327,7 +308,12 @@ export function AdminOrgDetailPanel({
                 <option value="en">{tp("languageen")}</option>
                 <option value="pt-BR">{tp("languagept-BR")}</option>
               </select>
-              <button type="submit" className="btn btn-primary min-h-9 px-3 text-xs" disabled={busyKey === "create-loc"} aria-busy={busyKey === "create-loc"}>
+              <button
+                type="submit"
+                className="btn btn-primary min-h-9 px-3 text-xs"
+                disabled={busyKey === "create-loc"}
+                aria-busy={busyKey === "create-loc"}
+              >
                 {busyKey === "create-loc" && <Spinner className="size-3" />}
                 {t("save")}
               </button>
@@ -368,11 +354,20 @@ export function AdminOrgDetailPanel({
                         <option value="pt-BR">{tp("languagept-BR")}</option>
                       </select>
                       <div className="flex items-center gap-1.5">
-                        <button type="submit" className="btn btn-primary min-h-9 px-3 text-xs" disabled={busy} aria-busy={busy}>
+                        <button
+                          type="submit"
+                          className="btn btn-primary min-h-9 px-3 text-xs"
+                          disabled={busy}
+                          aria-busy={busy}
+                        >
                           {busy && <Spinner className="size-3" />}
                           {t("save")}
                         </button>
-                        <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" onClick={() => setEditingLocId(null)}>
+                        <button
+                          type="button"
+                          className="btn btn-quiet min-h-9 px-3 text-xs"
+                          onClick={() => setEditingLocId(null)}
+                        >
                           {t("cancel")}
                         </button>
                       </div>
@@ -387,7 +382,12 @@ export function AdminOrgDetailPanel({
                       </div>
                       {!detail.demo && (
                         <div className="flex items-center gap-1.5">
-                          <button type="button" className="btn btn-quiet min-h-8 px-2.5 text-xs" disabled={busy} onClick={() => startEditLocation(loc)}>
+                          <button
+                            type="button"
+                            className="btn btn-quiet min-h-8 px-2.5 text-xs"
+                            disabled={busy}
+                            onClick={() => startEditLocation(loc)}
+                          >
                             {t("actionEdit")}
                           </button>
                           <button
@@ -413,7 +413,7 @@ export function AdminOrgDetailPanel({
       {/* Queues */}
       <section aria-label={t("orgQueuesSection")} className="grid gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
+          <h3 className="text-xs font-semibold tracking-wide text-fg-muted uppercase">
             {t("orgQueuesSection")} ({detail.queues.length})
           </h3>
           {!detail.demo && detail.locations.length > 0 && (
@@ -428,7 +428,10 @@ export function AdminOrgDetailPanel({
         </div>
 
         {showAddQueue && detail.locations.length > 0 && (
-          <form onSubmit={handleCreateQueue} className="grid gap-2.5 rounded-md bg-bg p-3 shadow-[inset_0_0_0_1px_var(--hairline)] sm:grid-cols-4">
+          <form
+            onSubmit={handleCreateQueue}
+            className="grid gap-2.5 rounded-md bg-bg p-3 shadow-[inset_0_0_0_1px_var(--hairline)] sm:grid-cols-4"
+          >
             <select
               className="field min-h-9 text-xs"
               value={newQueueLocId}
@@ -456,7 +459,12 @@ export function AdminOrgDetailPanel({
                 value={newQueuePrefix}
                 onChange={(e) => setNewQueuePrefix(e.target.value.toUpperCase())}
               />
-              <button type="submit" className="btn btn-primary min-h-9 px-3 text-xs" disabled={busyKey === "create-queue"} aria-busy={busyKey === "create-queue"}>
+              <button
+                type="submit"
+                className="btn btn-primary min-h-9 px-3 text-xs"
+                disabled={busyKey === "create-queue"}
+                aria-busy={busyKey === "create-queue"}
+              >
                 {busyKey === "create-queue" && <Spinner className="size-3" />}
                 {t("save")}
               </button>
@@ -490,11 +498,20 @@ export function AdminOrgDetailPanel({
                         onChange={(e) => setEditQueueDesks(e.target.value)}
                       />
                       <div className="flex items-center gap-1.5">
-                        <button type="submit" className="btn btn-primary min-h-9 px-3 text-xs" disabled={busy} aria-busy={busy}>
+                        <button
+                          type="submit"
+                          className="btn btn-primary min-h-9 px-3 text-xs"
+                          disabled={busy}
+                          aria-busy={busy}
+                        >
                           {busy && <Spinner className="size-3" />}
                           {t("save")}
                         </button>
-                        <button type="button" className="btn btn-quiet min-h-9 px-3 text-xs" onClick={() => setEditingQueueCode(null)}>
+                        <button
+                          type="button"
+                          className="btn btn-quiet min-h-9 px-3 text-xs"
+                          onClick={() => setEditingQueueCode(null)}
+                        >
                           {t("cancel")}
                         </button>
                       </div>
@@ -535,34 +552,64 @@ export function AdminOrgDetailPanel({
                               {tp("poster")}
                             </Link>
                             {!detail.demo && (
-                              <button type="button" className="btn btn-quiet min-h-8 px-2.5 text-xs" disabled={busy} onClick={() => startEditQueue(q)}>
+                              <button
+                                type="button"
+                                className="btn btn-quiet min-h-8 px-2.5 text-xs"
+                                disabled={busy}
+                                onClick={() => startEditQueue(q)}
+                              >
                                 {t("actionEdit")}
                               </button>
                             )}
                             {q.status !== "OPEN" && (
-                              <button type="button" className="btn btn-quiet min-h-8 px-2.5 text-xs" disabled={busy} onClick={() => handleQueueStatus(q.code, "open")}>
+                              <button
+                                type="button"
+                                className="btn btn-quiet min-h-8 px-2.5 text-xs"
+                                disabled={busy}
+                                onClick={() => handleQueueStatus(q.code, "open")}
+                              >
                                 {t("actionOpen")}
                               </button>
                             )}
                             {q.status === "OPEN" && (
-                              <button type="button" className="btn btn-quiet min-h-8 px-2.5 text-xs" disabled={busy} onClick={() => handleQueueStatus(q.code, "pause")}>
+                              <button
+                                type="button"
+                                className="btn btn-quiet min-h-8 px-2.5 text-xs"
+                                disabled={busy}
+                                onClick={() => handleQueueStatus(q.code, "pause")}
+                              >
                                 {t("actionPause")}
                               </button>
                             )}
                             {q.status !== "CLOSED" && (
-                              <button type="button" className="btn btn-quiet min-h-8 px-2.5 text-xs" disabled={busy} onClick={() => handleQueueStatus(q.code, "close")}>
+                              <button
+                                type="button"
+                                className="btn btn-quiet min-h-8 px-2.5 text-xs"
+                                disabled={busy}
+                                onClick={() => handleQueueStatus(q.code, "close")}
+                              >
                                 {t("actionClose")}
                               </button>
                             )}
                             {!detail.demo && (
-                              <button type="button" className="btn btn-quiet min-h-8 px-2.5 text-xs" disabled={busy} onClick={() => handleArchiveQueue(q.code)}>
+                              <button
+                                type="button"
+                                className="btn btn-quiet min-h-8 px-2.5 text-xs"
+                                disabled={busy}
+                                onClick={() => handleArchiveQueue(q.code)}
+                              >
                                 {t("actionArchive")}
                               </button>
                             )}
                           </>
                         )}
                         {!detail.demo && (
-                          <button type="button" className="btn btn-quiet min-h-8 px-2.5 text-xs text-danger" disabled={busy} onClick={() => handleDeleteQueue(q.code)}>
+                          <button
+                            type="button"
+                            className="btn btn-quiet min-h-8 px-2.5 text-xs text-danger"
+                            disabled={busy}
+                            onClick={() => handleDeleteQueue(q.code)}
+                          >
                             {t("actionDelete")}
                           </button>
                         )}
@@ -580,7 +627,7 @@ export function AdminOrgDetailPanel({
       {!detail.demo && (
         <section aria-label={t("orgTeamSection")} className="grid gap-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
+            <h3 className="text-xs font-semibold tracking-wide text-fg-muted uppercase">
               {t("orgTeamSection")} ({detail.members.length})
             </h3>
             <button
@@ -593,7 +640,10 @@ export function AdminOrgDetailPanel({
           </div>
 
           {showAddMember && (
-            <form onSubmit={handleAddMember} className="grid gap-2.5 rounded-md bg-bg p-3 shadow-[inset_0_0_0_1px_var(--hairline)] sm:grid-cols-3">
+            <form
+              onSubmit={handleAddMember}
+              className="grid gap-2.5 rounded-md bg-bg p-3 shadow-[inset_0_0_0_1px_var(--hairline)] sm:grid-cols-3"
+            >
               <input
                 type="email"
                 className="field min-h-9 text-xs sm:col-span-2"
@@ -614,7 +664,12 @@ export function AdminOrgDetailPanel({
                     </option>
                   ))}
                 </select>
-                <button type="submit" className="btn btn-primary min-h-9 px-3 text-xs" disabled={busyKey === "add-member"} aria-busy={busyKey === "add-member"}>
+                <button
+                  type="submit"
+                  className="btn btn-primary min-h-9 px-3 text-xs"
+                  disabled={busyKey === "add-member"}
+                  aria-busy={busyKey === "add-member"}
+                >
                   {busyKey === "add-member" && <Spinner className="size-3" />}
                   {t("save")}
                 </button>
@@ -629,7 +684,10 @@ export function AdminOrgDetailPanel({
               {detail.members.map((m) => {
                 const busy = busyKey === `m-${m.accountId}`;
                 return (
-                  <li key={m.accountId} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-bg p-3 shadow-[inset_0_0_0_1px_var(--hairline)]">
+                  <li
+                    key={m.accountId}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-bg p-3 shadow-[inset_0_0_0_1px_var(--hairline)]"
+                  >
                     <div className="min-w-0">
                       <span className="font-mono text-xs font-medium">{m.email}</span>
                       {m.name && <span className="ml-2 text-xs text-fg-muted">({m.name})</span>}
@@ -677,7 +735,10 @@ export function AdminOrgDetailPanel({
                 {detail.pendingInvites.map((inv) => {
                   const busy = busyKey === `inv-${inv.id}`;
                   return (
-                    <li key={inv.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-bg px-3 py-2 text-xs shadow-[inset_0_0_0_1px_var(--hairline)]">
+                    <li
+                      key={inv.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-bg px-3 py-2 text-xs shadow-[inset_0_0_0_1px_var(--hairline)]"
+                    >
                       <span>
                         <span className="font-mono">{inv.email}</span> · {tp(`role${inv.role}`)}
                       </span>

@@ -13,7 +13,10 @@ export async function ForBusiness() {
     <section id="business" className="relative mx-auto w-full max-w-5xl px-5 py-24" aria-labelledby="business-title">
       <div className="reveal max-w-2xl">
         <p className="font-mono text-sm text-accent">{t("bizEyebrow")}</p>
-        <h2 id="business-title" className="mt-4 text-balance text-[clamp(2rem,4.5vw,3.5rem)] font-semibold leading-[1.04] tracking-[-0.035em]">
+        <h2
+          id="business-title"
+          className="mt-4 text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance"
+        >
           {t("bizTitle")}
         </h2>
       </div>
@@ -30,7 +33,7 @@ export async function ForBusiness() {
       <div className="reveal mt-12 rounded-[var(--radius-lg)] bg-surface p-6 shadow-[inset_0_0_0_1px_var(--hairline)]">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent">{t("useCasesEyebrow")}</p>
+            <p className="font-mono text-xs tracking-[0.14em] text-accent uppercase">{t("useCasesEyebrow")}</p>
             <p className="mt-1 text-lg font-semibold tracking-[-0.02em]">{t("useCasesTitle")}</p>
           </div>
           <Link href="/for" className="text-sm font-semibold text-accent underline underline-offset-4">
@@ -47,7 +50,9 @@ export async function ForBusiness() {
       </div>
 
       <div className="mt-24 grid gap-10 md:grid-cols-[0.8fr_1.2fr]">
-        <h2 className="reveal text-[clamp(1.75rem,3.5vw,2.5rem)] font-semibold leading-[1.08] tracking-[-0.03em]">{t("faqTitle")}</h2>
+        <h2 className="reveal text-[clamp(1.75rem,3.5vw,2.5rem)] leading-[1.08] font-semibold tracking-[-0.03em]">
+          {t("faqTitle")}
+        </h2>
         <div className="reveal divide-y divide-hairline border-y border-hairline">
           {HOME_FAQ_KEYS.map((key) => (
             <details key={key} className="faq group">
@@ -55,7 +60,7 @@ export async function ForBusiness() {
                 {t(`faq.${key}.q`)}
                 <span className="faq-plus" aria-hidden />
               </summary>
-              <p className="pb-5 pr-10 text-fg-muted">{t(`faq.${key}.a`)}</p>
+              <p className="pr-10 pb-5 text-fg-muted">{t(`faq.${key}.a`)}</p>
             </details>
           ))}
         </div>

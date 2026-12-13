@@ -101,7 +101,10 @@ export default function TicketPage() {
   useEffect(() => {
     if (active?.status !== "WAITING" && active?.status !== "CALLED") return;
     let lock: WakeLockSentinel | undefined;
-    navigator.wakeLock?.request("screen").then((l) => (lock = l)).catch(() => undefined);
+    navigator.wakeLock
+      ?.request("screen")
+      .then((l) => (lock = l))
+      .catch(() => undefined);
     return () => void lock?.release();
   }, [active?.status]);
 
@@ -160,7 +163,10 @@ export default function TicketPage() {
         right={
           active && (
             <span className="flex items-center gap-2 text-sm opacity-80">
-              <span className={connected && !showingOfflineCache ? "live-dot text-accent" : "live-dot opacity-40"} aria-hidden />
+              <span
+                className={connected && !showingOfflineCache ? "live-dot text-accent" : "live-dot opacity-40"}
+                aria-hidden
+              />
               {connected && !showingOfflineCache ? tc("live") : tc("offline")}
             </span>
           )
@@ -168,7 +174,10 @@ export default function TicketPage() {
       />
       <main className="mx-auto w-full max-w-md px-5 pb-20">
         {showingOfflineCache ? (
-          <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-surface p-4 text-sm shadow-[inset_0_0_0_1px_var(--hairline)]">
+          <div
+            role="status"
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-surface p-4 text-sm shadow-[inset_0_0_0_1px_var(--hairline)]"
+          >
             <span className="text-fg-muted">{t("offlineCached")}</span>
             <button type="button" className="font-semibold text-accent underline underline-offset-4" onClick={refresh}>
               {tc("retry")}
@@ -199,7 +208,11 @@ export default function TicketPage() {
                     </span>
                   ) : (
                     <span className={active.status === "SERVED" ? "stamp stamp-in text-sm" : undefined}>
-                      {active.status === "SERVED" ? t("stamp") : active.status === "NO_SHOW" ? t("noShow") : t("cancelled")}
+                      {active.status === "SERVED"
+                        ? t("stamp")
+                        : active.status === "NO_SHOW"
+                          ? t("noShow")
+                          : t("cancelled")}
                     </span>
                   )
                 }
@@ -212,7 +225,9 @@ export default function TicketPage() {
                   <LineDots ahead={active.ahead} label={t("lineLabel")} />
                 </div>
                 {estimatedMinutes !== null && (
-                  <p className="mt-4 text-sm font-medium text-fg-muted tabular-nums">{t("estimatedWait", { minutes: estimatedMinutes })}</p>
+                  <p className="mt-4 text-sm font-medium text-fg-muted tabular-nums">
+                    {t("estimatedWait", { minutes: estimatedMinutes })}
+                  </p>
                 )}
                 {active.queueStatus === "PAUSED" && <p className="mt-4 font-medium">{t("paused")}</p>}
                 {!showingOfflineCache && <PushToggle token={token} />}
@@ -228,7 +243,9 @@ export default function TicketPage() {
                     </button>
                   )}
                 </div>
-                <span className="sr-only" aria-live="polite">{copied ? t("linkCopied") : ""}</span>
+                <span className="sr-only" aria-live="polite">
+                  {copied ? t("linkCopied") : ""}
+                </span>
                 <ErrorNote error={leaveError} />
                 <button
                   type="button"

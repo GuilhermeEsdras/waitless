@@ -53,7 +53,9 @@ export function QueueItem({
   const open = queue.status === "OPEN";
   const paceMinutes = queue.averageServiceSeconds ? Math.max(1, Math.round(queue.averageServiceSeconds / 60)) : null;
   // Registered desks first, then any desk staff typed by hand that has someone at it now.
-  const serving = new Map(queue.nowServing.map((c) => [(c.desk ?? "").toLowerCase(), c.number]).reverse() as [string, string][]);
+  const serving = new Map(
+    queue.nowServing.map((c) => [(c.desk ?? "").toLowerCase(), c.number]).reverse() as [string, string][],
+  );
   const registered = new Set(queue.desks.map((d) => d.toLowerCase()));
   const desks = [
     ...queue.desks.map((d) => ({ name: d, number: serving.get(d.toLowerCase()) })),
@@ -85,7 +87,7 @@ export function QueueItem({
             )}
           </p>
         </div>
-        <span className="font-display text-3xl font-bold leading-none text-fg-muted" aria-hidden>
+        <span className="font-display text-3xl leading-none font-bold text-fg-muted" aria-hidden>
           {queue.prefix}
         </span>
       </div>
@@ -99,7 +101,7 @@ export function QueueItem({
             >
               <p className="truncate text-xs font-medium text-fg-muted">{desk.name}</p>
               {desk.number ? (
-                <p className="mt-0.5 font-display text-2xl font-bold leading-tight tabular-nums">{desk.number}</p>
+                <p className="mt-0.5 font-display text-2xl leading-tight font-bold tabular-nums">{desk.number}</p>
               ) : (
                 <p className="mt-0.5 text-sm leading-[1.875rem] text-fg-muted">{t("deskFree")}</p>
               )}
@@ -170,9 +172,19 @@ export function QueueItem({
             >
               <label className="grid flex-1 gap-2">
                 <span className="font-medium text-fg">{t("name")}</span>
-                <input className="field min-h-11" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+                <input
+                  className="field min-h-11"
+                  required
+                  maxLength={60}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
               </label>
-              <button className="btn btn-quiet min-h-11" disabled={busy || name.trim() === queue.name} aria-busy={busyAction === "rename"}>
+              <button
+                className="btn btn-quiet min-h-11"
+                disabled={busy || name.trim() === queue.name}
+                aria-busy={busyAction === "rename"}
+              >
                 {busyAction === "rename" && <Spinner className="size-3.5" />}
                 {t("save")}
               </button>
@@ -193,7 +205,8 @@ export function QueueItem({
                 disabled={busy}
                 aria-busy={busyAction === "archive"}
                 onClick={() => {
-                  if (window.confirm(t("archiveConfirm", { name: queue.name }))) run("archive", () => places.archiveQueue(csrfToken, queue.code));
+                  if (window.confirm(t("archiveConfirm", { name: queue.name })))
+                    run("archive", () => places.archiveQueue(csrfToken, queue.code));
                 }}
               >
                 {busyAction === "archive" && <Spinner className="size-3.5" />}

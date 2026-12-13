@@ -36,7 +36,7 @@ export default function OfflinePage() {
           <span className="rounded-full bg-hairline px-3 py-1 text-xs font-semibold text-fg-muted">{t("badge")}</span>
         </div>
 
-        <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.03em]">{t("title")}</h1>
+        <h1 className="mt-4 text-3xl leading-tight font-semibold tracking-[-0.03em]">{t("title")}</h1>
         <p className="mt-2 text-fg-muted">{ticket ? t("body") : t("emptyBody")}</p>
 
         {ticket && (
@@ -58,7 +58,11 @@ export default function OfflinePage() {
                   </span>
                 ) : (
                   <span className="stamp text-sm">
-                    {ticket.status === "SERVED" ? tt("stamp") : ticket.status === "NO_SHOW" ? tt("noShow") : tt("cancelled")}
+                    {ticket.status === "SERVED"
+                      ? tt("stamp")
+                      : ticket.status === "NO_SHOW"
+                        ? tt("noShow")
+                        : tt("cancelled")}
                   </span>
                 )
               }

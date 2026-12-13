@@ -40,13 +40,13 @@ export default async function UseCasesPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <Header />
-      <main className="mx-auto w-full max-w-5xl px-5 pb-24 pt-10 md:pt-16">
+      <main className="mx-auto w-full max-w-5xl px-5 pt-10 pb-24 md:pt-16">
         <Link href="/" className="inline-flex min-h-11 items-center text-sm text-fg-muted underline underline-offset-4">
           {t("backHome")}
         </Link>
 
-        <p className="mt-4 font-mono text-xs uppercase tracking-[0.16em] text-accent">{t("eyebrow")}</p>
-        <h1 className="mt-3 max-w-[18ch] text-balance text-[clamp(2.5rem,6vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
+        <p className="mt-4 font-mono text-xs tracking-[0.16em] text-accent uppercase">{t("eyebrow")}</p>
+        <h1 className="mt-3 max-w-[18ch] text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
           {t("title")}
         </h1>
         <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-fg-muted">{t("lead")}</p>
@@ -60,19 +60,15 @@ export default async function UseCasesPage() {
             >
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent">
+                  <span className="font-mono text-xs tracking-[0.14em] text-accent uppercase">
                     {t(`${item.slug}.name`)}
                   </span>
                   <span className="rounded bg-bg px-2.5 py-1 font-mono text-xs font-medium text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
                     {item.sampleNumber}
                   </span>
                 </div>
-                <h2 className="mt-4 text-2xl font-semibold tracking-[-0.025em]">
-                  {t(`${item.slug}.title`)}
-                </h2>
-                <p className="mt-3 leading-relaxed text-fg-muted">
-                  {t(`${item.slug}.cardSummary`)}
-                </p>
+                <h2 className="mt-4 text-2xl font-semibold tracking-[-0.025em]">{t(`${item.slug}.title`)}</h2>
+                <p className="mt-3 leading-relaxed text-fg-muted">{t(`${item.slug}.cardSummary`)}</p>
               </div>
               <Link
                 href={`/for/${item.slug}`}
@@ -89,7 +85,10 @@ export default async function UseCasesPage() {
           <p className="mx-auto mt-3 max-w-[50ch] text-fg-muted">{t("ctaBody")}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/new" className="btn btn-primary">
-              {t("ctaCreate")} <span className="arrow" aria-hidden>→</span>
+              {t("ctaCreate")}{" "}
+              <span className="arrow" aria-hidden>
+                →
+              </span>
             </Link>
             <Link href="/join/DEMO42" className="btn btn-quiet">
               {t("ctaDemo")}

@@ -154,7 +154,13 @@ export function startScene({ canvas, count, hero, quiet, lowPower }: SceneOption
     uAccent: { value: new Color() },
     uOpacity: { value: 0 },
   };
-  const material = new ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, transparent: true, depthWrite: false });
+  const material = new ShaderMaterial({
+    vertexShader: vertex,
+    fragmentShader: fragment,
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+  });
   const points = new Points(geometry, material);
   points.frustumCulled = false;
   scene.add(points);
@@ -234,7 +240,7 @@ export function startScene({ canvas, count, hero, quiet, lowPower }: SceneOption
     u.uTime.value += dt;
     u.uFlow.value += dt * 0.004;
     // The first 70% of the way serves everyone ahead of you; the rest fades the line out.
-    u.uServe.value = ease(u.uServe.value, (Math.min(progress / 0.7, 1) * YOU_ORDER) - 0.01, 6, dt);
+    u.uServe.value = ease(u.uServe.value, Math.min(progress / 0.7, 1) * YOU_ORDER - 0.01, 6, dt);
     u.uFade.value = ease(u.uFade.value, Math.max((progress - 0.7) / 0.3, 0), 6, dt);
     u.uPulse.value = ease(u.uPulse.value, 0, 2.5, dt);
     u.uPointer.value.lerp(target.pointer, 1 - Math.exp(-10 * dt));

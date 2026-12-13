@@ -34,11 +34,11 @@ export default async function StatusPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <Header />
-      <main className="mx-auto w-full max-w-5xl px-5 pb-20 pt-10 md:pt-16">
+      <main className="mx-auto w-full max-w-5xl px-5 pt-10 pb-20 md:pt-16">
         <Link href="/" className="inline-flex min-h-11 items-center text-sm text-fg-muted underline underline-offset-4">
           {t("back")}
         </Link>
-        <h1 className="mt-4 text-[clamp(2.5rem,6vw,4.25rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
+        <h1 className="mt-4 text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.035em]">
           {t("title")}
         </h1>
         <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-fg-muted">{t("lead")}</p>

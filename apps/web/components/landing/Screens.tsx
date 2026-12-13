@@ -11,7 +11,10 @@ export async function Screens() {
       <div className="reveal grid gap-6 md:grid-cols-[1.1fr_0.9fr] md:items-end">
         <div>
           <p className="font-mono text-sm text-accent">{t("screensEyebrow")}</p>
-          <h2 id="screens-title" className="mt-4 text-balance text-[clamp(2rem,4.5vw,3.5rem)] font-semibold leading-[1.04] tracking-[-0.035em]">
+          <h2
+            id="screens-title"
+            className="mt-4 text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.04] font-semibold tracking-[-0.035em] text-balance"
+          >
             {t("screensTitle")}
           </h2>
         </div>

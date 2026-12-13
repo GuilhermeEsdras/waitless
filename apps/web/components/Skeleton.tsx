@@ -137,7 +137,15 @@ export function PlacesSkeleton({ label }: { label: string }) {
 }
 
 /** Skeleton for the admin lists: accounts, businesses, queues and the audit trail. */
-export function AdminListSkeleton({ label, rows = 4, actions = true }: { label: string; rows?: number; actions?: boolean }) {
+export function AdminListSkeleton({
+  label,
+  rows = 4,
+  actions = true,
+}: {
+  label: string;
+  rows?: number;
+  actions?: boolean;
+}) {
   return (
     <SkeletonArea label={label} className="grid gap-3">
       {Array.from({ length: rows }, (_, i) => (
@@ -257,7 +265,7 @@ export function ConsoleSkeleton({ label }: { label: string }) {
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex items-center justify-between gap-3 px-5 py-3.5">
               <div className="sk h-7 w-16" />
-              <div className="sk h-4 flex-1 max-w-36" />
+              <div className="sk h-4 max-w-36 flex-1" />
               <div className="sk h-4 w-16" />
             </div>
           ))}
@@ -293,7 +301,7 @@ export function TicketSkeleton({ label }: { label: string }) {
   return (
     <SkeletonArea label={label} className="mt-4 grid gap-6">
       <div className="sk h-4 w-36" />
-      <div className="ticket px-7 pb-8 pt-6">
+      <div className="ticket px-7 pt-6 pb-8">
         <div className="flex flex-col items-center gap-4">
           <div className="sk h-4 w-24" />
           <div className="sk h-28 w-48" />
@@ -360,7 +368,10 @@ export function AccountSkeleton({ label }: { label: string }) {
 /** Compact skeleton for `/invite` and `/signin/verify` token checks. */
 export function CompactCardSkeleton({ label }: { label: string }) {
   return (
-    <SkeletonArea label={label} className="mt-8 grid gap-4 rounded-lg bg-surface p-6 shadow-[inset_0_0_0_1px_var(--hairline)]">
+    <SkeletonArea
+      label={label}
+      className="mt-8 grid gap-4 rounded-lg bg-surface p-6 shadow-[inset_0_0_0_1px_var(--hairline)]"
+    >
       <div className="sk h-8 w-56 max-w-full" />
       <div className="sk h-4 w-full" />
       <div className="sk h-4 w-3/4" />

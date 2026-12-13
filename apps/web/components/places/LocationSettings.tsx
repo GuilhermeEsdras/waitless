@@ -37,7 +37,8 @@ export function LocationSettings({
     setZones(typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : []);
   }, []);
 
-  const dirty = name.trim() !== location.name || language !== location.language || timeZone.trim() !== location.timeZone;
+  const dirty =
+    name.trim() !== location.name || language !== location.language || timeZone.trim() !== location.timeZone;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -73,7 +74,13 @@ export function LocationSettings({
       >
         <label className="grid gap-1.5">
           <span className="font-medium text-fg">{t("locationName")}</span>
-          <input className="field min-h-11" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+          <input
+            className="field min-h-11"
+            required
+            maxLength={60}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="grid gap-1.5">

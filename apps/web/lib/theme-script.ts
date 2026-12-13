@@ -12,4 +12,3 @@ const BROWSER_BAR = { light: "#f8f9fb", dark: "#0e1525" } as const;
  * while the choice is "system".
  */
 export const themeScript = `(()=>{const r=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)"),c=${JSON.stringify(BROWSER_BAR)};const a=()=>{let p="system";try{p=localStorage.getItem("${THEME_KEY}")||"system"}catch(e){}const t=p==="system"?(m.matches?"dark":"light"):p;r.dataset.theme=t;r.dataset.themePref=p;document.querySelectorAll('meta[name="theme-color"]').forEach(e=>e.setAttribute("content",c[t]))};a();window.__waitlessTheme=a;m.addEventListener("change",()=>{a();dispatchEvent(new Event("${THEME_EVENT}"))})})()`;
-

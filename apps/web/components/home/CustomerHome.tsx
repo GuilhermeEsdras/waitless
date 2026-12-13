@@ -29,7 +29,7 @@ export function CustomerHome({ tickets }: { tickets: ActiveTicket[] }) {
             <span className="live-dot text-accent" aria-hidden />
             <span>{hasCalled ? th("customerCalledEyebrow") : th("customerEyebrow")}</span>
           </p>
-          <h1 className="mt-4 text-balance text-[clamp(2rem,5vw,3rem)] font-semibold leading-[1.05] tracking-[-0.035em]">
+          <h1 className="mt-4 text-[clamp(2rem,5vw,3rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-balance">
             {heading}
           </h1>
           <p className="mt-3 max-w-[56ch] text-base text-fg-muted">
@@ -65,12 +65,14 @@ export function CustomerHome({ tickets }: { tickets: ActiveTicket[] }) {
                         : "flex min-w-[4.5rem] items-center justify-center rounded-[var(--radius-md)] bg-bg px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--hairline)]"
                     }
                   >
-                    <span className="font-display text-4xl font-extrabold leading-none tracking-[-0.02em] tabular-nums">
+                    <span className="font-display text-4xl leading-none font-extrabold tracking-[-0.02em] tabular-nums">
                       {ticket.number}
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <p className={`flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide ${called ? "text-white/90" : "text-fg-muted"}`}>
+                    <p
+                      className={`flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase ${called ? "text-white/90" : "text-fg-muted"}`}
+                    >
                       <span className={`live-dot ${called ? "text-white" : "text-accent"}`} aria-hidden />
                       <span>{called ? ta("calledLabel") : ta("waitingLabel")}</span>
                     </p>
@@ -88,7 +90,9 @@ export function CustomerHome({ tickets }: { tickets: ActiveTicket[] }) {
                   }
                 >
                   <span>{called ? ta("openCalled") : ta("open")}</span>
-                  <span className="arrow" aria-hidden>→</span>
+                  <span className="arrow" aria-hidden>
+                    →
+                  </span>
                 </Link>
               </div>
             );
@@ -96,7 +100,7 @@ export function CustomerHome({ tickets }: { tickets: ActiveTicket[] }) {
         </section>
 
         <section className="mt-12 border-t border-hairline pt-8" aria-label={th("customerExplore")}>
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-fg-muted">{th("customerExplore")}</p>
+          <p className="font-mono text-xs tracking-[0.16em] text-fg-muted uppercase">{th("customerExplore")}</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {!inDemo && (
               <Link

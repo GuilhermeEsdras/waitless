@@ -137,7 +137,9 @@ export function AdminOrgsTab({
       {loading && items.length === 0 ? (
         <AdminListSkeleton label={tc("loading")} />
       ) : items.length === 0 ? (
-        <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{t("empty")}</p>
+        <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
+          {t("empty")}
+        </p>
       ) : (
         <ul className="grid gap-3">
           {items.map((org) => {
@@ -154,11 +156,20 @@ export function AdminOrgsTab({
                       onChange={(e) => setDraftName(e.target.value)}
                       autoFocus
                     />
-                    <button type="submit" className="btn btn-primary min-h-10 px-4 text-xs" disabled={busy} aria-busy={busyAction === `${org.id}:rename`}>
+                    <button
+                      type="submit"
+                      className="btn btn-primary min-h-10 px-4 text-xs"
+                      disabled={busy}
+                      aria-busy={busyAction === `${org.id}:rename`}
+                    >
                       {busyAction === `${org.id}:rename` && <Spinner className="size-3.5" />}
                       {t("save")}
                     </button>
-                    <button type="button" className="btn btn-quiet min-h-10 px-4 text-xs" onClick={() => setEditingId(null)}>
+                    <button
+                      type="button"
+                      className="btn btn-quiet min-h-10 px-4 text-xs"
+                      onClick={() => setEditingId(null)}
+                    >
                       {t("cancel")}
                     </button>
                   </form>
@@ -185,7 +196,8 @@ export function AdminOrgsTab({
                           locations: org.locations,
                           queues: org.activeQueues,
                           tickets: org.ticketsTotal,
-                        })} · {formatDate(org.createdAt)}
+                        })}{" "}
+                        · {formatDate(org.createdAt)}
                       </p>
                     </div>
 

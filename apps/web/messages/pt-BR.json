@@ -107,16 +107,7 @@
     "trioJoin": "Juntar",
     "trioHint": "Toque em Chamar próximo, no console ou no botão acima. Parada, a fila anda sozinha.",
     "trioPlace": "Barbearia da Esquina",
-    "trioNames": [
-      "Ana",
-      "Bruno",
-      "Carla",
-      "Diego",
-      "Elisa",
-      "Fábio",
-      "Gabi",
-      "Hugo"
-    ],
+    "trioNames": ["Ana", "Bruno", "Carla", "Diego", "Elisa", "Fábio", "Gabi", "Hugo"],
     "bizEyebrow": "Para o seu negócio",
     "bizTitle": "Tudo o que a fila precisa, nada que atrapalhe.",
     "useCasesEyebrow": "Por tipo de lugar",

@@ -35,18 +35,21 @@ export default function AdminPage() {
   const [error, setError] = useState<unknown>();
   const [notice, setNotice] = useState("");
 
-  const load = useCallback(async (selectedDays = days, withDemo = includeDemo) => {
-    setLoading(true);
-    setError(undefined);
-    try {
-      const data = await admin.overview(selectedDays, withDemo);
-      setOverview(data);
-    } catch (e) {
-      setError(e);
-    } finally {
-      setLoading(false);
-    }
-  }, [days, includeDemo]);
+  const load = useCallback(
+    async (selectedDays = days, withDemo = includeDemo) => {
+      setLoading(true);
+      setError(undefined);
+      try {
+        const data = await admin.overview(selectedDays, withDemo);
+        setOverview(data);
+      } catch (e) {
+        setError(e);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [days, includeDemo],
+  );
 
   useEffect(() => {
     if (session?.account?.admin) {
@@ -54,8 +57,7 @@ export default function AdminPage() {
     }
   }, [session?.account?.admin, days, includeDemo, load]);
 
-  const formatDate = (iso: string) =>
-    new Date(iso).toLocaleDateString(locale, { day: "2-digit", month: "short" });
+  const formatDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: "2-digit", month: "short" });
 
   const formatShortDay = (ymd: string) => {
     const [, m, d] = ymd.split("-");
@@ -77,8 +79,8 @@ export default function AdminPage() {
     return (
       <>
         <Header />
-        <main className="mx-auto w-full max-w-md px-5 pb-24 pt-10">
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">{t("badge")}</p>
+        <main className="mx-auto w-full max-w-md px-5 pt-10 pb-24">
+          <p className="font-mono text-xs tracking-[0.16em] text-accent uppercase">{t("badge")}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">{t("signInTitle")}</h1>
           <p className="mt-3 text-fg-muted">{t("signInBody")}</p>
           <Link href="/signin" className="btn btn-primary mt-6">
@@ -97,8 +99,8 @@ export default function AdminPage() {
     return (
       <>
         <Header />
-        <main className="mx-auto w-full max-w-md px-5 pb-24 pt-10">
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-danger">{t("restrictedBadge")}</p>
+        <main className="mx-auto w-full max-w-md px-5 pt-10 pb-24">
+          <p className="font-mono text-xs tracking-[0.16em] text-danger uppercase">{t("restrictedBadge")}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">{t("restrictedTitle")}</h1>
           <p className="mt-3 text-fg-muted">{t("restrictedBody")}</p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -159,7 +161,11 @@ export default function AdminPage() {
                   >
                     {includeDemo ? t("demoIncluded") : t("demoExcluded")}
                   </button>
-                  <div className="flex rounded-full bg-surface p-1 shadow-[inset_0_0_0_1px_var(--hairline)]" role="group" aria-label={t("periodLabel")}>
+                  <div
+                    className="flex rounded-full bg-surface p-1 shadow-[inset_0_0_0_1px_var(--hairline)]"
+                    role="group"
+                    aria-label={t("periodLabel")}
+                  >
                     {([7, 14, 30] as const).map((option) => (
                       <button
                         key={option}
@@ -220,7 +226,10 @@ export default function AdminPage() {
         <ErrorNote error={error} onRetry={() => load(days, includeDemo)} />
 
         {notice && (
-          <p role="status" className="mt-4 rounded-md bg-surface px-4 py-3 text-sm font-medium text-accent shadow-[inset_0_0_0_1px_var(--hairline)]">
+          <p
+            role="status"
+            className="mt-4 rounded-md bg-surface px-4 py-3 text-sm font-medium text-accent shadow-[inset_0_0_0_1px_var(--hairline)]"
+          >
             {notice}
           </p>
         )}
@@ -237,27 +246,35 @@ export default function AdminPage() {
 
             <section aria-label={t("kpiSection")} className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <div className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
-                <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">{t("kpiUniqueVisitors")}</p>
+                <p className="text-xs font-medium tracking-wide text-fg-muted uppercase">{t("kpiUniqueVisitors")}</p>
                 <p className="mt-2 text-3xl font-semibold tabular-nums">{totals.uniqueVisitors}</p>
-                <p className="mt-1 text-xs text-fg-muted tabular-nums">{t("last7Days", { count: totals.uniqueVisitorsLast7Days })}</p>
+                <p className="mt-1 text-xs text-fg-muted tabular-nums">
+                  {t("last7Days", { count: totals.uniqueVisitorsLast7Days })}
+                </p>
               </div>
               <div className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
-                <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">{t("kpiPageViews")}</p>
+                <p className="text-xs font-medium tracking-wide text-fg-muted uppercase">{t("kpiPageViews")}</p>
                 <p className="mt-2 text-3xl font-semibold tabular-nums">{totals.totalPageViews}</p>
-                <p className="mt-1 text-xs text-fg-muted tabular-nums">{t("last7Days", { count: totals.pageViewsLast7Days })}</p>
+                <p className="mt-1 text-xs text-fg-muted tabular-nums">
+                  {t("last7Days", { count: totals.pageViewsLast7Days })}
+                </p>
               </div>
               <div className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
-                <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">{t("kpiAccounts")}</p>
+                <p className="text-xs font-medium tracking-wide text-fg-muted uppercase">{t("kpiAccounts")}</p>
                 <p className="mt-2 text-3xl font-semibold tabular-nums">{totals.totalAccounts}</p>
-                <p className="mt-1 text-xs text-fg-muted tabular-nums">{t("newLast7Days", { count: totals.accountsLast7Days })}</p>
+                <p className="mt-1 text-xs text-fg-muted tabular-nums">
+                  {t("newLast7Days", { count: totals.accountsLast7Days })}
+                </p>
               </div>
               <div className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
-                <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">{t("kpiBusinesses")}</p>
+                <p className="text-xs font-medium tracking-wide text-fg-muted uppercase">{t("kpiBusinesses")}</p>
                 <p className="mt-2 text-3xl font-semibold tabular-nums">{totals.realOrganizations}</p>
-                <p className="mt-1 text-xs text-fg-muted tabular-nums">{t("orgTotalNote", { total: totals.totalOrganizations })}</p>
+                <p className="mt-1 text-xs text-fg-muted tabular-nums">
+                  {t("orgTotalNote", { total: totals.totalOrganizations })}
+                </p>
               </div>
               <div className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
-                <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">{t("kpiQueues")}</p>
+                <p className="text-xs font-medium tracking-wide text-fg-muted uppercase">{t("kpiQueues")}</p>
                 <p className="mt-2 text-3xl font-semibold tabular-nums">
                   {totals.activeQueues}
                   <span className="text-base font-normal text-fg-muted"> / {totals.totalQueues}</span>
@@ -265,7 +282,7 @@ export default function AdminPage() {
                 <p className="mt-1 text-xs text-fg-muted tabular-nums">{t("openNow", { count: totals.openQueues })}</p>
               </div>
               <div className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]">
-                <p className="text-xs font-medium uppercase tracking-wide text-fg-muted">{t("kpiTickets")}</p>
+                <p className="text-xs font-medium tracking-wide text-fg-muted uppercase">{t("kpiTickets")}</p>
                 <p className="mt-2 text-3xl font-semibold tabular-nums">{totals.totalTickets}</p>
                 <p className="mt-1 text-xs text-fg-muted tabular-nums">
                   {t("ticketsBreakdown", { today: totals.ticketsToday, served: totals.servedTickets })}
@@ -288,7 +305,10 @@ export default function AdminPage() {
               </div>
             </section>
 
-            <section className="mt-8 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]" aria-labelledby="daily-chart-title">
+            <section
+              className="mt-8 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]"
+              aria-labelledby="daily-chart-title"
+            >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 id="daily-chart-title" className="text-lg font-semibold tracking-[-0.02em]">
@@ -332,12 +352,18 @@ export default function AdminPage() {
                   const label = `${point.date}: ${primary} / ${secondary}`;
 
                   return (
-                    <div key={point.date} className="flex min-w-[2.1rem] flex-1 flex-col items-center gap-1.5" title={label}>
+                    <div
+                      key={point.date}
+                      className="flex min-w-[2.1rem] flex-1 flex-col items-center gap-1.5"
+                      title={label}
+                    >
                       <div className="flex h-32 w-full items-end justify-center gap-0.5">
                         <div className="w-2.5 rounded-t bg-accent/85" style={{ height: `${h1}px` }} />
                         <div className="w-2.5 rounded-t bg-fg/30" style={{ height: `${h2}px` }} />
                       </div>
-                      <span className="font-mono text-[10px] text-fg-muted tabular-nums">{formatShortDay(point.date)}</span>
+                      <span className="font-mono text-[10px] text-fg-muted tabular-nums">
+                        {formatShortDay(point.date)}
+                      </span>
                     </div>
                   );
                 })}
@@ -356,7 +382,10 @@ export default function AdminPage() {
             </section>
 
             <div className="mt-8 grid gap-6 lg:grid-cols-2">
-              <section className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]" aria-labelledby="top-paths-title">
+              <section
+                className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]"
+                aria-labelledby="top-paths-title"
+              >
                 <h2 id="top-paths-title" className="text-lg font-semibold tracking-[-0.02em]">
                   {t("topPathsTitle", { days })}
                 </h2>
@@ -384,7 +413,10 @@ export default function AdminPage() {
                 )}
               </section>
 
-              <section className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]" aria-labelledby="recent-orgs-title">
+              <section
+                className="rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]"
+                aria-labelledby="recent-orgs-title"
+              >
                 <div className="flex items-baseline justify-between gap-3">
                   <h2 id="recent-orgs-title" className="text-lg font-semibold tracking-[-0.02em]">
                     {t("recentOrgsTitle")}
@@ -405,7 +437,10 @@ export default function AdminPage() {
                 ) : (
                   <ul className="mt-4 divide-y divide-hairline">
                     {recentOrgs.map((org) => (
-                      <li key={org.id} className="flex items-center justify-between gap-3 py-2.5 text-sm first:pt-0 last:pb-0">
+                      <li
+                        key={org.id}
+                        className="flex items-center justify-between gap-3 py-2.5 text-sm first:pt-0 last:pb-0"
+                      >
                         <div className="min-w-0">
                           <p className="truncate font-medium">{org.name}</p>
                           <p className="text-xs text-fg-muted tabular-nums">
@@ -439,7 +474,10 @@ export default function AdminPage() {
               </section>
             </div>
 
-            <section className="mt-6 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]" aria-labelledby="recent-queues-title">
+            <section
+              className="mt-6 rounded-lg bg-surface p-5 shadow-[inset_0_0_0_1px_var(--hairline)]"
+              aria-labelledby="recent-queues-title"
+            >
               <div className="flex items-baseline justify-between gap-3">
                 <h2 id="recent-queues-title" className="text-lg font-semibold tracking-[-0.02em]">
                   {t("recentQueuesTitle")}
@@ -459,19 +497,25 @@ export default function AdminPage() {
                   {recentQueues.map((q) => {
                     const queueStatus = toQueueStatus(q.status);
                     return (
-                      <li key={q.code} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm first:pt-0 last:pb-0">
+                      <li
+                        key={q.code}
+                        className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm first:pt-0 last:pb-0"
+                      >
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-semibold">{q.name}</span>
                             <span className="rounded bg-bg px-2 py-0.5 font-mono text-xs text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
                               {q.code}
                             </span>
-                            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${QUEUE_STATUS_STYLE[queueStatus]}`}>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-xs font-semibold ${QUEUE_STATUS_STYLE[queueStatus]}`}
+                            >
                               {tp(`status${queueStatus}`)}
                             </span>
                           </div>
                           <p className="mt-1 text-xs text-fg-muted tabular-nums">
-                            {q.organizationName} · {t("queueStats", { waiting: q.waiting, served: q.servedTotal, total: q.ticketsTotal })}
+                            {q.organizationName} ·{" "}
+                            {t("queueStats", { waiting: q.waiting, served: q.servedTotal, total: q.ticketsTotal })}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -494,9 +538,7 @@ export default function AdminPage() {
           </>
         )}
 
-        {mainTab === "queues" && (
-          <AdminQueuesTab csrf={csrf} onError={setError} onNotice={setNotice} />
-        )}
+        {mainTab === "queues" && <AdminQueuesTab csrf={csrf} onError={setError} onNotice={setNotice} />}
 
         {mainTab === "orgs" && (
           <AdminOrgsTab
@@ -510,12 +552,7 @@ export default function AdminPage() {
         )}
 
         {mainTab === "accounts" && (
-          <AdminAccountsTab
-            csrf={csrf}
-            selfEmail={session.account.email}
-            onError={setError}
-            onNotice={setNotice}
-          />
+          <AdminAccountsTab csrf={csrf} selfEmail={session.account.email} onError={setError} onNotice={setNotice} />
         )}
 
         {mainTab === "audit" && <AdminAuditTab onError={setError} />}

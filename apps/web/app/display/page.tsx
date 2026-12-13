@@ -79,7 +79,7 @@ export default function PairDisplayPage() {
   return (
     <main className="relative isolate grid min-h-dvh place-items-center overflow-hidden bg-ink p-[5vh_5vw] text-snow">
       <div className="aurora" aria-hidden />
-      <Wordmark className="absolute left-[4vw] top-[4vh] text-snow" />
+      <Wordmark className="absolute top-[4vh] left-[4vw] text-snow" />
       <div className="w-full max-w-[90vw] text-center">
         <h1 className="text-[5vh] font-semibold tracking-[-0.02em]">{t("pairTitle")}</h1>
         {screen.kind === "pairing" ? (
@@ -90,7 +90,7 @@ export default function PairDisplayPage() {
             </ol>
             <p
               key={screen.code}
-              className="row-in mt-[4vh] font-mono text-[clamp(4rem,18vh,14rem)] font-bold leading-none tracking-[0.12em] text-cobalt-lift"
+              className="row-in mt-[4vh] font-mono text-[clamp(4rem,18vh,14rem)] leading-none font-bold tracking-[0.12em] text-cobalt-lift"
               aria-label={screen.code.split("").join(" ")}
             >
               {screen.code}
@@ -106,7 +106,7 @@ export default function PairDisplayPage() {
           </div>
         )}
       </div>
-      <p className="absolute bottom-[4vh] left-[5vw] right-[5vw] text-center text-[2vh] text-snow/50">
+      <p className="absolute right-[5vw] bottom-[4vh] left-[5vw] text-center text-[2vh] text-snow/50">
         {offline ? <span className="text-danger">{t("offline")}</span> : t("pairNote")}
       </p>
     </main>

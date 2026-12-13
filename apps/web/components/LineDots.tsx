@@ -41,10 +41,12 @@ export function LineDots({ ahead, label }: { ahead: number; label: string }) {
   return (
     <div className="relative">
       <ol ref={list} className="line-dots h-4" aria-label={label}>
-      {ahead > MAX && <li className="!w-auto !bg-transparent font-mono text-xs leading-4 text-fg-muted">+{ahead - MAX}</li>}
-      {Array.from({ length: shown }, (_, i) => (
-        <li key={i} />
-      ))}
+        {ahead > MAX && (
+          <li className="!w-auto !bg-transparent font-mono text-xs leading-4 text-fg-muted">+{ahead - MAX}</li>
+        )}
+        {Array.from({ length: shown }, (_, i) => (
+          <li key={i} />
+        ))}
         <li data-me />
       </ol>
     </div>

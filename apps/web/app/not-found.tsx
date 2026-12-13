@@ -11,7 +11,7 @@ export default async function NotFound() {
   return (
     <>
       <Header />
-      <main className="relative isolate mx-auto flex min-h-[calc(100dvh-5rem)] w-full max-w-xl flex-col items-center justify-center px-5 pb-20 pt-8 text-center">
+      <main className="relative isolate mx-auto flex min-h-[calc(100dvh-5rem)] w-full max-w-xl flex-col items-center justify-center px-5 pt-8 pb-20 text-center">
         <div className="error-backdrop" aria-hidden />
 
         <div className="ticket-pile w-full max-w-[17rem]">
@@ -23,7 +23,7 @@ export default async function NotFound() {
           />
         </div>
 
-        <h1 className="mt-12 text-[clamp(1.75rem,4vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em]">
+        <h1 className="mt-12 text-[clamp(1.75rem,4vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
           {t("notFoundTitle")}
         </h1>
         <p className="mt-3 max-w-[44ch] text-fg-muted">{t("notFoundBody")}</p>

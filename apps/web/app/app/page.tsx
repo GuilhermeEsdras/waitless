@@ -74,7 +74,9 @@ export default function PlacesPage() {
       ]);
       const onDevice = staffKeys.all();
       const claimable =
-        organization.role !== "STAFF" && onDevice.length ? await places.claimable(current.csrfToken, onDevice).catch(() => []) : [];
+        organization.role !== "STAFF" && onDevice.length
+          ? await places.claimable(current.csrfToken, onDevice).catch(() => [])
+          : [];
       if (request !== requests.current) return;
       setData({ memberships, organization, queues, claimable, days });
       setTick((n) => n + 1);
@@ -148,7 +150,10 @@ export default function PlacesPage() {
               {t("signInBody")}
             </p>
             <Link href="/signin" className="btn btn-primary mt-8" style={{ "--i": 2 } as React.CSSProperties}>
-              {t("signIn")} <span className="arrow" aria-hidden>→</span>
+              {t("signIn")}{" "}
+              <span className="arrow" aria-hidden>
+                →
+              </span>
             </Link>
             <p className="mt-8 text-sm text-fg-muted">
               <Link href="/new" className="underline underline-offset-4 hover:text-fg">
@@ -191,7 +196,11 @@ export default function PlacesPage() {
                         }
                       }}
                     />
-                    <button className="btn btn-primary min-h-11" disabled={renameBusy || !orgName.trim() || orgName.trim() === organization.name} aria-busy={renameBusy}>
+                    <button
+                      className="btn btn-primary min-h-11"
+                      disabled={renameBusy || !orgName.trim() || orgName.trim() === organization.name}
+                      aria-busy={renameBusy}
+                    >
                       {renameBusy && <Spinner className="size-3.5" />}
                       {renameBusy ? t("saving") : t("save")}
                     </button>
@@ -209,7 +218,7 @@ export default function PlacesPage() {
                   </form>
                 ) : (
                   <div className="flex flex-wrap items-baseline gap-3">
-                    <h1 className="text-[clamp(2rem,8vw,2.25rem)] font-semibold leading-tight tracking-[-0.03em] [overflow-wrap:anywhere]">
+                    <h1 className="text-[clamp(2rem,8vw,2.25rem)] leading-tight font-semibold tracking-[-0.03em] [overflow-wrap:anywhere]">
                       {organization.name}
                     </h1>
                     {canManage && (
@@ -268,7 +277,11 @@ export default function PlacesPage() {
             )}
 
             {notice && (
-              <p key={notice} role="status" className="row-in mt-6 rounded-md bg-surface p-4 text-sm shadow-[inset_0_0_0_1px_var(--hairline)]">
+              <p
+                key={notice}
+                role="status"
+                className="row-in mt-6 rounded-md bg-surface p-4 text-sm shadow-[inset_0_0_0_1px_var(--hairline)]"
+              >
                 {notice}
               </p>
             )}
@@ -320,19 +333,33 @@ export default function PlacesPage() {
                     <section key={location.id} aria-labelledby={`location-${location.id}`}>
                       <div className="mb-4">
                         <div className="flex flex-wrap items-baseline justify-between gap-3">
-                          <h2 id={`location-${location.id}`} className="text-2xl font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]">
+                          <h2
+                            id={`location-${location.id}`}
+                            className="text-2xl font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]"
+                          >
                             {organization.locations.length > 1 ? location.name : t("queuesTitle")}
                           </h2>
                           {queues.length > 0 && (
                             <p className="text-sm text-fg-muted tabular-nums">
-                              {t("queuesOpen", { open: queues.filter((q) => q.status === "OPEN").length, total: queues.length })}
+                              {t("queuesOpen", {
+                                open: queues.filter((q) => q.status === "OPEN").length,
+                                total: queues.length,
+                              })}
                             </p>
                           )}
                         </div>
-                        {canManage && <LocationSettings location={location} csrfToken={csrf} onSaved={() => load(organization.id)} />}
+                        {canManage && (
+                          <LocationSettings
+                            location={location}
+                            csrfToken={csrf}
+                            onSaved={() => load(organization.id)}
+                          />
+                        )}
                       </div>
                       {queues.length === 0 ? (
-                        <p className="rounded-lg p-5 text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{t("emptyQueues")}</p>
+                        <p className="rounded-lg p-5 text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
+                          {t("emptyQueues")}
+                        </p>
                       ) : (
                         <ul className="grid gap-4">
                           {queues.map((queue) => (
@@ -379,11 +406,15 @@ export default function PlacesPage() {
                     />
                   </section>
                 )}
-
               </div>
               <aside className="grid min-w-0 grid-cols-1 content-start gap-5" aria-label={t("overview")}>
                 {data.days.length > 0 && <WeekChart days={data.days} />}
-                <RecentActivity key={organization.id} organizationId={organization.id} queues={data.queues} tick={tick} />
+                <RecentActivity
+                  key={organization.id}
+                  organizationId={organization.id}
+                  queues={data.queues}
+                  tick={tick}
+                />
               </aside>
             </div>
 

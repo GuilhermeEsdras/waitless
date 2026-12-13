@@ -33,7 +33,7 @@ export function StatBand({ stats, label, className = "" }: { stats: Stat[]; labe
                 value={stat.value}
                 prefix={stat.prefix}
                 suffix={stat.suffix}
-                className="font-display text-3xl font-bold leading-none tabular-nums"
+                className="font-display text-3xl leading-none font-bold tabular-nums"
               />
             )}
           </dd>

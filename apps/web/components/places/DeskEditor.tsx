@@ -50,7 +50,7 @@ export function DeskEditor({
           {desks.map((desk) => (
             <li
               key={desk}
-              className="inline-flex items-center gap-1 rounded-full bg-bg py-1 pl-3 pr-1 text-xs font-medium text-fg shadow-[inset_0_0_0_1px_var(--hairline)]"
+              className="inline-flex items-center gap-1 rounded-full bg-bg py-1 pr-1 pl-3 text-xs font-medium text-fg shadow-[inset_0_0_0_1px_var(--hairline)]"
             >
               {desk}
               <button
@@ -89,7 +89,11 @@ export function DeskEditor({
           </label>
           <label className="grid w-24 gap-1.5">
             <span className="text-xs font-medium text-fg-muted">{t("deskCount")}</span>
-            <select className="field min-h-11" value={Math.min(count, room)} onChange={(e) => setCount(Number(e.target.value))}>
+            <select
+              className="field min-h-11"
+              value={Math.min(count, room)}
+              onChange={(e) => setCount(Number(e.target.value))}
+            >
               {Array.from({ length: room }, (_, i) => i + 1).map((n) => (
                 <option key={n} value={n}>
                   {n}
@@ -102,7 +106,9 @@ export function DeskEditor({
             {t("addDesks", { count: Math.max(1, added.length) })}
           </button>
           {added.length > 1 && (
-            <p className="w-full text-xs text-fg-muted">{t("desksPreview", { first: added[0], last: added[added.length - 1] })}</p>
+            <p className="w-full text-xs text-fg-muted">
+              {t("desksPreview", { first: added[0], last: added[added.length - 1] })}
+            </p>
           )}
         </form>
       )}

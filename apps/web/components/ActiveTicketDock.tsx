@@ -115,13 +115,15 @@ export function ActiveTicketDock() {
                 : "flex min-w-[3.75rem] flex-col items-center justify-center rounded-[var(--radius-md)] bg-bg px-2.5 py-2 shadow-[inset_0_0_0_1px_var(--hairline)]"
             }
           >
-            <span className="font-display text-3xl font-extrabold leading-none tracking-[-0.02em] tabular-nums">
+            <span className="font-display text-3xl leading-none font-extrabold tracking-[-0.02em] tabular-nums">
               {primary.number}
             </span>
           </div>
 
           <div className="min-w-0 flex-1">
-            <p className={`flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide ${called ? "text-white/90" : "text-fg-muted"}`}>
+            <p
+              className={`flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase ${called ? "text-white/90" : "text-fg-muted"}`}
+            >
               <span className={`live-dot ${called ? "text-white" : "text-accent"}`} aria-hidden />
               <span>{called ? t("calledLabel") : t("waitingLabel")}</span>
             </p>
@@ -141,7 +143,9 @@ export function ActiveTicketDock() {
               }
             >
               <span>{called ? t("openCalled") : t("open")}</span>
-              <span className="arrow" aria-hidden>→</span>
+              <span className="arrow" aria-hidden>
+                →
+              </span>
             </Link>
             {!called && (
               <button
@@ -150,7 +154,14 @@ export function ActiveTicketDock() {
                 aria-label={t("dismiss")}
                 className="inline-flex size-9 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-bg hover:text-fg"
               >
-                <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+                <svg
+                  viewBox="0 0 20 20"
+                  className="size-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  aria-hidden
+                >
                   <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
                 </svg>
               </button>

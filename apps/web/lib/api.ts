@@ -151,7 +151,11 @@ export const api = {
   createQueue: (name: string, prefix: string) =>
     call<CreatedQueue>("/queues", { method: "POST", body: JSON.stringify({ name, prefix }) }),
   takeTicket: (code: string, idempotencyKey: string, firstName?: string) =>
-    call<IssuedTicket>(`/queues/${code}/tickets`, { method: "POST", idempotencyKey, body: JSON.stringify({ firstName }) }),
+    call<IssuedTicket>(`/queues/${code}/tickets`, {
+      method: "POST",
+      idempotencyKey,
+      body: JSON.stringify({ firstName }),
+    }),
   leave: (token: string) => call<void>(`/tickets/${token}`, { method: "DELETE" }),
   card: (code: string) => call<QueueCard>(`/queues/${code}/card`),
   console: (code: string, auth: StaffAuth) => call<Console>(`/queues/${code}/console`, staffInit(auth)),
@@ -163,7 +167,12 @@ export const api = {
       body: JSON.stringify({ desk }),
     }),
   walkIn: (code: string, auth: StaffAuth, idempotencyKey: string, firstName: string) =>
-    call<IssuedTicket>(`/queues/${code}/walk-ins`, { ...staffInit(auth), method: "POST", idempotencyKey, body: JSON.stringify({ firstName }) }),
+    call<IssuedTicket>(`/queues/${code}/walk-ins`, {
+      ...staffInit(auth),
+      method: "POST",
+      idempotencyKey,
+      body: JSON.stringify({ firstName }),
+    }),
   ticketAction: (code: string, auth: StaffAuth, number: string, action: "recall" | "serve" | "no-show" | "cancel") =>
     call<void>(`/queues/${code}/tickets/${number}/${action}`, { ...staffInit(auth), method: "POST" }),
   queueStatus: (code: string, auth: StaffAuth, action: "open" | "pause" | "close") =>
@@ -182,7 +191,11 @@ export const displays = {
   current: (token: string) => call<DisplayState>("/displays/current", { headers: { "X-Display-Token": token } }),
   list: (code: string, auth: StaffAuth) => call<PairedDisplay[]>(`/queues/${code}/displays`, staffInit(auth)),
   pair: (code: string, auth: StaffAuth, pairingCode: string) =>
-    call<PairedDisplay>(`/queues/${code}/displays`, { ...staffInit(auth), method: "POST", body: JSON.stringify({ pairingCode }) }),
+    call<PairedDisplay>(`/queues/${code}/displays`, {
+      ...staffInit(auth),
+      method: "POST",
+      body: JSON.stringify({ pairingCode }),
+    }),
   unpair: (code: string, auth: StaffAuth, id: string) =>
     call<void>(`/queues/${code}/displays/${id}`, { ...staffInit(auth), method: "DELETE" }),
 };
@@ -205,9 +218,19 @@ function session() {
 export const auth = {
   session,
   requestLink: (csrfToken: string, email: string, locale: string) =>
-    call<void>("/auth/magic-link", { ...withSession, method: "POST", csrfToken, body: JSON.stringify({ email, locale }) }),
+    call<void>("/auth/magic-link", {
+      ...withSession,
+      method: "POST",
+      csrfToken,
+      body: JSON.stringify({ email, locale }),
+    }),
   verifyLink: (csrfToken: string, token: string) =>
-    call<Session>("/auth/magic-link/verify", { ...withSession, method: "POST", csrfToken, body: JSON.stringify({ token }) }),
+    call<Session>("/auth/magic-link/verify", {
+      ...withSession,
+      method: "POST",
+      csrfToken,
+      body: JSON.stringify({ token }),
+    }),
   signOut: (csrfToken: string) => call<void>("/auth/sign-out", { ...withSession, method: "POST", csrfToken }),
   /** Google sign-in is a full-page trip through the API, which sends the browser back to /account. */
   googleUrl: `${API_URL}/oauth2/authorization/google`,
@@ -226,7 +249,8 @@ export const places = {
   organization: (id: string) => call<Organization>(`/me/organizations/${id}`, withSession),
   create: (csrf: string, body: { name: string; locationName?: string; timeZone?: string; language?: string }) =>
     call<Organization>("/me/organizations", json(csrf, "POST", body)),
-  rename: (csrf: string, id: string, name: string) => call<Organization>(`/me/organizations/${id}`, json(csrf, "PATCH", { name })),
+  rename: (csrf: string, id: string, name: string) =>
+    call<Organization>(`/me/organizations/${id}`, json(csrf, "PATCH", { name })),
   addLocation: (csrf: string, organizationId: string, body: { name: string; timeZone?: string; language?: string }) =>
     call<Location>(`/me/organizations/${organizationId}/locations`, json(csrf, "POST", body)),
   updateLocation: (csrf: string, id: string, body: { name?: string; timeZone?: string; language?: string }) =>
@@ -235,12 +259,17 @@ export const places = {
   /** One page of closed tickets, newest first. `before` is the close time of the last row on screen. */
   activity: (organizationId: string, filter: { queue?: string; status?: TicketStatus; before?: string } = {}) => {
     const params = new URLSearchParams(Object.entries(filter).filter(([, value]) => value));
-    return call<ActivityItem[]>(`/me/organizations/${organizationId}/activity${params.size ? `?${params}` : ""}`, withSession);
+    return call<ActivityItem[]>(
+      `/me/organizations/${organizationId}/activity${params.size ? `?${params}` : ""}`,
+      withSession,
+    );
   },
-  days: (organizationId: string, days = 7) => call<DaySummary[]>(`/me/organizations/${organizationId}/days?days=${days}`, withSession),
+  days: (organizationId: string, days = 7) =>
+    call<DaySummary[]>(`/me/organizations/${organizationId}/days?days=${days}`, withSession),
   createQueue: (csrf: string, locationId: string, name: string, prefix?: string) =>
     call<QueueSummary>(`/me/locations/${locationId}/queues`, json(csrf, "POST", { name, prefix })),
-  renameQueue: (csrf: string, code: string, name: string) => call<void>(`/me/queues/${code}`, json(csrf, "PATCH", { name })),
+  renameQueue: (csrf: string, code: string, name: string) =>
+    call<void>(`/me/queues/${code}`, json(csrf, "PATCH", { name })),
   updateQueue: (csrf: string, code: string, body: { name?: string; desks?: string[] }) =>
     call<void>(`/me/queues/${code}`, json(csrf, "PATCH", body)),
   archiveQueue: (csrf: string, code: string) => call<void>(`/me/queues/${code}`, json(csrf, "DELETE")),
@@ -261,7 +290,8 @@ export const team = {
     call<void>(`/me/organizations/${organizationId}/members/${accountId}`, json(csrf, "DELETE")),
   /** The invite link's secret goes in the body, never in a URL. */
   preview: (csrf: string, token: string) => call<InvitePreview>("/invites/preview", json(csrf, "POST", { token })),
-  accept: (csrf: string, token: string) => call<Schemas["AcceptedInvite"]>("/invites/accept", json(csrf, "POST", { token })),
+  accept: (csrf: string, token: string) =>
+    call<Schemas["AcceptedInvite"]>("/invites/accept", json(csrf, "POST", { token })),
 };
 
 /** Who may grant which role: owners any, managers staff only. Mirrors Role.canGrant in the API. */
@@ -323,9 +353,15 @@ export const admin = {
   addMember: (csrf: string, orgId: string, body: { email: string; role: Role }) =>
     call<AdminOrgMemberItem>(`/admin/organizations/${encodeURIComponent(orgId)}/members`, json(csrf, "POST", body)),
   updateMemberRole: (csrf: string, orgId: string, accountId: string, role: Role) =>
-    call<void>(`/admin/organizations/${encodeURIComponent(orgId)}/members/${encodeURIComponent(accountId)}`, json(csrf, "PATCH", { role })),
+    call<void>(
+      `/admin/organizations/${encodeURIComponent(orgId)}/members/${encodeURIComponent(accountId)}`,
+      json(csrf, "PATCH", { role }),
+    ),
   removeMember: (csrf: string, orgId: string, accountId: string) =>
-    call<void>(`/admin/organizations/${encodeURIComponent(orgId)}/members/${encodeURIComponent(accountId)}`, json(csrf, "DELETE")),
+    call<void>(
+      `/admin/organizations/${encodeURIComponent(orgId)}/members/${encodeURIComponent(accountId)}`,
+      json(csrf, "DELETE"),
+    ),
   revokeInvite: (csrf: string, inviteId: string) =>
     call<void>(`/admin/invites/${encodeURIComponent(inviteId)}`, json(csrf, "DELETE")),
   accounts: (q = "") => {

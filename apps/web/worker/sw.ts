@@ -48,8 +48,7 @@ const serwist = new Serwist({
     },
     // Queue and business pages: network-first with 3 s timeout, falling back to cache or offline page.
     {
-      matcher: ({ request, url }) =>
-        request.mode === "navigate" && url.pathname.startsWith("/waitless"),
+      matcher: ({ request, url }) => request.mode === "navigate" && url.pathname.startsWith("/waitless"),
       handler: new NetworkFirst({
         cacheName: "waitless-pages-v1",
         networkTimeoutSeconds: 3,

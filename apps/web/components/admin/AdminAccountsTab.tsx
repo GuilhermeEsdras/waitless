@@ -95,7 +95,9 @@ export function AdminAccountsTab({
       {loading && items.length === 0 ? (
         <AdminListSkeleton label={tc("loading")} />
       ) : items.length === 0 ? (
-        <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">{t("empty")}</p>
+        <p className="rounded-lg bg-surface p-6 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--hairline)]">
+          {t("empty")}
+        </p>
       ) : (
         <ul className="grid gap-3">
           {items.map((account) => {
@@ -123,7 +125,8 @@ export function AdminAccountsTab({
                       {t("accountStats", {
                         orgs: account.organizations,
                         sessions: account.activeSessions,
-                      })} · {formatDate(account.createdAt)}
+                      })}{" "}
+                      · {formatDate(account.createdAt)}
                     </p>
                   </div>
 

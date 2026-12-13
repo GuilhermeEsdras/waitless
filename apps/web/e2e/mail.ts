@@ -23,7 +23,8 @@ export async function linkFromEmail(request: APIRequestContext, email: string, m
   return link!;
 }
 
-export const uniqueEmail = (name: string) => `${name}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@example.com`;
+export const uniqueEmail = (name: string) =>
+  `${name}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@example.com`;
 
 /** Signs in on this page with an email link, and lands on the places dashboard. */
 export async function signIn(page: Page, request: APIRequestContext, email: string) {

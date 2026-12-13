@@ -3,13 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Header } from "@/components/Header";
-import {
-  absoluteUrl,
-  breadcrumbJsonLd,
-  faqJsonLd,
-  pageMetadata,
-  safeJsonLd,
-} from "@/lib/seo";
+import { absoluteUrl, breadcrumbJsonLd, faqJsonLd, pageMetadata, safeJsonLd } from "@/lib/seo";
 import { USE_CASES, getUseCase } from "@/lib/useCases";
 
 const STEPS = ["1", "2", "3"] as const;
@@ -20,11 +14,7 @@ export function generateStaticParams() {
   return USE_CASES.map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const useCase = getUseCase(slug);
   if (!useCase) return {};
@@ -38,11 +28,7 @@ export async function generateMetadata({
   });
 }
 
-export default async function UseCaseDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function UseCaseDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const useCase = getUseCase(slug);
   if (!useCase) {
@@ -79,7 +65,7 @@ export default async function UseCaseDetailPage({
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <Header />
-      <main className="mx-auto w-full max-w-5xl px-5 pb-24 pt-10 md:pt-14">
+      <main className="mx-auto w-full max-w-5xl px-5 pt-10 pb-24 md:pt-14">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
           <Link href="/" className="underline underline-offset-4 hover:text-fg">
             Waitless
@@ -94,18 +80,17 @@ export default async function UseCaseDetailPage({
 
         <section className="mt-8 grid items-center gap-12 md:grid-cols-[1.15fr_0.85fr]">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
-              {t(`${useCase.slug}.eyebrow`)}
-            </p>
-            <h1 className="mt-3 text-balance text-[clamp(2.4rem,5.5vw,4rem)] font-semibold leading-[1.03] tracking-[-0.035em]">
+            <p className="font-mono text-xs tracking-[0.16em] text-accent uppercase">{t(`${useCase.slug}.eyebrow`)}</p>
+            <h1 className="mt-3 text-[clamp(2.4rem,5.5vw,4rem)] leading-[1.03] font-semibold tracking-[-0.035em] text-balance">
               {t(`${useCase.slug}.title`)}
             </h1>
-            <p className="mt-5 max-w-[54ch] text-lg leading-relaxed text-fg-muted">
-              {t(`${useCase.slug}.lead`)}
-            </p>
+            <p className="mt-5 max-w-[54ch] text-lg leading-relaxed text-fg-muted">{t(`${useCase.slug}.lead`)}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/new" className="btn btn-primary">
-                {t("ctaCreate")} <span className="arrow" aria-hidden>→</span>
+                {t("ctaCreate")}{" "}
+                <span className="arrow" aria-hidden>
+                  →
+                </span>
               </Link>
               <Link href="/join/DEMO42" className="btn btn-quiet">
                 {t("ctaDemo")}
@@ -116,7 +101,7 @@ export default async function UseCaseDetailPage({
           <aside className="mx-auto w-full max-w-sm" aria-label={t(`${useCase.slug}.sampleQueue`)}>
             <div className="ticket p-7">
               <div className="flex items-center justify-between gap-2 text-xs text-fg-muted">
-                <span className="font-mono uppercase tracking-[0.14em]">{t(`${useCase.slug}.sampleQueue`)}</span>
+                <span className="font-mono tracking-[0.14em] uppercase">{t(`${useCase.slug}.sampleQueue`)}</span>
                 <span className="inline-flex items-center gap-1.5 font-medium text-accent">
                   <span className="live-dot" aria-hidden />
                   {t("sampleWaiting", { count: useCase.sampleAhead })}
@@ -146,9 +131,7 @@ export default async function UseCaseDetailPage({
                 <h3 className="mt-3 text-xl font-semibold tracking-[-0.02em]">
                   {t(`${useCase.slug}.steps.${k}.title`)}
                 </h3>
-                <p className="mt-2 leading-relaxed text-fg-muted">
-                  {t(`${useCase.slug}.steps.${k}.body`)}
-                </p>
+                <p className="mt-2 leading-relaxed text-fg-muted">{t(`${useCase.slug}.steps.${k}.body`)}</p>
               </li>
             ))}
           </ol>
@@ -164,19 +147,18 @@ export default async function UseCaseDetailPage({
                 key={k}
                 className="rounded-[var(--radius-lg)] bg-surface p-6 shadow-[inset_0_0_0_1px_var(--hairline)]"
               >
-                <h3 className="text-lg font-semibold tracking-[-0.02em]">
-                  {t(`${useCase.slug}.features.${k}.title`)}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-fg-muted">
-                  {t(`${useCase.slug}.features.${k}.body`)}
-                </p>
+                <h3 className="text-lg font-semibold tracking-[-0.02em]">{t(`${useCase.slug}.features.${k}.title`)}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-fg-muted">{t(`${useCase.slug}.features.${k}.body`)}</p>
               </div>
             ))}
           </div>
         </section>
 
         <section className="mt-20 grid gap-10 md:grid-cols-[0.8fr_1.2fr]" aria-labelledby="faq-title">
-          <h2 id="faq-title" className="text-[clamp(1.75rem,3.5vw,2.5rem)] font-semibold leading-[1.08] tracking-[-0.03em]">
+          <h2
+            id="faq-title"
+            className="text-[clamp(1.75rem,3.5vw,2.5rem)] leading-[1.08] font-semibold tracking-[-0.03em]"
+          >
             {t("faqTitle")}
           </h2>
           <div className="divide-y divide-hairline border-y border-hairline">
@@ -186,7 +168,7 @@ export default async function UseCaseDetailPage({
                   {item.q}
                   <span className="faq-plus" aria-hidden />
                 </summary>
-                <p className="pb-5 pr-10 text-fg-muted">{item.a}</p>
+                <p className="pr-10 pb-5 text-fg-muted">{item.a}</p>
               </details>
             ))}
           </div>

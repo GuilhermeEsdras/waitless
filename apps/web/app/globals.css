@@ -33,7 +33,10 @@
     padding: 0 1.25rem;
     border-radius: var(--radius-pill);
     font-weight: 600;
-    transition: transform 120ms var(--ease-out), background-color 160ms var(--ease-out), opacity 160ms;
+    transition:
+      transform 120ms var(--ease-out),
+      background-color 160ms var(--ease-out),
+      opacity 160ms;
     touch-action: manipulation;
     user-select: none;
   }
@@ -84,7 +87,9 @@
     mask:
       radial-gradient(circle var(--notch) at 0 var(--perf, 62%), #0000 98%, #000) left / 51% 100% no-repeat,
       radial-gradient(circle var(--notch) at 100% var(--perf, 62%), #0000 98%, #000) right / 51% 100% no-repeat;
-    transition: background-color 280ms var(--ease-out), color 280ms var(--ease-out);
+    transition:
+      background-color 280ms var(--ease-out),
+      color 280ms var(--ease-out);
   }
   .ticket-perf {
     border-top: 2px dashed var(--hairline);
