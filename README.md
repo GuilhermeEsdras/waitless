@@ -182,7 +182,7 @@ The animated banner at the top and the status badges below it are generated on d
 | Events | Apache Kafka 4 (KRaft), Avro, Schema Registry (Karapace in the cloud) |
 | Real time & push | Kotlin 2.5, Spring MVC on virtual threads, Server-Sent Events, Web Push (VAPID) |
 | Web & PWA | Next.js 16.5 (Node + Go 1.26 `route.go`), React 19, TypeScript, Tailwind CSS 4, next-intl, Serwist, Three.js, GSAP |
-| Quality | JUnit 5, Testcontainers (real PostgreSQL and Kafka), ArchUnit, Spring Modulith tests, Playwright |
+| Quality | JUnit 5, Testcontainers (real PostgreSQL and Kafka), ArchUnit, Spring Modulith tests, Playwright, Vitest, Storybook, Oxlint, Error Prone |
 | Delivery | Docker, Vercel (web), Render (API), Aiven (managed Kafka and PostgreSQL) |
 
 ## Run it locally

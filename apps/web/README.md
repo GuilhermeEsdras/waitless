@@ -274,6 +274,9 @@ pnpm --dir apps/web install
 pnpm --dir apps/web dev             # http://localhost:3000/waitless
 cd apps/web && go test ./internal/... && go vet ./internal/... ./app/api/status ./app/api/cover && go vet "./app/api/badge/[code]/route.go"
 pnpm --dir apps/web check:messages  # Verify EN and PT-BR translation keys match
+pnpm --dir apps/web lint            # Oxlint (also: format, lint:contract, lint:unused)
+pnpm --dir apps/web test            # Vitest: unit tests and design system stories in a real browser
+pnpm --dir apps/web design-system   # Storybook on http://localhost:6006
 pnpm --dir apps/web typecheck       # Regenerates tokens/schema/sw + runs tsc
 pnpm --dir apps/web build           # Production Next.js build
 pnpm --dir apps/web test:e2e        # Multi-device Playwright tests (run scripts/up.sh first)

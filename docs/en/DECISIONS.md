@@ -197,4 +197,16 @@ cold-start boot latency without changing application code or paying for extra RA
 **Alternatives rejected:** GraalVM Native Image (adds Reflection/Avro/Kafka Streams configuration friction for a single repo).
 **Revisit when:** the API moves to always-on hosting or Spring Boot replaces AOT training flags.
 
+## 21. One tool per quality job, and stories that are tests
 
+**Decision:** Prettier formats and Oxlint lints the web; Spotless (Palantir Java Format, ktlint) formats and Error
+Prone checks the API; Redocly lints the OpenAPI contract; Knip finds unused code; commitlint checks messages; Lefthook
+runs the quick ones as git hooks. Storybook documents the design system, and Vitest runs every story in a real browser
+in both themes, with its interactions and accessibility checks.
+**Why:** CI is the gate and the hooks only save a round trip, so both call the same commands. Lefthook handles Java,
+Go and TypeScript from one file without a root `package.json`. Stories as tests mean the documentation cannot drift
+from the components.
+**Alternatives rejected:** ESLint (slower, and Oxlint covers the React, accessibility and Next.js rules used here),
+Husky with lint-staged (Node only), detekt (no stable release for this Kotlin version yet), Stylelint (Prettier and the
+tokens already cover the little handwritten CSS).
+**Revisit when:** a rule we need exists only as an ESLint plugin.
