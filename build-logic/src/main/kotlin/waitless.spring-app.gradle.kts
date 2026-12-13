@@ -6,6 +6,7 @@ plugins {
     id("org.jetbrains.kotlin.jvm")
     id("org.jetbrains.kotlin.plugin.spring")
     id("org.springframework.boot")
+    id("waitless.code-quality")
 }
 
 val libs = the<org.gradle.accessors.dm.LibrariesForLibs>()
