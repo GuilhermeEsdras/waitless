@@ -132,6 +132,7 @@ export default function JoinPage() {
                   <input
                     className="field"
                     maxLength={30}
+                    // oxlint-disable-next-line jsx-a11y/autocomplete-valid -- "given-name" is a standard value.
                     autoComplete="given-name"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}

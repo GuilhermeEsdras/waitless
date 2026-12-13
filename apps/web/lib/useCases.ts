@@ -6,7 +6,6 @@ export const USE_CASES = [
 ] as const;
 
 export type UseCase = (typeof USE_CASES)[number];
-export type UseCaseSlug = UseCase["slug"];
 
 export function getUseCase(slug: string): UseCase | undefined {
   return USE_CASES.find((item) => item.slug === slug);

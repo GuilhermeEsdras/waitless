@@ -92,7 +92,9 @@ function NavigationProgressInner() {
       setProgress(0);
     }, 220);
     return () => window.clearTimeout(hideTimer);
-  }, [routeKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Only arriving at a new route finishes the bar.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [routeKey]);
 
   return (
     <div className="nav-progress" data-active={active} aria-hidden="true">

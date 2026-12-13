@@ -87,7 +87,7 @@ function seedCached(candidates: Candidate[]): ActiveTicket[] {
  * Validates saved device tickets against the API, drops ended/missing tickets silently, and keeps
  * offline fallback entries when the network is unreachable.
  */
-export async function refreshActiveTickets(): Promise<ActiveTicket[]> {
+async function refreshActiveTickets(): Promise<ActiveTicket[]> {
   if (typeof window === "undefined") return [];
   const candidates = collectCandidates();
   if (candidates.length === 0) {

@@ -37,7 +37,7 @@ export function CustomerHome({ tickets }: { tickets: ActiveTicket[] }) {
           </p>
         </div>
 
-        <section role="region" aria-label={ta("region")} className="mt-8 grid gap-4">
+        <section aria-label={ta("region")} className="mt-8 grid gap-4">
           {tickets.map((ticket) => {
             const called = ticket.status === "CALLED";
             const position = called
