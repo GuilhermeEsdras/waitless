@@ -3,7 +3,12 @@ plugins {
     id("waitless.avro")
 }
 
+// Local tracing only. The agent stays out of the jar: production has 512 MB and runs without it.
+val tracingAgent = configurations.create("tracingAgent") { isTransitive = false }
+
 dependencies {
+    tracingAgent(libs.opentelemetry.javaagent)
+
     implementation(platform(libs.spring.boot.bom))
     implementation(platform(libs.spring.modulith.bom))
     testImplementation(platform(libs.spring.boot.bom))
@@ -59,4 +64,14 @@ tasks.processResources {
 tasks.test {
     // -Popenapi.update rewrites contracts/openapi from the code instead of checking it.
     systemProperty("openapi.update", providers.gradleProperty("openapi.update").isPresent)
+}
+
+// -Ptracing sends traces, metrics and logs of a local run to the Grafana container in infra/compose.yaml.
+if (providers.gradleProperty("tracing").isPresent) {
+    tasks.bootRun {
+        val agent = tracingAgent.elements.map { it.single().asFile.absolutePath }
+        jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-javaagent:${agent.get()}") })
+        environment("OTEL_SERVICE_NAME", "waitless-api")
+        environment("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4318")
+    }
 }
