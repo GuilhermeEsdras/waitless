@@ -3,10 +3,12 @@ package tech.esdras.waitless.queueing.adapter.jdbc;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.sql.Types;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -159,6 +161,7 @@ class JdbcQueueReads implements QueueReads {
         var desksByQueue = desksByQueue(queueIds);
         var viewersByQueue = presence.viewersForAll(queueIds);
         var insightsByQueue = insights.averageServiceSeconds(queueIds);
+        var servingByQueue = servingByQueue(organizationId);
 
         return rows.stream()
                 .map(r -> {
@@ -177,13 +180,14 @@ class JdbcQueueReads implements QueueReads {
                             r.staffLink(),
                             desksByQueue.getOrDefault(r.id(), List.of()),
                             viewersByQueue.getOrDefault(r.id(), 0),
-                            pace);
+                            pace,
+                            servingByQueue.getOrDefault(r.id(), List.of()));
                 })
                 .toList();
     }
 
     @Override
-    public List<ActivityItem> recentInOrganization(UUID organizationId, int limit) {
+    public List<ActivityItem> recentInOrganization(UUID organizationId, ActivityFilter filter, int limit) {
         return jdbc.sql("""
                 select q.public_code, q.name as queue_name, t.label, t.first_name, t.status, t.desk,
                        t.issued_at, t.called_at, t.closed_at
@@ -192,10 +196,16 @@ class JdbcQueueReads implements QueueReads {
                 where t.organization_id = :org
                   and t.closed_at is not null
                   and q.archived_at is null
+                  and (cast(:queue as text) is null or q.public_code = :queue)
+                  and (cast(:status as text) is null or t.status = :status)
+                  and (cast(:before as timestamptz) is null or t.closed_at < :before)
                 order by t.closed_at desc
                 limit :limit
                 """)
                 .param("org", organizationId)
+                .param("queue", filter.queue() == null ? null : filter.queue().value(), Types.VARCHAR)
+                .param("status", filter.status() == null ? null : filter.status().name(), Types.VARCHAR)
+                .param("before", filter.before() == null ? null : filter.before().atOffset(ZoneOffset.UTC), Types.TIMESTAMP_WITH_TIMEZONE)
                 .param("limit", limit)
                 .query((rs, i) -> new ActivityItem(
                         rs.getString("public_code"),
@@ -208,6 +218,65 @@ class JdbcQueueReads implements QueueReads {
                         instant(rs, "called_at"),
                         instant(rs, "closed_at")))
                 .list();
+    }
+
+    @Override
+    public List<DaySummary> daysInOrganization(UUID organizationId, int days) {
+        // "Today" is the latest local date among the organization's queues, since each has its own time zone.
+        return jdbc.sql("""
+                with today as (
+                    select coalesce(max((cast(:now as timestamptz) at time zone time_zone)::date),
+                                    (cast(:now as timestamptz) at time zone 'UTC')::date) as day
+                    from queue where organization_id = :org and archived_at is null
+                ), span as (
+                    select generate_series(day - (:days - 1), day, interval '1 day')::date as day from today
+                ), tickets as (
+                    select t.service_date, t.status, t.issued_at, t.called_at, t.closed_at
+                    from queue q join ticket t on t.queue_id = q.id
+                    where q.organization_id = :org and t.service_date >= (select min(day) from span)
+                )
+                select span.day,
+                       count(t.service_date) as issued,
+                       count(*) filter (where t.status = 'SERVED') as served,
+                       count(*) filter (where t.status = 'NO_SHOW') as no_show,
+                       count(*) filter (where t.status = 'CANCELLED') as cancelled,
+                       round(avg(extract(epoch from (t.called_at - t.issued_at))))::int as wait_avg,
+                       round(avg(extract(epoch from (t.closed_at - t.called_at))) filter (where t.status = 'SERVED'))::int as service_avg
+                from span left join tickets t on t.service_date = span.day
+                group by span.day
+                order by span.day
+                """)
+                .param("org", organizationId)
+                .param("now", java.time.OffsetDateTime.now(clock))
+                .param("days", days)
+                .query((rs, i) -> new DaySummary(
+                        rs.getObject("day", LocalDate.class),
+                        rs.getInt("issued"),
+                        rs.getInt("served"),
+                        rs.getInt("no_show"),
+                        rs.getInt("cancelled"),
+                        rs.getObject("wait_avg", Integer.class),
+                        rs.getObject("service_avg", Integer.class)))
+                .list();
+    }
+
+    /** Who is at each desk right now, for every queue of the organization, newest call first. */
+    private Map<UUID, List<Called>> servingByQueue(UUID organizationId) {
+        var result = new LinkedHashMap<UUID, List<Called>>();
+        jdbc.sql("""
+                select t.queue_id, t.label, t.desk, t.called_at
+                from queue q
+                join ticket t on t.queue_id = q.id and t.service_date = (cast(:now as timestamptz) at time zone q.time_zone)::date
+                where q.organization_id = :org and q.archived_at is null and t.status = 'CALLED'
+                order by t.called_at desc
+                """)
+                .param("org", organizationId)
+                .param("now", java.time.OffsetDateTime.now(clock))
+                .query(rs -> {
+                    result.computeIfAbsent(rs.getObject("queue_id", UUID.class), ignored -> new ArrayList<>())
+                            .add(new Called(rs.getString("label"), rs.getString("desk"), rs.getTimestamp("called_at").toInstant()));
+                });
+        return result;
     }
 
     private Board board(QueueRow queue) {

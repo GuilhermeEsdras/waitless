@@ -1,6 +1,7 @@
 package tech.esdras.waitless.queueing.application;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,8 +22,11 @@ public interface QueueReads {
     /** Every queue of an organization that is not archived, for the owner's dashboard. */
     List<QueueSummary> inOrganization(UUID organizationId);
 
-    /** Recent closed tickets across all active queues of an organization. */
-    List<ActivityItem> recentInOrganization(UUID organizationId, int limit);
+    /** Closed tickets across all active queues of an organization, newest first. */
+    List<ActivityItem> recentInOrganization(UUID organizationId, ActivityFilter filter, int limit);
+
+    /** One row per day up to today, oldest first, including days without tickets. */
+    List<DaySummary> daysInOrganization(UUID organizationId, int days);
 
     record Board(String queueId, String code, String name, QueueStatus status, long sequence, List<Called> nowServing,
                  List<String> waiting, int servedToday, int viewers, @Nullable Integer averageServiceSeconds) {}
@@ -35,7 +39,16 @@ public interface QueueReads {
 
     record QueueSummary(String code, String name, String prefix, QueueStatus status, @Nullable String locationId,
                         int waiting, int servedToday, boolean staffLink, List<String> desks, int viewers,
-                        @Nullable Integer averageServiceSeconds) {}
+                        @Nullable Integer averageServiceSeconds, List<Called> nowServing) {}
+
+    /** Narrows the activity feed. {@code before} is the close time of the last row already shown. */
+    record ActivityFilter(@Nullable QueueCode queue, @Nullable TicketStatus status, @Nullable Instant before) {
+
+        public static final ActivityFilter NONE = new ActivityFilter(null, null, null);
+    }
+
+    record DaySummary(LocalDate day, int issued, int served, int noShow, int cancelled,
+                      @Nullable Integer averageWaitSeconds, @Nullable Integer averageServiceSeconds) {}
 
     /** The printed poster: the queue, its business ({@code placeName}) and the language it speaks. */
     record QueueCard(String code, String name, String prefix, @Nullable String placeName, @Nullable String language) {}

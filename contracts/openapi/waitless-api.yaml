@@ -1057,6 +1057,34 @@ paths:
         schema:
           type: string
           format: uuid
+      - in: query
+        name: queue
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+      - in: query
+        name: status
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          enum:
+          - WAITING
+          - CALLED
+          - SERVED
+          - NO_SHOW
+          - CANCELLED
+      - in: query
+        name: before
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: date-time
       responses:
         "200":
           content:
@@ -1065,6 +1093,40 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/ActivityItem"
+          description: OK
+        "4XX":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: The request was refused; see code
+      tags:
+      - queue-admin-controller
+  /api/me/organizations/{id}/days:
+    get:
+      operationId: days
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: days
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 7
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DaySummary"
           description: OK
         "4XX":
           content:
@@ -2607,6 +2669,40 @@ components:
       - ticketsIssued
       - ticketsServed
       - uniqueVisitors
+    DaySummary:
+      type: object
+      properties:
+        averageServiceSeconds:
+          type:
+          - integer
+          - "null"
+          format: int32
+        averageWaitSeconds:
+          type:
+          - integer
+          - "null"
+          format: int32
+        cancelled:
+          type: integer
+          format: int32
+        day:
+          type: string
+          format: date
+        issued:
+          type: integer
+          format: int32
+        noShow:
+          type: integer
+          format: int32
+        served:
+          type: integer
+          format: int32
+      required:
+      - cancelled
+      - day
+      - issued
+      - noShow
+      - served
     DemoStatus:
       type: object
       properties:
@@ -3064,6 +3160,10 @@ components:
           - "null"
         name:
           type: string
+        nowServing:
+          type: array
+          items:
+            $ref: "#/components/schemas/Called"
         prefix:
           type: string
         servedToday:
@@ -3087,6 +3187,7 @@ components:
       - code
       - desks
       - name
+      - nowServing
       - prefix
       - servedToday
       - staffLink
