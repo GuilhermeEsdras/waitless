@@ -54,7 +54,10 @@ export function Combobox({
             <Base.Empty>
               <p className="px-3.5 py-3 text-sm text-fg-muted">{t("noMatch")}</p>
             </Base.Empty>
-            <Base.List className="max-h-[min(18rem,var(--available-height))] overflow-y-auto overscroll-contain">
+            <Base.List
+              aria-label={label}
+              className="max-h-[min(18rem,var(--available-height))] overflow-y-auto overscroll-contain"
+            >
               {(option: string) => (
                 <Base.Item key={option} value={option} className="popup-item justify-between">
                   <span className="truncate">{format(option)}</span>

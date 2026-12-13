@@ -5,11 +5,14 @@ import { defineConfig } from "vitest/config";
 
 const root = import.meta.dirname;
 
-const stories = (theme: "light" | "dark") => ({
+const stories = (theme: "light" | "dark", locale: "en" | "pt-BR") => ({
   plugins: [storybookTest({ configDir: resolve(root, ".storybook") })],
-  define: { "process.env.STORYBOOK_THEME": JSON.stringify(theme) },
+  define: {
+    "process.env.STORYBOOK_THEME": JSON.stringify(theme),
+    "process.env.STORYBOOK_LOCALE": JSON.stringify(locale),
+  },
   test: {
-    name: `stories-${theme}`,
+    name: `stories-${theme}-${locale}`,
     browser: {
       enabled: true,
       headless: true,
@@ -20,7 +23,7 @@ const stories = (theme: "light" | "dark") => ({
 });
 
 // Plain logic in a fake DOM, and every Storybook story rendered in a real browser
-// in both themes, where its play function and the accessibility checks run as tests.
+// in both languages and themes, where its play function and the accessibility checks run as tests.
 export default defineConfig({
   test: {
     coverage: {
@@ -33,8 +36,10 @@ export default defineConfig({
         resolve: { alias: { "@": root } },
         test: { name: "unit", environment: "happy-dom", include: ["{lib,components,i18n}/**/*.test.ts"] },
       },
-      stories("light"),
-      stories("dark"),
+      stories("light", "en"),
+      stories("dark", "en"),
+      stories("light", "pt-BR"),
+      stories("dark", "pt-BR"),
     ],
   },
 });

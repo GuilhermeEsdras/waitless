@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { expect, fn, waitFor } from "storybook/test";
+import { storyTranslator } from "@/.storybook/i18n";
 import type { Called, RecentTicket } from "@/lib/api";
 import { DeskPicker } from "./DeskPicker";
 import { RecentList } from "./RecentList";
@@ -30,32 +32,42 @@ function Desks() {
   return <DeskPicker desks={["Chair 1", "Chair 2", "Chair 3"]} value={desk} onChange={setDesk} />;
 }
 
-const stage = (current?: Called) => (
-  <Stage current={current} facts="18 served today · ~9 min / ticket" busyAction={null} onAct={act}>
-    <button type="button" className="btn btn-primary min-h-20 w-full text-2xl">
-      Call next · A042
-    </button>
-    <Desks />
-  </Stage>
-);
+function ExampleStage({ current }: { current?: Called }) {
+  const t = useTranslations("console");
+  return (
+    <Stage
+      current={current}
+      facts={[t("servedToday", { count: 18 }), t("pace", { minutes: 9 })].join(" · ")}
+      busyAction={null}
+      onAct={act}
+    >
+      <button type="button" className="btn btn-primary min-h-20 w-full px-3 text-[clamp(1.25rem,6vw,1.5rem)]">
+        {t("callNext")} · A042
+      </button>
+      <Desks />
+    </Stage>
+  );
+}
 
 export const Serving: StoryObj = {
-  render: () => stage(called("A041", "Chair 2")),
-  play: async ({ canvas, userEvent }) => {
+  render: () => <ExampleStage current={called("A041", "Chair 2")} />,
+  play: async ({ canvas, userEvent, globals }) => {
+    const t = storyTranslator(globals);
     act.mockClear();
-    await userEvent.click(canvas.getByRole("button", { name: "Served" }));
+    await userEvent.click(canvas.getByRole("button", { name: t("console.served") }));
     await expect(act).toHaveBeenLastCalledWith("A041", "serve");
-    await userEvent.click(canvas.getByRole("button", { name: "Call again" }));
+    await userEvent.click(canvas.getByRole("button", { name: t("console.recall") }));
     await expect(act).toHaveBeenLastCalledWith("A041", "recall");
     await userEvent.click(canvas.getByRole("button", { name: "Chair 1" }));
-    await expect(canvas.getByRole("textbox", { name: "Desk" })).toHaveValue("Chair 1");
+    await expect(canvas.getByRole("textbox", { name: t("console.desk") })).toHaveValue("Chair 1");
   },
 };
 
 export const NobodyAtTheDesk: StoryObj = {
-  render: () => stage(),
-  play: async ({ canvas }) => {
-    for (const name of ["Served", "Call again", "Missed"]) {
+  render: () => <ExampleStage />,
+  play: async ({ canvas, globals }) => {
+    const t = storyTranslator(globals);
+    for (const name of [t("console.served"), t("console.recall"), t("console.noShow")]) {
       await expect(canvas.getByRole("button", { name })).toBeDisabled();
     }
   },
@@ -69,14 +81,16 @@ export const AtTheOtherDesks: StoryObj = {
       onAct={act}
     />
   ),
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, userEvent, globals }) => {
+    const t = storyTranslator(globals);
     act.mockClear();
-    await userEvent.click(canvas.getByRole("button", { name: "Served: A039" }));
+    await userEvent.click(canvas.getByRole("button", { name: `${t("console.served")}: A039` }));
     await expect(act).toHaveBeenCalledWith("A039", "serve");
   },
 };
 
 function Line() {
+  const t = useTranslations("console");
   const [people, setPeople] = useState([
     { number: "A042", firstName: "Hugo" },
     { number: "A043", firstName: null },
@@ -87,15 +101,16 @@ function Line() {
       people={people as Parameters<typeof WaitingList>[0]["people"]}
       busyAction={null}
       onRemove={(number) => setPeople((all) => all.filter((person) => person.number !== number))}
-      empty={<p>The line is empty.</p>}
+      empty={<p>{t("empty")}</p>}
     />
   );
 }
 
 export const Waiting: StoryObj = {
   render: () => <Line />,
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Remove A043" }));
+  play: async ({ canvas, userEvent, globals }) => {
+    const t = storyTranslator(globals);
+    await userEvent.click(canvas.getByRole("button", { name: t("console.removeTicket", { number: "A043" }) }));
     await waitFor(() => expect(canvas.queryByText("A043")).not.toBeInTheDocument());
     await expect(canvas.getAllByRole("listitem")).toHaveLength(2);
   },

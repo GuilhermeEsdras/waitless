@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
+import { storyTranslator } from "@/.storybook/i18n";
 import type { DaySummary, QueueSummary } from "@/lib/api";
 import { AddButton } from "./AddButton";
 import { DeskEditor } from "./DeskEditor";
@@ -80,12 +81,13 @@ export const Week: StoryObj = {
 const changeDesks = fn(async () => {});
 export const Desks: StoryObj = {
   render: () => <DeskEditor desks={["Chair 1"]} busy={false} onChange={changeDesks} />,
-  play: async ({ canvas, userEvent }) => {
+  play: async ({ canvas, userEvent, globals }) => {
+    const t = storyTranslator(globals);
     changeDesks.mockClear();
     await userEvent.type(canvas.getByRole("textbox"), "Chair");
     await userEvent.click(canvas.getByRole("combobox"));
     await userEvent.click(await screen.findByRole("option", { name: "2" }));
-    await userEvent.click(canvas.getByRole("button", { name: /^Add/ }));
+    await userEvent.click(canvas.getByRole("button", { name: t("places.addDesks", { count: 2 }) }));
     await expect(changeDesks).toHaveBeenCalledWith(["Chair 1", "Chair 2", "Chair 3"]);
   },
 };
