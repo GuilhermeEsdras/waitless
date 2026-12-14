@@ -110,7 +110,8 @@ those references into `apps/web/app/tokens.css`, which is imported by
 
 1. Edit [`tokens.json`](tokens.json), never the generated `apps/web/app/tokens.css`.
 2. Run `pnpm --dir apps/web generate` (or `pnpm dev` / `pnpm build`) to regenerate CSS tokens.
-3. Read [`BRAND.md`](../docs/brand/BRAND.md) for logo usage, tone of voice (zero em dashes/en dashes), and accessibility contrast rules, or open [`docs/brand/index.html`](../docs/brand/index.html) for the interactive brand book.
+3. See the tokens at work in the [live design system](https://lab.esdras.tech/waitless/design-system/index.html): palette, roles, type, space, radius and motion all read this file.
+4. Read [`BRAND.md`](../docs/brand/BRAND.md) for logo usage, tone of voice (zero em dashes/en dashes), and accessibility contrast rules, or open [`docs/brand/index.html`](../docs/brand/index.html) for the interactive brand book.
 
 </details>
 

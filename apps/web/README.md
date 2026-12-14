@@ -42,6 +42,7 @@
 - [Data flow and PWA resilience](#data-flow-and-pwa-resilience)
 - [Code highlights from the real codebase](#code-highlights-from-the-real-codebase)
 - [Screens and routes](#screens-and-routes)
+- [Design system](#design-system)
 - [Deep-dive references](#deep-dive-references)
 - [Run and verify](#run-and-verify)
 
@@ -55,7 +56,7 @@ numbers. Shipping three separate frontend repos for those surfaces would slow do
 `/waitless` basePath ([`next.config.ts`](next.config.ts)), while keeping strict boundaries:
 - API requests and long-lived SSE streams go **directly from the browser to the API** (never through Vercel serverless functions, keeping costs at $0 and streams alive).
 - All types are generated straight from `waitless-api.yaml` (`pnpm generate`), so breaking backend changes fail TypeScript before code ships.
-- Staff screens share one set of accessible parts ([`components/ui`](components/ui)): Base UI for behavior, Motion for lists, Sonner for toasts, all styled by [`app/ui.css`](app/ui.css). Customer pages load none of it, so the ticket stays light.
+- Staff screens share one set of accessible parts ([`components/molecules`](components/molecules)): Base UI for behavior, Motion for lists, Sonner for toasts, all styled by [`app/ui.css`](app/ui.css). Customer pages load none of it, so the ticket stays light.
 - Every user-facing string lives in [`messages/en.json`](messages/en.json) and [`messages/pt-BR.json`](messages/pt-BR.json), with CI failing on missing keys.
 
 ## Real screens in action
@@ -185,6 +186,28 @@ renders incoming Web Push alerts:
 | `/account` | Signed-in account profile and sign-out | No | [`app/account/page.tsx`](app/account/page.tsx) |
 | `/offline` & Error views | Offline PWA fallback + branded 404 / 500 views | No | [`app/offline/page.tsx`](app/offline/page.tsx) |
 
+## Design system
+
+<a href="https://lab.esdras.tech/waitless/design-system/index.html">
+  <img src=".storybook/static/cover.en.png" alt="Waitless design system: five components standing in line, from a button to a whole screen." width="100%">
+</a>
+
+`components/` follows Atomic Design: `atoms`, `molecules`, `organisms`, `templates`, and the pages in `app/`. A level
+uses itself and the levels below it. [`.oxlintrc.json`](.oxlintrc.json) turns that into a lint error, and
+`components/runtime` holds what draws nothing (service worker, page visits, navigation progress).
+
+| Piece | What it does |
+|---|---|
+| [`design-system/`](design-system) | The welcome page, the foundations (logo, color, type, space, motion, icons, voice) and the pages as stories |
+| [`design-system/demo-api.ts`](design-system/demo-api.ts) | An example barbershop in memory, in the shapes of the OpenAPI contract. Stories never talk to the real API |
+| [`design-system/messages`](design-system/messages) | The design system's own text, in both languages. `check:messages` covers it too |
+| [`.storybook/`](.storybook) | The branded frame, and one theme and one language shared by the toolbar, the stories and the product's own controls |
+| `pnpm cover` | Photographs the cover from the real components, in both languages |
+
+To add a component: put it in its level's folder, write `Name.stories.tsx` beside it with the example text from
+`useExample()`, and add its name and its "use for" and "avoid" lines to `design-system/messages`. A unit test fails when
+one of them is missing.
+
 ## Deep-dive references
 
 <details>
@@ -196,28 +219,23 @@ apps/web
 │                              Go Route Handlers (api/status/route.go, api/badge/[code]/route.go, api/cover/route.go),
 │                              globals.css, motion.css, ui.css, manifest.ts, not-found.tsx, error.tsx
 ├── internal/waitlessapi/      Go 1.26 shared HTTP health/board prober and SVG badge generator
-├── components/
-│   ├── Header.tsx, HeaderShell.tsx, SiteMenu.tsx, SectionNav.tsx, AccountLink.tsx
-│   ├── ActiveTicketDock.tsx   Floating pill & resume dock for active device tickets
-│   ├── WakeBanner.tsx         Floating pill shown when API calls wait >3.5s on cold container wake
-│   ├── StatusView.tsx         System status page UI with waking countdown & SVG badge copy cards
-│   ├── PageVisitTracker.tsx   Privacy-safe page view beacon emitter
-│   ├── Skeleton.tsx           Accessible skeleton loaders for every backend-loading screen
-│   ├── PushToggle.tsx         Web Push subscription toggle inside /t/[token]
-│   ├── ServiceWorker.tsx      Registers /waitless/sw.js from root layout
-│   ├── Ticket.tsx, Mark.tsx, LineDots.tsx, ThemeToggle.tsx, LanguageSwitch.tsx
-│   ├── home/                  HomeGate, CustomerHome, SignedInHome, BusinessHome
-│   ├── admin/                 DemoControlCard, AdminQueuesTab, AdminOrgsTab, AdminOrgDetailPanel, AdminAccountsTab, AdminAuditTab
-│   ├── ui/                    Select, Combobox, Menu, Modal, Sheet, Confirm, Tabs, Tooltip, AnimatedList, icons,
-│   │                          and StaffShell, which provides them to the staff layouts
-│   ├── LeaveDialog.tsx        "Leave the line?" on a native <dialog>, with no library
-│   ├── places/                Onboarding, QueueTicket, QueueItem, QueueSettings, AddButton, DeskEditor,
-│   │                          LocationSettings, StatBand, WeekChart, RecentActivity
-│   ├── team/                  Initials
-│   ├── console/               Stage (now serving + call next), DeskPicker, WaitingList, RecentList, Screens (TVs)
-│   ├── display/               Board (shared TV board component)
-│   └── landing/               HeroTicket, LineStory, HowItWorks, DeviceTrio, LiveDemo,
-│                              ForBusiness, FeatureList, FeaturePreview, Spotlight, Magnetic, LandingScene & scene.ts
+├── components/                Atomic Design: each level uses only itself and the levels above it in this list
+│   ├── atoms/                 Button, IconButton, Input, Badge, Mark, Spinner, LineDots, PeopleDots, Initials,
+│   │                          Skeleton, Tooltip, ThemeToggle, LanguageSwitch, icons
+│   ├── molecules/             Ticket, QueueTicket, Field, Select, Combobox, Tabs, Menu, Modal, Sheet, Confirm,
+│   │                          AnimatedList, DeskPicker, LeaveDialog (native <dialog>), PushToggle, ServiceRow, WakeBanner
+│   ├── organisms/
+│   │   ├── site/              Header, SiteMenu, SectionNav, ActiveTicketDock, StatusView
+│   │   ├── console/           Stage (now serving + call next), WaitingList, RecentList, Screens (TVs), Board
+│   │   ├── places/            Onboarding, QueueItem, QueueSettings, DeskEditor, LocationSettings, StatBand,
+│   │   │                      WeekChart, RecentActivity
+│   │   ├── admin/             DemoControlCard and the admin tabs
+│   │   └── landing/           HeroTicket, LineStory, HowItWorks, DeviceTrio, LiveDemo, ForBusiness, FeatureList,
+│   │                          LandingScene & scene.ts
+│   ├── templates/             PageShell, StaffShell (what the staff layouts share), page skeletons, home/
+│   └── runtime/               ServiceWorker, PageVisitTracker, NavigationProgress: they draw nothing
+├── design-system/             Welcome page, foundations, example data and the pages as stories
+├── .storybook/                Branded Storybook frame, cover images and the theme and language switches
 ├── worker/
 │   ├── sw.ts                  Serwist service worker source (precache, Background Sync, Web Push)
 │   └── tsconfig.json
@@ -237,7 +255,8 @@ apps/web
 ├── scripts/
 │   ├── tokens.mjs             design/tokens.json -> app/tokens.css
 │   ├── build-sw.mjs           esbuild bundle for worker/sw.ts -> public/sw.js
-│   └── check-messages.mjs     Verifies en.json and pt-BR.json key parity
+│   ├── check-messages.mjs     Verifies en.json and pt-BR.json key parity, design system included
+│   └── cover.mjs              Photographs the design system cover
 └── e2e/                       Multi-device Playwright suite + Mailpit helper
 ```
 
@@ -285,6 +304,7 @@ pnpm --dir apps/web check:messages  # Verify EN and PT-BR translation keys match
 pnpm --dir apps/web lint            # Oxlint (also: format, lint:contract, lint:unused)
 pnpm --dir apps/web test            # Vitest: unit tests and stories in Chromium, both languages and themes
 pnpm --dir apps/web design-system   # Storybook on http://localhost:6006
+pnpm --dir apps/web cover           # New cover images (with design-system running)
 pnpm --dir apps/web typecheck       # Regenerates tokens/schema/sw + runs tsc
 pnpm --dir apps/web build           # Production Next.js build
 pnpm --dir apps/web test:e2e        # Multi-device Playwright tests (run scripts/up.sh first)

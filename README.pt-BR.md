@@ -60,6 +60,7 @@
 - [Por que é interessante de construir](#por-que-é-interessante-de-construir)
 - [Como as peças se encaixam](#como-as-peças-se-encaixam)
 - [Tecnologias](#tecnologias)
+- [Design system](#design-system)
 - [Rodar localmente](#rodar-localmente)
 - [Deploy](#deploy)
 - [Tour guiado pelo código](#tour-guiado-pelo-código)
@@ -189,6 +190,30 @@ O banner animado no topo e os badges de status logo abaixo são gerados na hora 
 | Web e PWA | Next.js 16.5 (Node + Go 1.26 `route.go`), React 19, TypeScript, Tailwind CSS 4, Base UI, Motion, next-intl, Serwist, Three.js, GSAP |
 | Qualidade | JUnit 5, Testcontainers (PostgreSQL e Kafka de verdade), ArchUnit, testes do Spring Modulith, Playwright, Vitest, Storybook, Oxlint, Error Prone |
 | Entrega | Docker, Vercel (web), Render (API), Aiven (Kafka e PostgreSQL gerenciados) |
+
+## Design system
+
+<a href="https://lab.esdras.tech/waitless/design-system/index.html">
+  <img src="apps/web/.storybook/static/cover.pt-BR.png" alt="Design system do Waitless: um botão, uma senha, um console, a estrutura de uma página e uma tela inteira em fila, cada um maior que o anterior." width="100%">
+</a>
+
+**[Abrir o design system ao vivo →](https://lab.esdras.tech/waitless/design-system/index.html)**
+
+Cada parte de cada tela, organizada com [Atomic Design](https://atomicdesign.bradfrost.com) e funcionando ao vivo com o
+código do próprio produto. Troque o tema ou o idioma e tudo acompanha, até a moldura do Storybook.
+
+| Nível | O que é | Pode usar |
+|---|---|---|
+| [Átomos](apps/web/components/atoms) | Um botão, um ponto, o símbolo | Outros átomos |
+| [Moléculas](apps/web/components/molecules) | Uma senha, um campo, um menu | Átomos e moléculas |
+| [Organismos](apps/web/components/organisms) | O palco do console, o cartão de uma fila | Tudo acima |
+| [Modelos](apps/web/components/templates) | A estrutura de uma página, antes do conteúdo | Tudo acima |
+| [Páginas](apps/web/app) | As telas reais | Tudo |
+
+O linter recusa uma importação que sobe de nível. Cada história também é um teste: abre em um navegador real, em dois
+temas e dois idiomas, roda as interações, e um problema de acessibilidade reprova o build. As páginas usam uma barbearia
+de exemplo guardada na memória, então chamar o próximo funciona ali mesmo
+([como é feito](apps/web/README.md#design-system)).
 
 ## Rodar localmente
 
