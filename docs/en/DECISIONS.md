@@ -215,7 +215,7 @@ tokens already cover the little handwritten CSS).
 
 **Decision:** Base UI gives the staff screens their behavior (focus, keyboard, screen readers, positioning) for
 dialogs, sheets, menus, selects, tabs and tooltips. Motion animates lists whose rows leave, Sonner shows toasts and
-Phosphor draws the icons. All of it is wrapped in `components/ui`, styled in `app/ui.css` from the design tokens, and
+Phosphor draws the icons. All of it is wrapped in our own components, styled in `app/ui.css` from the design tokens, and
 provided by `StaffShell` in the staff layouts. Customer pages (join and ticket) load none of it and use the browser's
 own `<dialog>`.
 **Why:** a correct menu or combobox is mostly behavior nobody sees, and that is the part worth borrowing. The look is
@@ -225,3 +225,17 @@ wrappers keep every library behind one file, so replacing one touches one place.
 in one package), native `<select>` and `window.confirm` (cannot be styled, and the confirmation blocks the live updates
 behind it), GSAP for product screens (scroll stories are its job, not list rows).
 **Revisit when:** the browser's customizable `<select>` and `closedby` dialogs work everywhere we support.
+
+## 23. Atomic Design, enforced by the linter
+
+**Decision:** `components/` is split into atoms, molecules, organisms and templates, with the pages in `app/`. A level
+imports itself and the levels below it, never one above, and Oxlint's `no-restricted-imports` fails the build when one
+does. Storybook follows the same order and adds the real pages, which run on an example queue kept in memory.
+**Why:** folders named after screens said where a component was first used, not what it depends on, so shared pieces
+ended up importing from a screen. A level answers both, and a rule the linter checks survives a busy week. Pages as
+stories catch what isolated components cannot: the first run found a long name overflowing the console's list, QR codes
+without a name for screen readers, and a theme button that failed when pressed twice.
+**Alternatives rejected:** folders by feature (good for the API's modules, but here most pieces serve several screens),
+Mock Service Worker (a second service worker beside the product's own, for a handful of routes), one component package
+in a workspace (nobody else installs it).
+**Revisit when:** a second app needs these components.

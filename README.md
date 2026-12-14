@@ -60,6 +60,7 @@
 - [Why it's interesting to build](#why-its-interesting-to-build)
 - [How it fits together](#how-it-fits-together)
 - [Stack](#stack)
+- [Design system](#design-system)
 - [Run it locally](#run-it-locally)
 - [Deployment](#deployment)
 - [Guided codebase tour](#guided-codebase-tour)
@@ -189,6 +190,30 @@ The animated banner at the top and the status badges below it are generated on d
 | Web & PWA | Next.js 16.5 (Node + Go 1.26 `route.go`), React 19, TypeScript, Tailwind CSS 4, Base UI, Motion, next-intl, Serwist, Three.js, GSAP |
 | Quality | JUnit 5, Testcontainers (real PostgreSQL and Kafka), ArchUnit, Spring Modulith tests, Playwright, Vitest, Storybook, Oxlint, Error Prone |
 | Delivery | Docker, Vercel (web), Render (API), Aiven (managed Kafka and PostgreSQL) |
+
+## Design system
+
+<a href="https://lab.esdras.tech/waitless/design-system/index.html">
+  <img src="apps/web/.storybook/static/cover.en.png" alt="Waitless design system: a button, a ticket, a console, a page outline and a whole screen standing in line, each bigger than the one before." width="100%">
+</a>
+
+**[Open the live design system →](https://lab.esdras.tech/waitless/design-system/index.html)**
+
+Every part of every screen, organized with [Atomic Design](https://atomicdesign.bradfrost.com) and running live with
+the product's own code. Switch the theme or the language and everything follows, the Storybook frame included.
+
+| Level | What it is | May use |
+|---|---|---|
+| [Atoms](apps/web/components/atoms) | A button, a dot, the mark | Other atoms |
+| [Molecules](apps/web/components/molecules) | A ticket, a field, a menu | Atoms and molecules |
+| [Organisms](apps/web/components/organisms) | The console's stage, a queue card | Everything above |
+| [Templates](apps/web/components/templates) | A page's structure, before its content | Everything above |
+| [Pages](apps/web/app) | The real screens | Everything |
+
+The linter refuses an import that climbs a level. Every story is also a test: it opens in a real browser in two themes
+and two languages, its interactions run, and an accessibility problem fails the build. The pages run on an example
+barbershop kept in memory, so calling the next person works right there
+([how it is built](apps/web/README.md#design-system)).
 
 ## Run it locally
 

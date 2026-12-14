@@ -141,6 +141,7 @@ pnpm --dir apps/web check:messages        # every message key exists in en and p
 pnpm --dir apps/web typecheck
 pnpm --dir apps/web test                  # Vitest: unit tests and every story in both languages and themes
 pnpm --dir apps/web design-system         # Storybook -> http://localhost:6006
+pnpm --dir apps/web cover                 # new cover images, with design-system running
 pnpm --dir apps/web build
 pnpm --dir apps/web test:e2e              # Playwright: staff, TV and two phones, and sign-in, on the real stack
 ```

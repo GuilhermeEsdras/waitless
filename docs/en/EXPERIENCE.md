@@ -56,13 +56,13 @@ carries information.
 | The line moving one step | Web Animations API on the dot row | Ticket page, join page |
 | Changing numbers | NumberFlow | Ticket page, dashboard, landing live board. The console tab uses the CSS roll-in animation |
 | Scroll story, pinned "How it works" | GSAP + ScrollTrigger (`lib/gsap.ts`) | **Landing only**, dynamically imported after first paint. Sections render server side in their final state, so nothing is hidden if the script never loads |
-| Hero line | Three.js: one `Points` mesh, all motion in a vertex shader driven by a few uniforms (`components/landing/scene.ts`) | **Landing hero only**, imported on idle after the load event. Skipped under reduced motion, Save-Data or without WebGL2; the CSS dot grid stays as the fallback. Renders only while the hero is on screen and the tab is visible, halves its frame rate and pixel ratio on low-power devices |
+| Hero line | Three.js: one `Points` mesh, all motion in a vertex shader driven by a few uniforms (`components/organisms/landing/scene.ts`) | **Landing hero only**, imported on idle after the load event. Skipped under reduced motion, Save-Data or without WebGL2; the CSS dot grid stays as the fallback. Renders only while the hero is on screen and the tab is visible, halves its frame rate and pixel ratio on low-power devices |
 | Site menu | Native `<dialog>` with `showModal()`: focus trap, Escape and an inert page for free; CSS-only motion with `@starting-style` and `allow-discrete` | Every page with the full header |
 | Dialogs, sheets, menus, selects, tabs, tooltips | Base UI behavior, our own CSS in `app/ui.css` | Console, dashboard, team, admin. The poster page uses its select |
-| Lists whose rows leave | Motion (`m` components with `LazyMotion`, features loaded after the page) | Console and dashboard, through `components/ui/AnimatedList.tsx` |
+| Lists whose rows leave | Motion (`m` components with `LazyMotion`, features loaded after the page) | Console and dashboard, through `components/molecules/AnimatedList.tsx` |
 | Toasts | Sonner, unstyled | Console, dashboard, team, admin |
 | "Leave the line?" on the ticket | Native `<dialog>` | Ticket page, which loads no component library |
-| Icons | Phosphor, imported one by one in `components/ui/icons.ts` | Same screens as Base UI |
+| Icons | Phosphor, imported one by one in `components/atoms/icons.ts` | Same screens as Base UI |
 
 Rules (from the `emil-design-eng`, `animation-performance` and `gsap-performance` skills):
 
@@ -110,7 +110,7 @@ How:
   language and cost no image bytes.
 - The Three.js chunk (about 130 KB gzip) is never on the critical path: it is requested after
   the load event, only on the landing, and not at all under reduced motion.
-- `components/ui/StaffShell.tsx` holds everything the staff screens share (Motion, toasts, tooltips, confirmations). It
+- `components/templates/StaffShell.tsx` holds everything the staff screens share (Motion, toasts, tooltips, confirmations). It
   wraps the staff layouts only, so customer pages cannot load it by accident.
 - Settings sheets, the confirmation dialog and the signed-in home load after the page is usable.
 - No analytics script on customer pages. Vercel Speed Insights only on the landing, if at all.

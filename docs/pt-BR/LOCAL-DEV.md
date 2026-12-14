@@ -141,6 +141,7 @@ pnpm --dir apps/web check:messages        # toda chave de mensagem existe em en 
 pnpm --dir apps/web typecheck
 pnpm --dir apps/web test                  # Vitest: testes de unidade e cada história nos dois idiomas e temas
 pnpm --dir apps/web design-system         # Storybook -> http://localhost:6006
+pnpm --dir apps/web cover                 # novas imagens de capa, com o design-system rodando
 pnpm --dir apps/web build
 pnpm --dir apps/web test:e2e              # Playwright: equipe, TV e dois celulares, e o login, na stack real
 ```
