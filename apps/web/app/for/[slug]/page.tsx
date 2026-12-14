@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
-import { Header } from "@/components/Header";
+import { ButtonLink } from "@/components/atoms/Button";
+import { PageShell } from "@/components/templates/PageShell";
 import { absoluteUrl, breadcrumbJsonLd, faqJsonLd, pageMetadata, safeJsonLd } from "@/lib/seo";
 import { USE_CASES, getUseCase } from "@/lib/useCases";
 
@@ -64,8 +65,7 @@ export default async function UseCaseDetailPage({ params }: { params: Promise<{ 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <Header />
-      <main className="mx-auto w-full max-w-5xl px-5 pt-10 pb-24 md:pt-14">
+      <PageShell className="pt-10 md:pt-14">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
           <Link href="/" className="underline underline-offset-4 hover:text-fg">
             Waitless
@@ -86,15 +86,15 @@ export default async function UseCaseDetailPage({ params }: { params: Promise<{ 
             </h1>
             <p className="mt-5 max-w-[54ch] text-lg leading-relaxed text-fg-muted">{t(`${useCase.slug}.lead`)}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/new" className="btn btn-primary">
+              <ButtonLink href="/new">
                 {t("ctaCreate")}{" "}
                 <span className="arrow" aria-hidden>
                   →
                 </span>
-              </Link>
-              <Link href="/join/DEMO42" className="btn btn-quiet">
+              </ButtonLink>
+              <ButtonLink href="/join/DEMO42" variant="quiet">
                 {t("ctaDemo")}
-              </Link>
+              </ButtonLink>
             </div>
           </div>
 
@@ -196,7 +196,7 @@ export default async function UseCaseDetailPage({ params }: { params: Promise<{ 
             ))}
           </div>
         </section>
-      </main>
+      </PageShell>
     </>
   );
 }

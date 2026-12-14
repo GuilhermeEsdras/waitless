@@ -1,4 +1,4 @@
-import { StaffShell } from "@/components/ui/StaffShell";
+import { StaffShell } from "@/components/templates/StaffShell";
 import { NOINDEX_METADATA } from "@/lib/seo";
 
 export const metadata = NOINDEX_METADATA;

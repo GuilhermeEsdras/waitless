@@ -3,6 +3,10 @@
 @import "./motion.css";
 @import "./ui.css";
 
+/* The design system brings its own classes: .storybook/preview.css adds them back for itself. */
+@source not "../design-system";
+@source not "../**/*.stories.tsx";
+
 @layer base {
   html {
     background: var(--bg);

@@ -2,8 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { Board } from "@/components/display/Board";
-import { Wordmark } from "@/components/Mark";
+import { Wordmark } from "@/components/atoms/Mark";
+import { Board } from "@/components/organisms/console/Board";
 import { ApiError, displays } from "@/lib/api";
 import { displayToken } from "@/lib/storage";
 

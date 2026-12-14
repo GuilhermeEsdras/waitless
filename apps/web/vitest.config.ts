@@ -16,7 +16,8 @@ const stories = (theme: "light" | "dark", locale: "en" | "pt-BR") => ({
     browser: {
       enabled: true,
       headless: true,
-      provider: playwright({}),
+      // Checks look at the settled screen, not at an animation halfway through.
+      provider: playwright({ contextOptions: { reducedMotion: "reduce" } }),
       instances: [{ browser: "chromium" as const }],
     },
   },
@@ -34,7 +35,7 @@ export default defineConfig({
     projects: [
       {
         resolve: { alias: { "@": root } },
-        test: { name: "unit", environment: "happy-dom", include: ["{lib,components,i18n}/**/*.test.ts"] },
+        test: { name: "unit", environment: "happy-dom", include: ["{lib,components,i18n,design-system}/**/*.test.ts"] },
       },
       stories("light", "en"),
       stories("dark", "en"),

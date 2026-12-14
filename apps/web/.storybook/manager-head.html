@@ -1,0 +1,190 @@
+<meta
+  name="description"
+  content="The Waitless design system: every part of every screen, running live in two themes and two languages."
+/>
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Waitless design system" />
+<meta property="og:description" content="Every part of every screen, running live in two themes and two languages." />
+<meta property="og:image" content="https://lab.esdras.tech/waitless/design-system/cover.en.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<script>
+  // The saved theme is applied before the first paint, so the frame never flashes the other one.
+  (() => {
+    let theme = new URLSearchParams(location.search).get("globals")?.match(/theme:(light|dark)/)?.[1];
+    try {
+      theme ??= localStorage.getItem("waitless-theme");
+    } catch {}
+    if (theme !== "light" && theme !== "dark")
+      theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
+<style>
+  @font-face {
+    font-family: "Instrument Sans Variable";
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("./fonts/instrument-sans/instrument-sans-latin-wght-normal.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Geist Mono Variable";
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("./fonts/geist-mono/geist-mono-latin-wght-normal.woff2") format("woff2");
+  }
+
+  :root {
+    --wl-bg: #f8f9fb;
+    --wl-surface: #ffffff;
+    --wl-fg: #0e1525;
+    --wl-muted: #4a5468;
+    --wl-hairline: #e6e9ef;
+    --wl-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --wl-bg: #0e1525;
+    --wl-surface: #151d31;
+    --wl-fg: #f8f9fb;
+    --wl-muted: #9aa3b5;
+    --wl-hairline: #232c44;
+  }
+  html,
+  body {
+    background: var(--wl-bg);
+  }
+  /* The wordmark: the mark beside the name. */
+  .sidebar-header a[href$="/waitless"] {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    width: auto !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.04em;
+  }
+  .sidebar-header a[href$="/waitless"]::before {
+    content: "";
+    width: 28px;
+    height: 28px;
+    background: url("./mark.svg") center / contain no-repeat;
+  }
+  [data-theme="dark"] .sidebar-header a[href$="/waitless"]::before {
+    background-image: url("./mark-dark.svg");
+  }
+  /* Cobalt means "act now", so where you are is shown in the neutral colors instead. */
+  .sidebar-item[data-selected="true"],
+  .sidebar-item[data-selected="true"]:hover {
+    background: var(--wl-hairline) !important;
+    color: var(--wl-fg) !important;
+  }
+  .sidebar-item[data-selected="true"]::before,
+  .sidebar-item[data-selected="true"] * {
+    background-color: transparent !important;
+  }
+  .sidebar-item {
+    border-radius: 8px;
+  }
+  .sidebar-item svg[type],
+  .sidebar-item[data-selected="true"] svg[type] {
+    color: var(--wl-muted) !important;
+  }
+  .wl-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+  }
+  .wl-tools button {
+    border: 0;
+    cursor: pointer;
+    font:
+      600 12px/1 "Instrument Sans Variable",
+      system-ui,
+      sans-serif;
+    color: var(--wl-muted);
+    background: none;
+    transition:
+      color 160ms var(--wl-ease),
+      transform 120ms var(--wl-ease);
+  }
+  .wl-tools button:active {
+    transform: scale(0.95);
+  }
+  .wl-tools button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+  }
+  .wl-theme {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 99px;
+  }
+  /* A sun that becomes a moon. */
+  .wl-theme svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .wl-theme svg > * {
+    transform-origin: center;
+    transition:
+      opacity 200ms var(--wl-ease),
+      transform 280ms var(--wl-ease);
+  }
+  .wl-theme .wl-moon,
+  [data-theme="dark"] .wl-theme circle,
+  [data-theme="dark"] .wl-theme .wl-rays {
+    opacity: 0;
+    transform: scale(0.7) rotate(-40deg);
+  }
+  [data-theme="dark"] .wl-theme .wl-moon {
+    opacity: 1;
+    transform: none;
+  }
+  .wl-locale {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 2px;
+    border-radius: 99px;
+    background: var(--wl-hairline);
+  }
+  .wl-locale::before {
+    content: "";
+    position: absolute;
+    inset: 2px 50% 2px 2px;
+    border-radius: 99px;
+    background: var(--wl-surface);
+    transition: transform 240ms var(--wl-ease);
+  }
+  .wl-locale[data-locale="pt-BR"]::before {
+    transform: translateX(100%);
+  }
+  .wl-locale button {
+    position: relative;
+    width: 34px;
+    height: 24px;
+    border-radius: 99px;
+  }
+  .wl-locale button[aria-pressed="true"] {
+    color: var(--wl-fg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wl-tools button:hover {
+      color: var(--wl-fg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wl-tools *,
+    .wl-tools *::before {
+      transition: none !important;
+    }
+  }
+</style>

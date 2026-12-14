@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { CodeEntry } from "@/components/CodeEntry";
-import { Header } from "@/components/Header";
-import { Ticket } from "@/components/Ticket";
+import { ButtonLink } from "@/components/atoms/Button";
+import { CodeEntry } from "@/components/molecules/CodeEntry";
+import { Ticket } from "@/components/molecules/Ticket";
+import { Header } from "@/components/organisms/site/Header";
 
 /** Branded 404 page built around Waitless's signature perforated ticket. */
 export default async function NotFound() {
@@ -31,12 +31,12 @@ export default async function NotFound() {
         <CodeEntry />
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/" className="btn btn-quiet">
+          <ButtonLink href="/" variant="quiet">
             {t("backHome")}
-          </Link>
-          <Link href="/app" className="btn btn-quiet">
+          </ButtonLink>
+          <ButtonLink href="/app" variant="quiet">
             {t("goPlaces")}
-          </Link>
+          </ButtonLink>
         </div>
       </main>
     </>

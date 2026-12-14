@@ -684,7 +684,7 @@
   }
 }
 
-/* ---------- The hero's 3D line (components/landing/scene.ts) ---------- */
+/* ---------- The hero's 3D line (components/organisms/landing/scene.ts) ---------- */
 @layer components {
   /* Inside the hero and scrolling with it: nothing stays fixed on screen. */
   .landing-scene {
@@ -709,7 +709,7 @@
   }
 }
 
-/* ---------- One line on three screens, as a prototype (components/landing/DeviceTrio.tsx) ---------- */
+/* ---------- One line on three screens, as a prototype (components/organisms/landing/DeviceTrio.tsx) ---------- */
 @layer components {
   .trio {
     margin-top: 3.5rem;

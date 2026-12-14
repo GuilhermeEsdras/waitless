@@ -1,17 +1,18 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { Header } from "@/components/Header";
-import { HomeGate } from "@/components/home/HomeGate";
-import { HeroTicket } from "@/components/landing/HeroTicket";
-import { HowItWorks } from "@/components/landing/HowItWorks";
-import { LandingScene } from "@/components/landing/LandingScene";
-import { LineStory } from "@/components/landing/LineStory";
-import { LiveDemo } from "@/components/landing/LiveDemo";
-import { ForBusiness, HOME_FAQ_KEYS } from "@/components/landing/ForBusiness";
-import { Magnetic } from "@/components/landing/Magnetic";
-import { Screens } from "@/components/landing/Screens";
-import { Spotlight } from "@/components/landing/Spotlight";
-import { Mark } from "@/components/Mark";
+import Link from "next/link";
+import { ButtonLink } from "@/components/atoms/Button";
+import { Mark } from "@/components/atoms/Mark";
+import { HomeGate } from "@/components/templates/home/HomeGate";
+import { ForBusiness, HOME_FAQ_KEYS } from "@/components/organisms/landing/ForBusiness";
+import { HeroTicket } from "@/components/organisms/landing/HeroTicket";
+import { HowItWorks } from "@/components/organisms/landing/HowItWorks";
+import { LandingScene } from "@/components/organisms/landing/LandingScene";
+import { LineStory } from "@/components/organisms/landing/LineStory";
+import { LiveDemo } from "@/components/organisms/landing/LiveDemo";
+import { Magnetic } from "@/components/organisms/landing/Magnetic";
+import { Screens } from "@/components/organisms/landing/Screens";
+import { Spotlight } from "@/components/organisms/landing/Spotlight";
+import { Header } from "@/components/organisms/site/Header";
 import { absoluteUrl, faqJsonLd, safeJsonLd } from "@/lib/seo";
 
 const DEMO_CODE = "DEMO42";
@@ -93,16 +94,16 @@ export default async function Home() {
                   </p>
                   <div className="mt-8 flex flex-wrap gap-3" style={{ "--i": 1 } as React.CSSProperties}>
                     <Magnetic>
-                      <Link href={`/join/${DEMO_CODE}`} className="btn btn-primary">
+                      <ButtonLink href={`/join/${DEMO_CODE}`}>
                         {t("tryDemo")}{" "}
                         <span className="arrow" aria-hidden>
                           →
                         </span>
-                      </Link>
+                      </ButtonLink>
                     </Magnetic>
-                    <Link href="/new" className="btn btn-quiet">
+                    <ButtonLink href="/new" variant="quiet">
                       {t("create")}
-                    </Link>
+                    </ButtonLink>
                   </div>
                   <p className="mt-4 text-sm text-fg-muted" style={{ "--i": 2 } as React.CSSProperties}>
                     {t("demoNote")}
@@ -141,15 +142,15 @@ export default async function Home() {
             </h2>
             <p className="mx-auto mt-5 max-w-[46ch] text-lg text-fg-muted">{t("closingBody")}</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link href="/new" className="btn btn-primary">
+              <ButtonLink href="/new">
                 {t("create")}{" "}
                 <span className="arrow" aria-hidden>
                   →
                 </span>
-              </Link>
-              <Link href={`/join/${DEMO_CODE}`} className="btn btn-quiet">
+              </ButtonLink>
+              <ButtonLink href={`/join/${DEMO_CODE}`} variant="quiet">
                 {t("tryDemo")}
-              </Link>
+              </ButtonLink>
             </div>
           </section>
         </main>

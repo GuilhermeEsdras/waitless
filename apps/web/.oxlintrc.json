@@ -8,7 +8,7 @@
   "rules": {
     "eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_", "ignoreRestSiblings": true }],
     "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
-    "jsx-a11y/label-has-associated-control": ["error", { "depth": 4 }],
+    "jsx-a11y/label-has-associated-control": ["error", { "depth": 4, "controlComponents": ["Input"] }],
     "jsx-a11y/control-has-associated-label": [
       "error",
       { "ignoreElements": ["audio", "canvas", "embed", "input", "option", "textarea", "tr", "video"] }
@@ -33,5 +33,70 @@
     "unicorn/consistent-function-scoping": "off",
     "eslint/no-underscore-dangle": "off",
     "eslint/no-await-in-loop": "off"
-  }
+  },
+  // Atomic Design: a level imports from its own level or from the ones below it, never from above.
+  "overrides": [
+    {
+      "files": ["components/atoms/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/app/**",
+                  "@/components/molecules/**",
+                  "@/components/organisms/**",
+                  "@/components/templates/**"
+                ],
+                "message": "An atom only uses other atoms."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["components/molecules/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/app/**", "@/components/organisms/**", "@/components/templates/**"],
+                "message": "A molecule only uses atoms and other molecules."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["components/organisms/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/app/**", "@/components/templates/**"],
+                "message": "An organism never uses a template or a page."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["components/templates/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          { "patterns": [{ "group": ["@/app/**"], "message": "A template never uses a page." }] }
+        ]
+      }
+    }
+  ]
 }

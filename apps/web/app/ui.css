@@ -1,5 +1,5 @@
 /*
- * Looks for the Base UI parts in components/ui and for the queue ticket.
+ * Looks for the Base UI parts in components/molecules and for the queue ticket.
  * Base UI sets data-starting-style and data-ending-style while a part opens and closes, so every
  * movement is a transition that can be interrupted. Rules: docs/en/EXPERIENCE.md.
  */

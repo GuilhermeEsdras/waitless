@@ -1,0 +1,835 @@
+/* Only the design system uses these: its home, its foundations and its component pages.
+   The product's own styles come from app/globals.css. */
+
+.ds-home,
+.ds-sheet {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 5rem) clamp(1.25rem, 5vw, 4rem) 6rem;
+}
+.ds-home h1,
+.ds-sheet-head h1 {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.ds-lead {
+  max-width: 34rem;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+.ds-home code,
+.ds-sheet code {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--fg-muted);
+}
+.ds-count {
+  font-size: 0.875rem;
+  color: var(--fg-muted);
+}
+.ds-count b {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--fg);
+}
+
+/* Home */
+.ds-hero {
+  display: grid;
+  gap: 3.5rem clamp(2rem, 7vw, 7rem);
+  align-items: center;
+}
+.ds-live {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 25rem;
+  justify-self: center;
+}
+.ds-section {
+  margin-top: clamp(4.5rem, 10vw, 8rem);
+}
+.ds-section-head {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 42rem;
+  margin-bottom: 2.25rem;
+}
+.ds-section-head h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.ds-section-head p {
+  color: var(--fg-muted);
+  line-height: 1.6;
+}
+
+.ds-segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--hairline);
+}
+.ds-segmented::before {
+  content: "";
+  position: absolute;
+  inset: 4px 50% 4px 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  transition: transform 240ms var(--ease-out);
+}
+.ds-segmented[data-second="true"]::before {
+  transform: translateX(100%);
+}
+.ds-segmented button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 1.125rem;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+.ds-segmented button[aria-pressed="true"] {
+  color: var(--fg);
+}
+
+/* Five stubs torn from one strip of tickets: each level is a little wider than the one before. */
+.ds-levels {
+  display: grid;
+  gap: 1rem;
+}
+.ds-levels > li {
+  min-width: 0;
+}
+.ds-levels a {
+  --notch: 10px;
+  display: grid;
+  grid-template-rows: 15rem 1fr;
+  height: 100%;
+  border-radius: var(--radius-ticket);
+  background: var(--surface);
+  mask:
+    radial-gradient(circle var(--notch) at 0 15rem, #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% 15rem, #0000 98%, #000) right / 51% 100% no-repeat;
+  transition: transform 220ms var(--ease-out);
+}
+.ds-specimen {
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+  justify-content: center;
+  place-items: center;
+  overflow: hidden;
+  margin: 0 1.125rem;
+  border-bottom: 2px dashed var(--hairline);
+}
+.ds-level-text {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0.75rem;
+  padding: 1.5rem 1.25rem 1.125rem;
+}
+.ds-level-text strong {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+/* Real components, drawn smaller. The number follows the screen's width, so here it gets a fixed size. */
+.ds-specimen .ticket-number,
+.ds-proof .ticket-number,
+.ds-apart .ticket-number,
+.ds-cover .ticket-number {
+  font-size: 6.5rem;
+}
+.ds-zoom-ticket {
+  width: 17rem;
+  zoom: 0.55;
+}
+.ds-zoom-chart {
+  width: 19rem;
+  zoom: 0.5;
+}
+.ds-zoom-page {
+  width: 17rem;
+  zoom: 0.55;
+}
+.ds-zoom-phone {
+  width: 20rem;
+  height: 31rem;
+  padding: 3.5rem 1.25rem 0;
+  border-radius: 2.5rem;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 2px var(--hairline);
+  zoom: 0.43;
+}
+@media (max-width: 59.99rem) {
+  .ds-specimen > * {
+    zoom: 0.7;
+  }
+  .ds-specimen > .ds-zoom-phone {
+    zoom: 0.43;
+  }
+}
+
+.ds-rules {
+  display: grid;
+  border-top: 1px solid var(--hairline);
+}
+.ds-rules > div {
+  display: grid;
+  gap: 0.375rem 3rem;
+  padding: 1.375rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.ds-rules dt {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ds-rules dd {
+  color: var(--fg-muted);
+  line-height: 1.6;
+  max-width: 36rem;
+}
+
+.ds-scope {
+  background: var(--bg);
+  color: var(--fg);
+}
+.ds-proof {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px var(--hairline);
+}
+.ds-proof > .ds-scope {
+  display: grid;
+  place-items: center;
+  padding: 2.5rem 0.5rem;
+}
+.ds-proof .ticket {
+  width: 18rem;
+  zoom: 0.7;
+}
+
+/* Foundations */
+.ds-sheet-head {
+  display: grid;
+  gap: 1rem;
+}
+.ds-sheet-section {
+  margin-top: clamp(3.5rem, 8vw, 6rem);
+  display: grid;
+  gap: 1.75rem;
+}
+.ds-sheet-section h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ds-sheet-section h2 + p {
+  margin-top: 0.375rem;
+  max-width: 38rem;
+  line-height: 1.6;
+  color: var(--fg-muted);
+}
+.ds-panel {
+  padding: 1.75rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.ds-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+  gap: 2rem 1rem;
+}
+.ds-swatch {
+  display: flex;
+  align-items: end;
+  width: 100%;
+  height: 8rem;
+  margin-bottom: 0.75rem;
+  padding: 0.875rem;
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg-muted) 30%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out);
+}
+.ds-swatch:active {
+  transform: scale(0.98);
+}
+.ds-roles {
+  display: grid;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px var(--hairline);
+}
+.ds-roles-theme {
+  padding: 1.5rem;
+}
+.ds-roles-theme h3 {
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+.ds-roles-theme li {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  gap: 0.875rem;
+  align-items: center;
+  padding: 0.5rem 0;
+}
+.ds-roles-theme li > span {
+  height: 2rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg-muted) 40%, transparent);
+}
+
+.ds-faces {
+  display: grid;
+  margin-top: 3rem;
+  border-top: 1px solid var(--hairline);
+}
+.ds-faces > li {
+  display: grid;
+  gap: 1rem 3rem;
+  align-items: center;
+  padding: 2rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.ds-faces h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ds-faces div {
+  display: grid;
+  gap: 0.5rem;
+}
+.ds-glyph {
+  font-size: clamp(6rem, 14vw, 10rem);
+  line-height: 0.9;
+}
+[data-font="display"] .ds-glyph {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+[data-font="sans"] .ds-glyph {
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+[data-font="mono"] .ds-glyph {
+  font-family: var(--font-mono);
+}
+.ds-scale > li {
+  display: grid;
+  gap: 0.5rem 2rem;
+  align-items: center;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.ds-space {
+  display: grid;
+  gap: 0.625rem;
+}
+.ds-space li {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  align-items: center;
+}
+.ds-space span {
+  height: 1.25rem;
+  border-radius: 4px;
+  background: var(--fg);
+}
+.ds-radii,
+.ds-depths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 1.5rem;
+}
+.ds-radii span {
+  display: block;
+  height: 7rem;
+  margin-bottom: 0.75rem;
+  background: var(--surface);
+  border: solid var(--fg);
+  border-width: 2px 0 0 2px;
+}
+.ds-depths {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.ds-depths span {
+  display: block;
+  height: 9rem;
+  margin-bottom: 2.25rem;
+  border-radius: var(--radius-ticket);
+  background: var(--surface);
+}
+.ds-depths [data-lift="true"] {
+  background: var(--color-cobalt);
+}
+
+.ds-curves {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--hairline);
+}
+.ds-curves li {
+  display: grid;
+  gap: 1.25rem 2rem;
+  align-items: center;
+  padding: 1.75rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.ds-curves li > .btn {
+  justify-self: start;
+}
+.ds-curves h3 {
+  font-weight: 600;
+}
+.ds-curve {
+  width: 6rem;
+}
+.ds-track {
+  display: block;
+  margin-top: 0.75rem;
+  padding-right: 1.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--hairline);
+}
+/* The runner is as wide as its track, so a plain 100% move crosses it at any size. */
+.ds-track > span {
+  display: block;
+  transition: transform 900ms;
+}
+.ds-track i {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--fg);
+}
+.ds-track[data-there="true"] > span {
+  transform: translateX(100%);
+}
+.ds-durations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1.5rem;
+}
+.ds-durations dt {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 4rem;
+  line-height: 1;
+}
+.ds-durations dd {
+  color: var(--fg-muted);
+}
+
+.ds-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 2rem -0.5rem 0;
+}
+.ds-icons button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  height: 8rem;
+  padding: 0.5rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+.ds-icons button:active {
+  transform: scale(0.97);
+}
+.ds-icons button span {
+  max-width: 100%;
+  font-size: 0.8125rem;
+  color: var(--fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.ds-logo-stage {
+  display: grid;
+  justify-items: center;
+  gap: 2.5rem;
+  margin-top: 3rem;
+  padding: clamp(3rem, 9vw, 6rem) 1rem 2rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.ds-logo-grounds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.ds-logo-grounds > * {
+  display: grid;
+  place-items: center;
+  height: 13rem;
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.ds-clear {
+  justify-self: start;
+  border-radius: var(--radius-sm);
+  background: repeating-linear-gradient(-45deg, var(--hairline) 0 1px, transparent 1px 7px);
+  /* The dot is 18 of the mark's 96 units. */
+  padding: calc(10rem * 18 / 96);
+}
+.ds-clear > span {
+  display: block;
+  background: var(--bg);
+}
+.ds-donts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1.5rem 1rem;
+}
+.ds-donts li > span {
+  display: grid;
+  place-items: center;
+  height: 11rem;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.ds-donts [data-dont="1"] path {
+  stroke: var(--accent);
+}
+.ds-donts [data-dont="2"] svg {
+  transform: rotate(-24deg);
+}
+.ds-donts [data-dont="3"] svg {
+  filter: drop-shadow(6px 8px 5px color-mix(in oklab, var(--fg-muted) 80%, transparent));
+}
+
+.ds-voice {
+  width: 100%;
+  margin-top: 3rem;
+  border-collapse: collapse;
+  text-align: left;
+}
+.ds-voice th {
+  padding: 0 1.5rem 0.875rem 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+.ds-voice td {
+  width: 50%;
+  padding: 1.375rem 1.5rem 1.375rem 0;
+  border-top: 1px solid var(--hairline);
+  vertical-align: top;
+}
+.ds-voice td:first-child {
+  font-size: clamp(1.125rem, 2.4vw, 1.5rem);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ds-voice td:last-child {
+  color: var(--fg-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--danger);
+}
+.ds-rules-list li {
+  padding: 1rem 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.ds-ladder {
+  margin-top: 3rem;
+  border-top: 1px solid var(--hairline);
+}
+.ds-ladder > li {
+  display: grid;
+  gap: 0.5rem 2rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.ds-ladder a {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: underline;
+  text-decoration-color: var(--hairline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+.ds-ladder p,
+.ds-ladder dt {
+  color: var(--fg-muted);
+}
+.ds-ladder dl {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+.ds-ladder dl > div {
+  display: flex;
+  gap: 0.5rem;
+}
+.ds-apart {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ds-apart > li {
+  display: grid;
+  gap: 1rem 2rem;
+  align-items: center;
+  padding: 1.75rem;
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.ds-apart h3 {
+  font-weight: 600;
+}
+.ds-mini-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 24rem;
+  padding: 0.5rem 0.75rem 0.5rem 1.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+.ds-mini-phone {
+  display: grid;
+  gap: 2rem;
+  width: 20rem;
+  max-width: 100%;
+  padding: 2rem 1.5rem 3rem;
+  border-radius: 2.25rem;
+  box-shadow: inset 0 0 0 2px var(--hairline);
+}
+
+/* The cover image, drawn at exactly 1280 by 640. */
+.ds-cover {
+  position: relative;
+  overflow: hidden;
+  width: 1280px;
+  height: 640px;
+  padding: 56px 64px;
+  background: var(--bg);
+}
+.ds-cover-brand {
+  zoom: 1.4;
+}
+.ds-cover h1 {
+  margin-top: 20px;
+  font-family: var(--font-display);
+  font-size: 128px;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+}
+.ds-cover > p {
+  margin-top: 16px;
+  font-size: 26px;
+  letter-spacing: -0.015em;
+  color: var(--fg-muted);
+}
+.ds-cover ol {
+  position: absolute;
+  inset: auto 64px 40px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.ds-cover li {
+  display: grid;
+  gap: 14px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+.ds-cover li:last-child {
+  color: var(--fg);
+}
+.ds-cover [data-level] {
+  color: var(--fg);
+  font-weight: 400;
+}
+.ds-cover [data-level="atoms"] {
+  zoom: 0.84;
+}
+.ds-cover [data-level="molecules"] {
+  width: 20rem;
+  zoom: 0.6;
+}
+.ds-cover [data-level="organisms"] {
+  width: 37rem;
+  zoom: 0.5;
+}
+.ds-cover [data-level="templates"] {
+  width: 18.5rem;
+  zoom: 0.62;
+}
+.ds-cover-phone {
+  display: grid;
+  align-content: start;
+  gap: 2.5rem;
+  width: 22rem;
+  height: 44rem;
+  padding: 3.5rem 1.5rem 0;
+  border-radius: 3rem;
+  background: var(--color-cobalt);
+  zoom: 0.72;
+}
+
+/* Component pages */
+.sbdocs.sbdocs-wrapper {
+  padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 4vw, 3rem);
+  background: var(--bg);
+}
+.sbdocs.sbdocs-content {
+  max-width: 60rem;
+}
+.ds-doc-head h1 {
+  margin-top: 0.5rem;
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+}
+.ds-doc-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+.ds-doc-about {
+  margin-top: 1rem;
+  max-width: 40rem;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+.ds-doc-when {
+  display: grid;
+  gap: 1.25rem 2.5rem;
+  margin: 2rem 0 0.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--hairline);
+}
+.ds-doc-when dt {
+  font-weight: 600;
+}
+.ds-doc-when [data-avoid] dt {
+  color: var(--danger);
+}
+.ds-doc-when dd {
+  margin-top: 0.25rem;
+  line-height: 1.55;
+  color: var(--fg-muted);
+}
+.ds-doc-more {
+  margin: 3.5rem 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ds-doc-story {
+  margin-top: 2rem;
+  font-weight: 600;
+}
+.ds-doc-source {
+  margin-top: 3rem;
+}
+.ds-doc-source a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (min-width: 40rem) {
+  .ds-proof,
+  .ds-roles,
+  .ds-doc-when {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ds-scale > li {
+    grid-template-columns: 13rem 1fr;
+  }
+  .ds-faces > li {
+    grid-template-columns: minmax(0, 20rem) 1fr;
+  }
+  .ds-curves li {
+    grid-template-columns: 6rem 1fr auto;
+  }
+  .ds-apart > li {
+    grid-template-columns: 9rem 1fr;
+  }
+  .ds-levels {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 52rem) {
+  .ds-rules > div {
+    grid-template-columns: 1fr 1.4fr;
+  }
+  .ds-ladder > li {
+    grid-template-columns: 10rem 1.2fr 1.4fr 9rem;
+    align-items: baseline;
+  }
+}
+@media (min-width: 60rem) {
+  .ds-hero {
+    grid-template-columns: 1.2fr 1fr;
+    min-height: min(80dvh, 44rem);
+  }
+  .ds-levels {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.75rem;
+  }
+  .ds-proof {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ds-levels a:hover {
+    transform: translateY(-4px);
+  }
+  .ds-icons button:hover {
+    background: var(--surface);
+  }
+  .ds-ladder a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-home *,
+  .ds-sheet *,
+  .ds-segmented::before {
+    transition: none;
+  }
+}

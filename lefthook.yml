@@ -20,7 +20,7 @@ pre-commit:
       stage_fixed: true
     - name: messages
       root: apps/web/
-      glob: "messages/*.json"
+      glob: "{messages,design-system/messages}/*.json"
       run: pnpm check:messages
     - name: contract
       glob: "contracts/openapi/*"

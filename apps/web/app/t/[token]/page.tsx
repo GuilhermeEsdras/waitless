@@ -1,16 +1,16 @@
 "use client";
 
-import Link from "next/link";
-import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ErrorNote } from "@/components/ErrorNote";
-import { Header } from "@/components/Header";
-import { LeaveDialog } from "@/components/LeaveDialog";
-import { LineDots } from "@/components/LineDots";
-import { PushToggle } from "@/components/PushToggle";
-import { TicketSkeleton } from "@/components/Skeleton";
-import { Ticket, type TicketState } from "@/components/Ticket";
+import { Button, ButtonLink } from "@/components/atoms/Button";
+import { LineDots } from "@/components/atoms/LineDots";
+import { ErrorNote } from "@/components/molecules/ErrorNote";
+import { LeaveDialog } from "@/components/molecules/LeaveDialog";
+import { PushToggle } from "@/components/molecules/PushToggle";
+import { Ticket, type TicketState } from "@/components/molecules/Ticket";
+import { PageShell } from "@/components/templates/PageShell";
+import { TicketSkeleton } from "@/components/templates/PageSkeletons";
 import { ApiError, api, type TicketStatus, type TicketView } from "@/lib/api";
 import { appUrl, myTickets, ticketCache } from "@/lib/storage";
 import { useLatest } from "@/lib/useLatest";
@@ -157,9 +157,9 @@ export default function TicketPage() {
   return (
     <div className={called ? "on-flood text-white" : undefined}>
       {called && <div className="flood" aria-hidden />}
-      <Header
-        account={false}
-        menu={false}
+      <PageShell
+        width="phone"
+        customer
         right={
           active && (
             <span className="flex items-center gap-2 text-sm opacity-80">
@@ -171,8 +171,7 @@ export default function TicketPage() {
             </span>
           )
         }
-      />
-      <main className="mx-auto w-full max-w-md px-5 pb-20">
+      >
         {showingOfflineCache ? (
           <div
             role="status"
@@ -234,13 +233,13 @@ export default function TicketPage() {
                 <p className="mt-6 text-fg-muted">{t("waiting")}</p>
                 <p className="mt-2 text-sm text-fg-muted">{t("saveLink")}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <button type="button" className="btn btn-quiet min-h-10 px-4 text-sm" onClick={copyLink}>
+                  <Button variant="quiet" className="min-h-10 px-4 text-sm" onClick={copyLink}>
                     {copied ? t("linkCopied") : t("copyLink")}
-                  </button>
+                  </Button>
                   {canShare && (
-                    <button type="button" className="btn btn-quiet min-h-10 px-4 text-sm" onClick={shareLink}>
+                    <Button variant="quiet" className="min-h-10 px-4 text-sm" onClick={shareLink}>
                       {t("shareLink")}
-                    </button>
+                    </Button>
                   )}
                 </div>
                 <span className="sr-only" aria-live="polite">
@@ -252,13 +251,13 @@ export default function TicketPage() {
             )}
             {active.status === "SERVED" && <p className="stagger mt-6 text-lg">{t("served")}</p>}
             {["SERVED", "NO_SHOW", "CANCELLED"].includes(active.status) && (
-              <Link href={`/join/${active.queueCode}`} className="btn btn-quiet mt-8 w-full">
+              <ButtonLink href={`/join/${active.queueCode}`} variant="quiet" className="mt-8 w-full">
                 {t("newTicket")}
-              </Link>
+              </ButtonLink>
             )}
           </>
         )}
-      </main>
+      </PageShell>
     </div>
   );
 }

@@ -1,0 +1,626 @@
+{
+  "toolbar": {
+    "light": "Mudar para o tema claro",
+    "dark": "Mudar para o tema escuro",
+    "language": "Idioma"
+  },
+  "docs": {
+    "use": "Use para",
+    "avoid": "Evite",
+    "props": "Propriedades",
+    "more": "Mais exemplos",
+    "source": "Ver o código",
+    "copied": "Copiado",
+    "level": {
+      "Atoms": "Átomo",
+      "Molecules": "Molécula",
+      "Organisms": "Organismo",
+      "Templates": "Modelo"
+    }
+  },
+  "home": {
+    "title": "O design system do Waitless",
+    "lead": "Cada parte de cada tela, funcionando ao vivo com o código do próprio produto. Troque o tema ou o idioma e a página inteira acompanha.",
+    "browse": "Ver os componentes",
+    "code": "Ver o código",
+    "light": "Claro",
+    "dark": "Escuro",
+    "theme": "Tema",
+    "language": "Idioma",
+    "ticketTop": "Sua senha",
+    "ticketNext": "Você é o próximo",
+    "ticketAhead": "{count, plural, one {pessoa na sua frente} other {pessoas na sua frente}}",
+    "ticketCalled": "Sua vez. Vá para a Cadeira 2.",
+    "lineLabel": "{count, plural, =0 {Você é o próximo} one {# pessoa na sua frente} other {# pessoas na sua frente}}",
+    "call": "Chamar próximo",
+    "again": "Começar de novo",
+    "levelsTitle": "De um ponto até uma tela inteira",
+    "levelsLead": "Os componentes seguem o Atomic Design. Cada nível usa só os níveis anteriores, e o linter garante isso.",
+    "count": "{count, plural, one {componente} other {componentes}}",
+    "screens": "{count, plural, one {tela} other {telas}}",
+    "atoms": "As menores partes: um botão, um ponto, o símbolo.",
+    "molecules": "Alguns átomos com uma função: uma senha, um campo, um menu.",
+    "organisms": "Um pedaço de tela que funciona sozinho: o palco, o cartão da fila.",
+    "templates": "A estrutura de uma página, antes do conteúdo.",
+    "pages": "As telas reais do produto, com dados de exemplo.",
+    "rulesTitle": "Quatro regras que explicam o resto",
+    "rule1": "Cobalto quer dizer aja agora",
+    "rule1Body": "Se algo está em cobalto e ninguém precisa agir, é um erro.",
+    "rule2": "A senha é a assinatura",
+    "rule2Body": "Dois recortes, uma linha picotada e um número gigante. O mesmo objeto no celular, na TV e no cartaz.",
+    "rule3": "A fila anda como uma fila",
+    "rule3Body": "Quando alguém é atendido, todo mundo dá um passo. Nada mais se move sem motivo.",
+    "rule4": "Funciona para todo mundo",
+    "rule4Body": "Áreas de toque de 44 px, contraste de 4,5 para 1, uso completo pelo teclado e nenhum movimento para quem desativa.",
+    "testsTitle": "Cada história também é um teste",
+    "testsBody": "Todas abrem em um navegador real, nos dois temas e nos dois idiomas. As interações rodam e a acessibilidade é conferida. Se algo quebra, a mudança não entra.",
+    "cover": "Design system"
+  },
+  "atomic": {
+    "title": "Design atômico",
+    "lead": "Cinco níveis, da menor parte até uma tela completa. Um nível pode usar a si mesmo e o que está abaixo, nunca o que está acima.",
+    "folder": "Pasta",
+    "uses": "Pode usar",
+    "usesAtoms": "Outros átomos",
+    "usesMolecules": "Átomos e moléculas",
+    "usesOrganisms": "Átomos, moléculas e organismos",
+    "usesTemplates": "Tudo, menos páginas",
+    "usesPages": "Tudo",
+    "exampleTitle": "Uma tela, desmontada",
+    "exampleLead": "A senha do cliente, nível por nível. Cada peça abaixo é o componente real.",
+    "enforced": "Uma importação que sobe de nível reprova na checagem do lint, então a ordem continua verdadeira enquanto o produto cresce."
+  },
+  "color": {
+    "title": "Cor",
+    "lead": "Um destaque e neutros frios. Salas de espera são barulhentas, então a interface é a parte quieta.",
+    "copy": "Copiar {value}",
+    "palette": "Paleta",
+    "roles": "Papéis",
+    "rolesLead": "Os componentes usam papéis, não cores. Cada papel escolhe a cor certa para o tema.",
+    "onSnow": "{ratio} para 1 sobre snow",
+    "onInk": "{ratio} para 1 sobre ink",
+    "use": {
+      "ink": "Texto, superfícies escuras e a linha do símbolo",
+      "graphite": "Texto secundário",
+      "fog": "Bordas, divisores e superfícies discretas",
+      "snow": "Fundo da página no tema claro",
+      "white": "Senhas, painéis e campos",
+      "cobalt": "O único destaque: aja agora",
+      "cobaltLift": "O cobalto sobre superfícies escuras",
+      "danger": "Erros e ações que apagam algo",
+      "dangerLift": "O perigo sobre superfícies escuras"
+    },
+    "role": {
+      "bg": "Página",
+      "surface": "Painel",
+      "fg": "Texto",
+      "fgMuted": "Texto discreto",
+      "hairline": "Borda",
+      "accent": "Aja agora",
+      "danger": "Perigo"
+    }
+  },
+  "type": {
+    "title": "Tipografia",
+    "lead": "Três vozes: a placa na parede, a pessoa que fala com você e o código na senha.",
+    "display": "Números de senha e pouquíssimos títulos. Dígitos condensados, como em um painel de chamada.",
+    "sans": "Tudo o que as pessoas leem, e o nome da marca.",
+    "mono": "Códigos de fila, códigos de conexão e textos técnicos.",
+    "scale": "Escala",
+    "sample": "Saia da fila. Sem perder a vez."
+  },
+  "shape": {
+    "title": "Espaço e forma",
+    "lead": "Tudo se apoia em uma grade de 4 px. Os cantos são suaves no papel e totalmente redondos no que se pressiona.",
+    "space": "Espaço",
+    "radius": "Cantos",
+    "depth": "Profundidade",
+    "depthLead": "Só duas sombras: o papel apoiado na página e a senha que acabou de ser chamada."
+  },
+  "motion": {
+    "title": "Movimento",
+    "lead": "As coisas chegam rápido e assentam com calma. Só posição e opacidade se movem, e tudo para quando a pessoa desativa os movimentos.",
+    "play": "Tocar",
+    "easeOut": "Coisas chegando",
+    "easeSpring": "Coisas assentando, como um painel lateral",
+    "easeInOut": "Coisas atravessando a tela",
+    "durations": "Durações",
+    "fast": "Um toque, um passar do mouse",
+    "base": "Um menu, uma aba",
+    "slow": "Uma senha chegando",
+    "line": "A fila dá um passo",
+    "lineBody": "O movimento que é só do Waitless. A pessoa da frente sai e todo mundo avança.",
+    "serve": "Atender um",
+    "reset": "Encher a fila"
+  },
+  "icons": {
+    "title": "Ícones",
+    "lead": "Phosphor no peso Regular, em tamanhos que sobem de 4 em 4 px. Uma importação por ícone, para cada página baixar só os seus.",
+    "search": "Encontrar um ícone",
+    "none": "Nenhum ícone com esse nome.",
+    "copy": "Copiar a importação de {name}",
+    "copied": "{name} copiado"
+  },
+  "logo": {
+    "title": "Logo",
+    "lead": "Um W desenhado como uma fila de pessoas. A última saiu da fila e flutua acima dela, sem perder a vez.",
+    "play": "Desenhar de novo",
+    "space": "Área livre",
+    "spaceBody": "Deixe o tamanho do ponto livre em todos os lados.",
+    "size": "Menores tamanhos",
+    "sizeBody": "24 px para o símbolo sozinho, 16 px para o quadrado na aba do navegador.",
+    "dots": "Nunca faça isto",
+    "dont1": "Pintar a linha de cobalto",
+    "dont2": "Girar",
+    "dont3": "Colocar sombra ou degradê"
+  },
+  "voice": {
+    "title": "Voz",
+    "lead": "Simples, próxima e curta. Quem está em pé na fila lê uma linha.",
+    "say": "Diga",
+    "avoid": "Em vez de",
+    "say1": "A gente avisa quando faltarem 3.",
+    "avoid1": "Notificações em tempo real baseadas em eventos.",
+    "say2": "Sua vez. Vá para a Cadeira 2.",
+    "avoid2": "O status da sua senha foi atualizado.",
+    "say3": "Retirar senha",
+    "avoid3": "Enviar",
+    "say4": "A fila está pausada. O seu lugar está guardado.",
+    "avoid4": "Erro: fila indisponível.",
+    "rules": "Regras de escrita",
+    "rule1": "Só a primeira letra maiúscula, e voz ativa.",
+    "rule2": "O botão diz o que acontece, e o resultado repete.",
+    "rule3": "Nada de números inventados. Uma demonstração diz que é demonstração.",
+    "rule4": "Sem travessão ligando frases. Use ponto."
+  },
+  "example": {
+    "callNext": "Chamar próximo",
+    "pauseQueue": "Pausar fila",
+    "deleteQueue": "Excluir fila",
+    "cancel": "Cancelar",
+    "saving": "Salvando",
+    "more": "Mais",
+    "settings": "Ajustes",
+    "rename": "Renomear",
+    "queueSettings": "Ajustes da fila",
+    "queueName": "Nome da fila",
+    "queueHint": "As pessoas veem no cartaz e na senha.",
+    "haircut": "Corte",
+    "beard": "Barba",
+    "shop": "Barbearia da Esquina",
+    "downtown": "Centro",
+    "chair": "Cadeira",
+    "chair1": "Cadeira 1",
+    "chair2": "Cadeira 2",
+    "chair3": "Cadeira 3",
+    "room": "Consultório da Dra. Ana",
+    "longQueue": "Coleta de sangue e entrega de exames para convênios e particulares",
+    "longDesk": "Guichê preferencial",
+    "yourTicket": "Sua senha",
+    "ahead": "na sua frente",
+    "called": "Sua vez. Vá para a Cadeira 2.",
+    "served": "Atendida",
+    "missed": "Marcada como ausente",
+    "live": "Ao vivo",
+    "paused": "Pausada",
+    "suspended": "Suspensa",
+    "admin": "Admin",
+    "serveOne": "Atender um",
+    "outcome": "Resultado",
+    "allOutcomes": "Todos os resultados",
+    "outcomeMissed": "Ausente",
+    "timeZone": "Fuso horário",
+    "show": "O que mostrar",
+    "waiting": "Esperando",
+    "recent": "Recentes",
+    "tvs": "TVs",
+    "waitingBody": "Quatro pessoas na fila.",
+    "recentBody": "Dezoito atendidas hoje.",
+    "tvsBody": "Uma TV conectada.",
+    "deleteTitle": "Excluir Corte?",
+    "deleteBody": "O código para de funcionar, e quem ainda espera vê a fila como fechada.",
+    "renameBody": "As pessoas veem esse nome no cartaz.",
+    "sheetBody": "Em telas largas ele vem da lateral. No celular ele vem de baixo e dá para arrastar.",
+    "pausedToast": "Corte pausada. Todos mantêm o lugar.",
+    "loading": "Carregando",
+    "today": "Hoje",
+    "waitingNow": "Esperando agora",
+    "servedToday": "Atendidas hoje",
+    "averageWait": "Espera média",
+    "noData": "Ainda sem dados",
+    "watching": "Acompanhando",
+    "addQueue": "Adicionar uma fila",
+    "addHint": "Pelo que as pessoas esperam.",
+    "feature1": "Um cartaz pronto para imprimir",
+    "feature2": "Qualquer TV vira o quadro",
+    "feature3": "Uma equipe com papéis",
+    "featureBody": "O que faz, em uma ou duas linhas curtas.",
+    "pageTitle": "Título da página",
+    "pageBody": "O conteúdo vai aqui, em uma coluna.",
+    "phone": "Celular",
+    "reading": "Leitura",
+    "wide": "Ampla"
+  },
+  "component": {
+    "Button": {
+      "about": "Faz algo quando é pressionado. O cobalto marca a única coisa a fazer agora.",
+      "use": "Um botão primário por tela. Diga o resultado: “Retirar senha”, e não “Enviar”.",
+      "avoid": "Dois botões cobalto lado a lado, ou um botão que só leva a outro lugar."
+    },
+    "Icon button": {
+      "about": "Um ícone dentro de uma área de toque de 44 px, com um nome que o leitor de tela diz.",
+      "use": "Ações que as pessoas já reconhecem pelo ícone, repetidas em cada linha.",
+      "avoid": "Um ícone que ninguém reconheceria sem a dica."
+    },
+    "Input": {
+      "about": "Uma linha de texto com 52 px de altura, fácil de acertar com o polegar.",
+      "use": "Sempre com um rótulo. Exemplos vão no texto de apoio, regras vão na dica.",
+      "avoid": "Usar o texto de apoio no lugar do rótulo."
+    },
+    "Badge": {
+      "about": "Uma ou duas palavras sobre o que está ao lado.",
+      "use": "Estados e papéis em uma lista. É a palavra que carrega o sentido.",
+      "avoid": "Depender só da cor, ou usar como botão."
+    },
+    "Mark": {
+      "about": "Um W desenhado como uma fila de pessoas. O ponto é você: fora da fila, sem perder a vez.",
+      "use": "Com 24 px ou mais e uma área livre do tamanho do ponto.",
+      "avoid": "Trocar a cor da linha, girar, ou colocar sombras e degradês."
+    },
+    "Spinner": {
+      "about": "Avisa que o toque foi ouvido e o trabalho está em andamento.",
+      "use": "Dentro do botão que começou o trabalho.",
+      "avoid": "Carregar uma página inteira. Nesse caso, use o esqueleto."
+    },
+    "Line dots": {
+      "about": "As pessoas na sua frente como pontos, você por último em cobalto. A fila anda um passo quando alguém é atendido.",
+      "use": "Onde a pessoa precisa sentir o seu lugar na fila.",
+      "avoid": "Mostrar sem o número escrito em palavras."
+    },
+    "People dots": {
+      "about": "O quanto uma fila está cheia, em um olhar.",
+      "use": "No canhoto do bilhete da fila, ao lado do número.",
+      "avoid": "Como a única forma de ler a quantidade."
+    },
+    "Initials": {
+      "about": "As iniciais de alguém, quando não há foto para mostrar.",
+      "use": "Ao lado do nome completo, em listas de pessoas.",
+      "avoid": "Sozinhas: duas pessoas podem ter as mesmas letras."
+    },
+    "Skeleton": {
+      "about": "A forma do que está por vir, para nada pular quando chegar.",
+      "use": "Em qualquer espera maior que um piscar de olhos, com as medidas do conteúdo real.",
+      "avoid": "Uma caixa cinza genérica que não parece com a tela."
+    },
+    "Tooltip": {
+      "about": "Dá nome a um botão de ícone para quem usa mouse ou teclado.",
+      "use": "Em botões de ícone, com as mesmas palavras do rótulo.",
+      "avoid": "Informação importante: telas de toque nunca mostram."
+    },
+    "Theme toggle": {
+      "about": "Um sol que vira lua. Pressione e o design system inteiro acompanha.",
+      "use": "Uma vez só, no cabeçalho.",
+      "avoid": "Esconder em uma página de ajustes."
+    },
+    "Language switch": {
+      "about": "Oferece o outro idioma, escrito nele mesmo.",
+      "use": "No cabeçalho, para todos, com ou sem conta.",
+      "avoid": "Bandeiras: um idioma não é um país."
+    },
+    "Ticket": {
+      "about": "O objeto de onde tudo cresce: dois recortes, uma linha picotada e um número gigante.",
+      "use": "No celular, na página inicial e em todo lugar onde alguém vê a sua vez.",
+      "avoid": "Usar a forma para algo que não seja um lugar na fila."
+    },
+    "Queue ticket": {
+      "about": "Uma fila desenhada como bilhete. O canhoto tem a letra e as pessoas esperando.",
+      "use": "Um por fila, no painel de quem administra.",
+      "avoid": "Apertar em uma linha de tabela."
+    },
+    "Field": {
+      "about": "Um rótulo, um controle e uma dica que sempre andam juntos.",
+      "use": "Em todo campo de todo formulário.",
+      "avoid": "Escrever o rótulo à mão ao lado do campo."
+    },
+    "Select": {
+      "about": "Uma escolha em uma lista curta.",
+      "use": "Até cerca de doze opções.",
+      "avoid": "Duas opções que caberiam em botões, ou uma lista longa demais para procurar."
+    },
+    "Combobox": {
+      "about": "Digite algumas letras e escolha entre o que sobrou.",
+      "use": "Listas longas que as pessoas conhecem pelo nome, como fusos horários.",
+      "avoid": "Listas curtas: abrir é mais rápido que digitar."
+    },
+    "Tabs": {
+      "about": "Visões da mesma coisa, uma de cada vez. O marcador desliza até a escolhida.",
+      "use": "De duas a quatro visões que ninguém precisa comparar.",
+      "avoid": "Passos de uma sequência."
+    },
+    "Menu": {
+      "about": "As ações usadas de vez em quando, atrás de um botão.",
+      "use": "Ações secundárias. As perigosas vão por último, depois de uma linha.",
+      "avoid": "Esconder a ação principal da tela."
+    },
+    "Dialog": {
+      "about": "Uma tarefa curta por cima da página. O foco entra, fica e volta.",
+      "use": "Um ou dois campos que merecem atenção total.",
+      "avoid": "Formulários longos. Use o painel lateral."
+    },
+    "Sheet": {
+      "about": "Desliza pela lateral em telas largas e de baixo no celular, onde dá para arrastar.",
+      "use": "Ajustes com várias partes, sem perder a página de vista.",
+      "avoid": "Perguntas de sim ou não."
+    },
+    "Confirmation": {
+      "about": "Pergunta antes de algo difícil de desfazer. A resposta segura fica com o foco.",
+      "use": "Diga o que acontece depois e repita o verbo no botão.",
+      "avoid": "Perguntar sobre algo que dá para desfazer."
+    },
+    "Toast": {
+      "about": "Confirma o que acabou de acontecer e vai embora.",
+      "use": "O resultado de uma ação, com as palavras do botão.",
+      "avoid": "Erros que pedem uma decisão."
+    },
+    "Error note": {
+      "about": "Diz o que deu errado em palavras simples, com uma saída.",
+      "use": "Bem ao lado do que falhou.",
+      "avoid": "Códigos de erro, ou culpar a pessoa."
+    },
+    "Desk picker": {
+      "about": "De onde este aparelho chama: uma cadeira, uma sala, um guichê.",
+      "use": "Acima do botão de chamar, uma vez por turno.",
+      "avoid": "Perguntar de novo a cada chamada."
+    },
+    "Leave dialog": {
+      "about": "Garante que ninguém perca a vez sem querer.",
+      "use": "Na senha do cliente, abaixo de todo o resto.",
+      "avoid": "Colocar ao lado da ação principal."
+    },
+    "Service row": {
+      "about": "Uma senha encerrada: quem, onde, quanto esperou e como terminou.",
+      "use": "Na atividade recente do painel.",
+      "avoid": "Pessoas que ainda estão esperando."
+    },
+    "Add button": {
+      "about": "Abre uma janela pequena com um campo e cria o item.",
+      "use": "Para adicionar uma fila ou um endereço.",
+      "avoid": "Algo que precise de mais do que um nome."
+    },
+    "Code entry": {
+      "about": "Leva o código impresso no cartaz direto para a fila.",
+      "use": "Quando um link quebra ou a câmera não funciona.",
+      "avoid": "Como caminho principal: o QR Code é mais rápido."
+    },
+    "Locale fields": {
+      "about": "O idioma impresso nos cartazes e o fuso em que o dia recomeça.",
+      "use": "Nos ajustes do endereço e na primeira configuração.",
+      "avoid": "Adivinhar sem deixar a pessoa mudar."
+    },
+    "Stage": {
+      "about": "Quem está em atendimento e o único botão grande, que chama a próxima pessoa.",
+      "use": "No topo do console da equipe.",
+      "avoid": "Colocar qualquer coisa que atrase a próxima chamada."
+    },
+    "Other desks": {
+      "about": "Quem está em atendimento nos outros guichês, com as mesmas ações.",
+      "use": "Abaixo do palco, quando mais de uma pessoa chama.",
+      "avoid": "Competir com o seu próprio cliente pela atenção."
+    },
+    "Waiting list": {
+      "about": "A fila em ordem. As linhas sobem quando alguém sai.",
+      "use": "No console, ao lado do palco.",
+      "avoid": "Permitir trocar a ordem: a fila é justa."
+    },
+    "Recent list": {
+      "about": "As últimas pessoas atendidas, para conferir um engano com facilidade.",
+      "use": "Na segunda aba do console.",
+      "avoid": "O histórico completo. Ele fica no painel."
+    },
+    "TV pairing": {
+      "about": "Digite o código que aparece na TV e o quadro aparece nela.",
+      "use": "Na aba de TVs do console.",
+      "avoid": "Pedir para alguém entrar com conta em uma TV."
+    },
+    "Queue card": {
+      "about": "Tudo sobre uma fila e as ações de que o dono precisa.",
+      "use": "No painel, um por fila.",
+      "avoid": "Telas de cliente."
+    },
+    "Stat band": {
+      "about": "O dia em uma faixa, com o número que importa primeiro.",
+      "use": "No topo do painel.",
+      "avoid": "Mais de quatro números."
+    },
+    "Week chart": {
+      "about": "Sete dias de atendimento, com hoje em destaque.",
+      "use": "Achar o dia mais cheio em um olhar.",
+      "avoid": "Comparações exatas: os números estão no rótulo."
+    },
+    "Recent activity": {
+      "about": "As pessoas que acabaram de ser atendidas, com filtros por fila e resultado.",
+      "use": "Na lateral do painel.",
+      "avoid": "Dados ao vivo. Para isso existe o console."
+    },
+    "Desk editor": {
+      "about": "Adiciona vários guichês de uma vez: uma palavra e a quantidade.",
+      "use": "Nos ajustes da fila.",
+      "avoid": "Digitar Cadeira 1, Cadeira 2 e Cadeira 3 uma por uma."
+    },
+    "Onboarding": {
+      "about": "O nome do negócio e a primeira fila, em uma tela só.",
+      "use": "Na primeira visita ao painel.",
+      "avoid": "Pedir algo que pode esperar."
+    },
+    "Header": {
+      "about": "Vira vidro quando a página rola e sai da frente enquanto você lê.",
+      "use": "Em todas as páginas. Telas de cliente ficam só com tema e idioma.",
+      "avoid": "Colocar links de que a pessoa não precisa agora."
+    },
+    "Feature list": {
+      "about": "Foque uma linha e a imagem dela aparece ao lado.",
+      "use": "Na página inicial do site.",
+      "avoid": "Telas do produto."
+    },
+    "Page shell": {
+      "about": "O cabeçalho e uma coluna, nas três larguras que o produto usa.",
+      "use": "Toda página nova começa aqui.",
+      "avoid": "Uma quarta largura."
+    },
+    "Page skeletons": {
+      "about": "A forma de cada página enquanto os dados carregam.",
+      "use": "Enquanto a primeira resposta está a caminho.",
+      "avoid": "Atualizações: mantenha o conteúdo anterior na tela."
+    }
+  },
+  "sidebar": {
+    "Welcome": "Boas-vindas",
+    "Foundations": "Fundamentos",
+    "Atoms": "Átomos",
+    "Molecules": "Moléculas",
+    "Organisms": "Organismos",
+    "Templates": "Modelos",
+    "Pages": "Páginas",
+    "Atomic design": "Design atômico",
+    "Color": "Cor",
+    "Type": "Tipografia",
+    "Space and shape": "Espaço e forma",
+    "Motion": "Movimento",
+    "Icons": "Ícones",
+    "Logo": "Logo",
+    "Voice": "Voz",
+    "Console": "Console",
+    "Dashboard": "Painel",
+    "Site": "Site",
+    "Landing": "Página inicial",
+    "Docs": "Documentação",
+    "Customer": "Cliente",
+    "Staff": "Atendimento",
+    "Business": "Negócio",
+    "Screens": "Telas",
+    "Button": "Botão",
+    "Icon button": "Botão de ícone",
+    "Input": "Campo de texto",
+    "Badge": "Etiqueta",
+    "Mark": "Símbolo",
+    "Spinner": "Carregando",
+    "Line dots": "Pontos da fila",
+    "People dots": "Pontos de pessoas",
+    "Initials": "Iniciais",
+    "Skeleton": "Esqueleto",
+    "Tooltip": "Dica",
+    "Theme toggle": "Botão de tema",
+    "Language switch": "Troca de idioma",
+    "Ticket": "Senha",
+    "Queue ticket": "Bilhete da fila",
+    "Field": "Campo com rótulo",
+    "Select": "Seleção",
+    "Combobox": "Busca com lista",
+    "Tabs": "Abas",
+    "Menu": "Menu",
+    "Dialog": "Janela",
+    "Sheet": "Painel lateral",
+    "Confirmation": "Confirmação",
+    "Toast": "Aviso rápido",
+    "Error note": "Aviso de erro",
+    "Desk picker": "Escolha do guichê",
+    "Leave dialog": "Sair da fila",
+    "Service row": "Linha de atendimento",
+    "Add button": "Botão de adicionar",
+    "Code entry": "Digitar o código",
+    "Locale fields": "Idioma e fuso",
+    "Stage": "Palco",
+    "Other desks": "Outros guichês",
+    "Waiting list": "Lista de espera",
+    "Recent list": "Lista recente",
+    "TV pairing": "Conectar a TV",
+    "Queue card": "Cartão da fila",
+    "Stat band": "Faixa de números",
+    "Week chart": "Gráfico da semana",
+    "Recent activity": "Atividade recente",
+    "Desk editor": "Editor de guichês",
+    "Onboarding": "Primeiros passos",
+    "Header": "Cabeçalho",
+    "Feature list": "Lista de recursos",
+    "Page shell": "Estrutura da página",
+    "Page skeletons": "Esqueletos de página",
+    "Primary": "Primário",
+    "Quiet": "Discreto",
+    "Danger": "Perigo",
+    "On dark": "No escuro",
+    "Sizes": "Tamanhos",
+    "Busy": "Ocupado",
+    "Disabled": "Desativado",
+    "As a link": "Como link",
+    "With icon": "Com ícone",
+    "Default": "Padrão",
+    "With hint": "Com dica",
+    "Compact": "Compacto",
+    "Tones": "Tons",
+    "Symbol": "Só o símbolo",
+    "Wordmark": "Com o nome",
+    "Drawing itself": "Se desenhando",
+    "Waiting": "Esperando",
+    "Next up": "É o próximo",
+    "Long line": "Fila longa",
+    "Moving": "Andando",
+    "Counts": "Quantidades",
+    "Names": "Nomes",
+    "Shapes": "Formas",
+    "Called": "Chamada",
+    "Served": "Atendida",
+    "Missed": "Ausente",
+    "Long number": "Número longo",
+    "Open": "Aberta",
+    "Paused": "Pausada",
+    "Closed": "Fechada",
+    "Pick one": "Escolher uma",
+    "Type to find": "Digitar para achar",
+    "Views": "Visões",
+    "Actions": "Ações",
+    "Rename": "Renomear",
+    "Settings": "Ajustes",
+    "Delete a queue": "Excluir uma fila",
+    "After an action": "Depois de uma ação",
+    "With retry": "Com nova tentativa",
+    "Unknown": "Desconhecido",
+    "Chairs": "Cadeiras",
+    "Asks first": "Pergunta antes",
+    "Outcomes": "Resultados",
+    "Add a queue": "Adicionar uma fila",
+    "Language and zone": "Idioma e fuso",
+    "Serving": "Em atendimento",
+    "Nobody at the desk": "Ninguém no guichê",
+    "Two desks": "Dois guichês",
+    "In line": "Na fila",
+    "Just served": "Recém-atendidos",
+    "Paired": "Conectadas",
+    "No desks yet": "Sem guichês",
+    "Long names": "Nomes longos",
+    "Today": "Hoje",
+    "Seven days": "Sete dias",
+    "With filters": "Com filtros",
+    "Several at once": "Vários de uma vez",
+    "First visit": "Primeira visita",
+    "Full": "Completo",
+    "Customer screen": "Tela de cliente",
+    "Picks on focus": "Escolhe pelo foco",
+    "Widths": "Larguras",
+    "Loading the console": "Carregando o console",
+    "Loading the dashboard": "Carregando o painel",
+    "Loading a ticket": "Carregando uma senha",
+    "Loading the queue": "Carregando a fila",
+    "Loading a card": "Carregando um cartão",
+    "Join the line": "Entrar na fila",
+    "Ticket waiting": "Senha esperando",
+    "Ticket called": "Senha chamada",
+    "Staff console": "Console da equipe",
+    "Owner dashboard": "Painel do negócio",
+    "TV board": "Quadro na TV",
+    "Create a queue": "Criar uma fila",
+    "Sign in": "Entrar",
+    "Poster": "Cartaz",
+    "Waiting for a code": "Esperando o código",
+    "Team": "Equipe"
+  }
+}

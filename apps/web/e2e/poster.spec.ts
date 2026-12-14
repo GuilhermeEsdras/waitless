@@ -13,7 +13,8 @@ test("a queue's poster prints on one page in the chosen language", async ({ page
   await expect(page.getByRole("heading", { name: "Print the poster" })).toBeVisible();
   const sheet = page.locator("article");
   await expect(sheet.getByRole("heading", { name: "Leave the line. Keep your place." })).toBeVisible();
-  await expect(sheet.getByText("E2E food bank")).toBeVisible();
+  await expect(sheet.getByText("E2E food bank", { exact: true })).toBeVisible();
+  await expect(sheet.getByRole("img", { name: "QR code to join E2E food bank" })).toBeVisible();
   await expect(sheet.getByText(code)).toBeVisible();
 
   await choose(page, page.getByRole("combobox", { name: "Poster language" }), "Português");

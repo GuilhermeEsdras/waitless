@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { Board } from "@/components/display/Board";
+import { Board } from "@/components/organisms/console/Board";
 
 /** A TV opened on a queue's own link. TVs paired with a code use /display instead. */
 export default function DisplayPage() {

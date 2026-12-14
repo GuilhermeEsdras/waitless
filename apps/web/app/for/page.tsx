@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Header } from "@/components/Header";
+import Link from "next/link";
+import { ButtonLink } from "@/components/atoms/Button";
+import { PageShell } from "@/components/templates/PageShell";
 import { absoluteUrl, breadcrumbJsonLd, pageMetadata, safeJsonLd } from "@/lib/seo";
 import { USE_CASES } from "@/lib/useCases";
 
@@ -39,8 +40,7 @@ export default async function UseCasesPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <Header />
-      <main className="mx-auto w-full max-w-5xl px-5 pt-10 pb-24 md:pt-16">
+      <PageShell className="pt-10 md:pt-16">
         <Link href="/" className="inline-flex min-h-11 items-center text-sm text-fg-muted underline underline-offset-4">
           {t("backHome")}
         </Link>
@@ -84,18 +84,18 @@ export default async function UseCasesPage() {
           <h2 className="mx-auto max-w-[20ch] text-3xl font-semibold tracking-[-0.03em]">{t("ctaTitle")}</h2>
           <p className="mx-auto mt-3 max-w-[50ch] text-fg-muted">{t("ctaBody")}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/new" className="btn btn-primary">
+            <ButtonLink href="/new">
               {t("ctaCreate")}{" "}
               <span className="arrow" aria-hidden>
                 →
               </span>
-            </Link>
-            <Link href="/join/DEMO42" className="btn btn-quiet">
+            </ButtonLink>
+            <ButtonLink href="/join/DEMO42" variant="quiet">
               {t("ctaDemo")}
-            </Link>
+            </ButtonLink>
           </div>
         </section>
-      </main>
+      </PageShell>
     </>
   );
 }
