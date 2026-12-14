@@ -4,11 +4,12 @@ import { createTranslator, useLocale, useTranslations } from "next-intl";
 import { useParams, useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useMemo, useState } from "react";
-import { ErrorNote } from "@/components/ErrorNote";
-import { Mark, Wordmark } from "@/components/Mark";
-import { PosterSkeleton } from "@/components/Skeleton";
-import { ArrowLeftIcon } from "@/components/ui/icons";
-import { type Option, Select } from "@/components/ui/Select";
+import { Button } from "@/components/atoms/Button";
+import { ArrowLeftIcon } from "@/components/atoms/icons";
+import { Mark, Wordmark } from "@/components/atoms/Mark";
+import { ErrorNote } from "@/components/molecules/ErrorNote";
+import { type Option, Select } from "@/components/molecules/Select";
+import { PosterSkeleton } from "@/components/templates/PageSkeletons";
 import { api, type QueueCard } from "@/lib/api";
 import { appUrl } from "@/lib/storage";
 import en from "@/messages/en.json";
@@ -99,9 +100,9 @@ export default function PosterPage() {
             ]}
             onChange={setPaper}
           />
-          <button type="button" className="btn btn-primary min-h-11" disabled={!card} onClick={() => window.print()}>
+          <Button size="sm" disabled={!card} onClick={() => window.print()}>
             {t("print")}
-          </button>
+          </Button>
         </div>
         <p className="w-full text-sm text-fg-muted">{t("tip")}</p>
         <div className="w-full">
@@ -136,6 +137,7 @@ export default function PosterPage() {
               </p>
               <div className="mt-[7mm] rounded-[6mm] p-[5mm] shadow-[inset_0_0_0_0.6mm_var(--color-ink)]">
                 <QRCodeSVG
+                  title={p("qrCode", { queue: card.name })}
                   value={joinUrl}
                   size={512}
                   marginSize={0}

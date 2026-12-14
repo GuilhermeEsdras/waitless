@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Header } from "@/components/Header";
-import { Ticket } from "@/components/Ticket";
+import { Button, ButtonLink } from "@/components/atoms/Button";
+import { Ticket } from "@/components/molecules/Ticket";
+import { Header } from "@/components/organisms/site/Header";
 
 /** Segment-level 500 error boundary using Waitless's signature perforated ticket. */
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -34,12 +34,10 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         )}
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <button type="button" onClick={reset} className="btn btn-primary">
-            {t("retry")}
-          </button>
-          <Link href="/" className="btn btn-quiet">
+          <Button onClick={reset}>{t("retry")}</Button>
+          <ButtonLink href="/" variant="quiet">
             {t("backHome")}
-          </Link>
+          </ButtonLink>
         </div>
       </main>
     </>

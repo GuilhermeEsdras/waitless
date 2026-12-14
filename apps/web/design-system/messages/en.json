@@ -1,0 +1,626 @@
+{
+  "toolbar": {
+    "light": "Switch to the light theme",
+    "dark": "Switch to the dark theme",
+    "language": "Language"
+  },
+  "docs": {
+    "use": "Use it for",
+    "avoid": "Avoid",
+    "props": "Properties",
+    "more": "More examples",
+    "source": "See the code",
+    "copied": "Copied",
+    "level": {
+      "Atoms": "Atom",
+      "Molecules": "Molecule",
+      "Organisms": "Organism",
+      "Templates": "Template"
+    }
+  },
+  "home": {
+    "title": "The Waitless design system",
+    "lead": "Every part of every screen, running live with the product's own code. Change the theme or the language and the whole page follows.",
+    "browse": "Browse the components",
+    "code": "See the code",
+    "light": "Light",
+    "dark": "Dark",
+    "theme": "Theme",
+    "language": "Language",
+    "ticketTop": "Your ticket",
+    "ticketNext": "You are next",
+    "ticketAhead": "{count, plural, one {person ahead of you} other {people ahead of you}}",
+    "ticketCalled": "You're up. Go to Chair 2.",
+    "lineLabel": "{count, plural, =0 {You are next} one {# person ahead of you} other {# people ahead of you}}",
+    "call": "Call next",
+    "again": "Start again",
+    "levelsTitle": "From a dot to a whole screen",
+    "levelsLead": "Components are organized with Atomic Design. Each level is built only from the ones before it, and the linter enforces it.",
+    "count": "{count, plural, one {component} other {components}}",
+    "screens": "{count, plural, one {screen} other {screens}}",
+    "atoms": "The smallest parts: a button, a dot, the mark.",
+    "molecules": "A few atoms with one job: a ticket, a field, a menu.",
+    "organisms": "A part of a screen that works by itself: the stage, a queue card.",
+    "templates": "The structure of a page, before its content.",
+    "pages": "The real screens of the product, with example data.",
+    "rulesTitle": "Four rules that explain the rest",
+    "rule1": "Cobalt means act now",
+    "rule1Body": "If something is cobalt and nobody needs to act, it is a bug.",
+    "rule2": "The ticket is the signature",
+    "rule2Body": "Two notches, a perforated line and a giant number. Same object on the phone, the TV and the poster.",
+    "rule3": "The line moves like a line",
+    "rule3Body": "When someone is served, everyone takes one step. Nothing else moves without a reason.",
+    "rule4": "It works for everyone",
+    "rule4Body": "Targets of 44 px, 4.5 to 1 contrast, full keyboard use and no motion for those who turn it off.",
+    "testsTitle": "Every story is also a test",
+    "testsBody": "Each one opens in a real browser in both themes and both languages. Its interactions run and its accessibility is checked. If something breaks, the change does not go in.",
+    "cover": "Design system"
+  },
+  "atomic": {
+    "title": "Atomic design",
+    "lead": "Five levels, from the smallest part to a full screen. A level can use itself and what is below it, never what is above.",
+    "folder": "Folder",
+    "uses": "Can use",
+    "usesAtoms": "Other atoms",
+    "usesMolecules": "Atoms and molecules",
+    "usesOrganisms": "Atoms, molecules and organisms",
+    "usesTemplates": "Everything but pages",
+    "usesPages": "Everything",
+    "exampleTitle": "One screen, taken apart",
+    "exampleLead": "The customer's ticket, level by level. Every piece below is the real component.",
+    "enforced": "An import that goes up a level fails the lint check, so the order stays true as the product grows."
+  },
+  "color": {
+    "title": "Color",
+    "lead": "One accent and cool neutrals. Waiting rooms are noisy, so the interface is the quiet part.",
+    "copy": "Copy {value}",
+    "palette": "Palette",
+    "roles": "Roles",
+    "rolesLead": "Components use roles, not colors. Each role picks the right color for the theme.",
+    "onSnow": "{ratio} to 1 on snow",
+    "onInk": "{ratio} to 1 on ink",
+    "use": {
+      "ink": "Text, dark surfaces and the line of the mark",
+      "graphite": "Secondary text",
+      "fog": "Borders, dividers and quiet surfaces",
+      "snow": "Page background in the light theme",
+      "white": "Tickets, panels and inputs",
+      "cobalt": "The one accent: act now",
+      "cobaltLift": "Cobalt on dark surfaces",
+      "danger": "Errors and actions that destroy something",
+      "dangerLift": "Danger on dark surfaces"
+    },
+    "role": {
+      "bg": "Page",
+      "surface": "Panel",
+      "fg": "Text",
+      "fgMuted": "Quiet text",
+      "hairline": "Border",
+      "accent": "Act now",
+      "danger": "Danger"
+    }
+  },
+  "type": {
+    "title": "Type",
+    "lead": "Three voices: the sign on the wall, the person talking to you, and the code on the ticket.",
+    "display": "Ticket numbers and very few headlines. Condensed digits, like a now serving board.",
+    "sans": "Everything people read, and the wordmark.",
+    "mono": "Queue codes, pairing codes and technical text.",
+    "scale": "Scale",
+    "sample": "Leave the line. Keep your place."
+  },
+  "shape": {
+    "title": "Space and shape",
+    "lead": "Everything sits on a 4 px grid. Round corners are soft on paper and full on anything you press.",
+    "space": "Space",
+    "radius": "Radius",
+    "depth": "Depth",
+    "depthLead": "Two shadows only: paper resting on the page, and a ticket that was just called."
+  },
+  "motion": {
+    "title": "Motion",
+    "lead": "Things arrive fast and settle softly. Only position and opacity move, and everything stops for people who turn motion off.",
+    "play": "Play",
+    "easeOut": "Things arriving",
+    "easeSpring": "Things settling, such as a sheet",
+    "easeInOut": "Things moving across the screen",
+    "durations": "Durations",
+    "fast": "A press, a hover",
+    "base": "A menu, a tab",
+    "slow": "A ticket arriving",
+    "line": "The line takes one step",
+    "lineBody": "The one movement that belongs to Waitless. The person in front leaves and everyone moves up.",
+    "serve": "Serve one",
+    "reset": "Fill the line"
+  },
+  "icons": {
+    "title": "Icons",
+    "lead": "Phosphor in Regular weight, sized in steps of 4 px. One import per icon, so a page only downloads its own.",
+    "search": "Find an icon",
+    "none": "No icon with that name.",
+    "copy": "Copy the import of {name}",
+    "copied": "{name} copied"
+  },
+  "logo": {
+    "title": "Logo",
+    "lead": "A W drawn as a line of people. The last one left the line and floats above it, still in the queue.",
+    "play": "Draw it again",
+    "space": "Clear space",
+    "spaceBody": "Keep the size of the dot free on every side.",
+    "size": "Smallest sizes",
+    "sizeBody": "24 px for the symbol alone, 16 px for the tile in a browser tab.",
+    "dots": "Never do this",
+    "dont1": "Paint the line cobalt",
+    "dont2": "Rotate it",
+    "dont3": "Add a shadow or a gradient"
+  },
+  "voice": {
+    "title": "Voice",
+    "lead": "Plain, warm and short. Someone standing in a line reads one line.",
+    "say": "Say",
+    "avoid": "Not",
+    "say1": "We'll let you know when you're 3 away.",
+    "avoid1": "Real-time notifications powered by events.",
+    "say2": "You're up. Go to Chair 2.",
+    "avoid2": "Your ticket status has been updated.",
+    "say3": "Take a ticket",
+    "avoid3": "Submit",
+    "say4": "The queue is paused. You keep your place.",
+    "avoid4": "Error: queue unavailable.",
+    "rules": "Writing rules",
+    "rule1": "Sentence case and active voice.",
+    "rule2": "The button says what happens, and the result repeats it.",
+    "rule3": "No invented numbers. A demo says it is a demo.",
+    "rule4": "No dashes joining sentences. Use a period."
+  },
+  "example": {
+    "callNext": "Call next",
+    "pauseQueue": "Pause queue",
+    "deleteQueue": "Delete queue",
+    "cancel": "Cancel",
+    "saving": "Saving",
+    "more": "More",
+    "settings": "Settings",
+    "rename": "Rename",
+    "queueSettings": "Queue settings",
+    "queueName": "Queue name",
+    "queueHint": "People see it on the poster and on their ticket.",
+    "haircut": "Haircut",
+    "beard": "Beard",
+    "shop": "Corner Barbershop",
+    "downtown": "Downtown",
+    "chair": "Chair",
+    "chair1": "Chair 1",
+    "chair2": "Chair 2",
+    "chair3": "Chair 3",
+    "room": "Dr. Ana's office",
+    "longQueue": "Blood tests and pickup of results for insurance and private patients",
+    "longDesk": "Priority desk",
+    "yourTicket": "Your ticket",
+    "ahead": "ahead of you",
+    "called": "You're up. Go to Chair 2.",
+    "served": "Served",
+    "missed": "Marked as absent",
+    "live": "Live",
+    "paused": "Paused",
+    "suspended": "Suspended",
+    "admin": "Admin",
+    "serveOne": "Serve one",
+    "outcome": "Outcome",
+    "allOutcomes": "All outcomes",
+    "outcomeMissed": "Missed",
+    "timeZone": "Time zone",
+    "show": "What to show",
+    "waiting": "Waiting",
+    "recent": "Recent",
+    "tvs": "TVs",
+    "waitingBody": "Four people in line.",
+    "recentBody": "Eighteen served today.",
+    "tvsBody": "One TV connected.",
+    "deleteTitle": "Delete Haircut?",
+    "deleteBody": "Its code stops working, and anyone still waiting sees the queue as closed.",
+    "renameBody": "People see this name on the poster.",
+    "sheetBody": "On wide screens it comes from the side. On a phone it comes from the bottom and you can drag it down.",
+    "pausedToast": "Haircut paused. Everyone keeps their place.",
+    "loading": "Loading",
+    "today": "Today",
+    "waitingNow": "Waiting now",
+    "servedToday": "Served today",
+    "averageWait": "Average wait",
+    "noData": "No data yet",
+    "watching": "Watching",
+    "addQueue": "Add a queue",
+    "addHint": "What people line up for.",
+    "feature1": "A poster ready to print",
+    "feature2": "Any TV becomes the board",
+    "feature3": "A team with roles",
+    "featureBody": "What it does, in one or two short lines.",
+    "pageTitle": "Page title",
+    "pageBody": "Content goes here, in one column.",
+    "phone": "Phone",
+    "reading": "Reading",
+    "wide": "Wide"
+  },
+  "component": {
+    "Button": {
+      "about": "Does something when pressed. Cobalt marks the one thing to do now.",
+      "use": "One primary button per screen. Say the result: “Take a ticket”, not “Submit”.",
+      "avoid": "Two cobalt buttons side by side, or a button that only goes somewhere else."
+    },
+    "Icon button": {
+      "about": "One icon inside a 44 px target, with a name that screen readers say.",
+      "use": "Actions people already know by the icon, repeated on every row.",
+      "avoid": "An icon nobody would recognize without the hint."
+    },
+    "Input": {
+      "about": "One line of text, 52 px tall, easy to hit with a thumb.",
+      "use": "Always with a label. Put examples in the placeholder, rules in the hint.",
+      "avoid": "A placeholder doing the job of the label."
+    },
+    "Badge": {
+      "about": "One or two words about the thing beside it.",
+      "use": "States and roles in a list. The word carries the meaning.",
+      "avoid": "Relying on color alone, or using it as a button."
+    },
+    "Mark": {
+      "about": "A W drawn as a line of people. The dot is you: off the line, still in the queue.",
+      "use": "24 px or larger, with clear space the size of the dot.",
+      "avoid": "Recoloring the line, rotating it, or adding shadows and gradients."
+    },
+    "Spinner": {
+      "about": "Says that a press was heard and the work is under way.",
+      "use": "Inside the button that started the work.",
+      "avoid": "Loading a whole page. Use a skeleton there."
+    },
+    "Line dots": {
+      "about": "The people ahead of you as dots, you last in cobalt. The line moves one step when someone is served.",
+      "use": "Wherever a person needs to feel their place in line.",
+      "avoid": "Showing it without the number in words."
+    },
+    "People dots": {
+      "about": "How full a queue is, at a glance.",
+      "use": "On the stub of a queue ticket, beside the number.",
+      "avoid": "As the only way to read the count."
+    },
+    "Initials": {
+      "about": "Someone's initials, when there is no photo to show.",
+      "use": "Next to the full name, in lists of people.",
+      "avoid": "Alone: two people can share the same letters."
+    },
+    "Skeleton": {
+      "about": "The shape of what is coming, so nothing jumps when it arrives.",
+      "use": "Any wait longer than a blink, drawn with the same sizes as the real content.",
+      "avoid": "A generic gray box that does not match the screen."
+    },
+    "Tooltip": {
+      "about": "Names an icon button for people using a mouse or a keyboard.",
+      "use": "Icon buttons, with the same words as their label.",
+      "avoid": "Important information: touch screens never show it."
+    },
+    "Theme toggle": {
+      "about": "A sun that becomes a moon. Press it and the whole design system follows.",
+      "use": "Once, in the header.",
+      "avoid": "Hiding it inside a settings page."
+    },
+    "Language switch": {
+      "about": "Offers the other language, written in that language.",
+      "use": "In the header, for everyone, signed in or not.",
+      "avoid": "Flags: a language is not a country."
+    },
+    "Ticket": {
+      "about": "The object everything grows from: two notches, a perforated line and a giant number.",
+      "use": "The phone, the landing page and any place a person sees their turn.",
+      "avoid": "Using the shape for something that is not a place in line."
+    },
+    "Queue ticket": {
+      "about": "A queue drawn as a ticket. The stub has its letter and the people waiting.",
+      "use": "One per queue, on the owner's dashboard.",
+      "avoid": "Squeezing it into a table row."
+    },
+    "Field": {
+      "about": "A label, a control and a hint that always travel together.",
+      "use": "Every input in every form.",
+      "avoid": "Writing the label by hand next to an input."
+    },
+    "Select": {
+      "about": "One choice from a short list.",
+      "use": "Up to about a dozen options.",
+      "avoid": "Two options that fit as buttons, or a list long enough to search."
+    },
+    "Combobox": {
+      "about": "Type a few letters and pick from what is left.",
+      "use": "Long lists people know by name, such as time zones.",
+      "avoid": "Short lists: opening them is faster than typing."
+    },
+    "Tabs": {
+      "about": "Views of the same thing, one at a time. The marker slides to the one you pick.",
+      "use": "Two to four views that nobody needs to compare.",
+      "avoid": "Steps in a sequence."
+    },
+    "Menu": {
+      "about": "The actions used now and then, behind one button.",
+      "use": "Secondary actions. Dangerous ones go last, after a line.",
+      "avoid": "Hiding the main action of the screen."
+    },
+    "Dialog": {
+      "about": "A short task over the page. Focus goes in, stays in and comes back.",
+      "use": "One or two fields that deserve full attention.",
+      "avoid": "Long forms. Use a sheet."
+    },
+    "Sheet": {
+      "about": "Slides from the side on wide screens and from the bottom on phones, where you can drag it down.",
+      "use": "Settings with several parts, keeping the page in sight.",
+      "avoid": "Yes or no questions."
+    },
+    "Confirmation": {
+      "about": "Asks before something that is hard to undo. The safe answer has the focus.",
+      "use": "Say what happens next, and repeat the verb on the button.",
+      "avoid": "Asking about things that can be undone."
+    },
+    "Toast": {
+      "about": "Confirms what just happened, then leaves.",
+      "use": "The result of an action, in the words of the button.",
+      "avoid": "Errors that need a decision."
+    },
+    "Error note": {
+      "about": "Says what went wrong in plain words, with a way out.",
+      "use": "Right beside what failed.",
+      "avoid": "Error codes, or blaming the person."
+    },
+    "Desk picker": {
+      "about": "Where this device calls from: a chair, a room, a desk.",
+      "use": "Above the call button, once per shift.",
+      "avoid": "Asking again on every call."
+    },
+    "Leave dialog": {
+      "about": "Makes sure nobody loses their place by accident.",
+      "use": "The customer's ticket, below everything else.",
+      "avoid": "Putting it next to the main action."
+    },
+    "Service row": {
+      "about": "One closed ticket: who, where, how long they waited and how it ended.",
+      "use": "Recent activity on the dashboard.",
+      "avoid": "People still waiting."
+    },
+    "Add button": {
+      "about": "Opens a small dialog with one field and creates the thing.",
+      "use": "Adding a queue or a location.",
+      "avoid": "Anything that needs more than a name."
+    },
+    "Code entry": {
+      "about": "Takes the code printed on a poster straight to its queue.",
+      "use": "When a link is broken or the camera does not work.",
+      "avoid": "As the main way in: the QR code is faster."
+    },
+    "Locale fields": {
+      "about": "The language printed on posters and the time zone where the day starts over.",
+      "use": "Location settings and the first setup.",
+      "avoid": "Guessing without letting people change it."
+    },
+    "Stage": {
+      "about": "Who is being served and the one big button that calls the next person.",
+      "use": "The top of the staff console.",
+      "avoid": "Adding anything that slows down the next call."
+    },
+    "Other desks": {
+      "about": "Who is being served at the other desks, with the same actions.",
+      "use": "Below the stage, when more than one person calls.",
+      "avoid": "Competing with your own customer for attention."
+    },
+    "Waiting list": {
+      "about": "The line in order. Rows slide up when someone leaves.",
+      "use": "The console, beside the stage.",
+      "avoid": "Letting people reorder it: the line is fair."
+    },
+    "Recent list": {
+      "about": "The last people served, so a mistake is easy to check.",
+      "use": "The console's second tab.",
+      "avoid": "Full history. That lives on the dashboard."
+    },
+    "TV pairing": {
+      "about": "Type the code on the TV and the board appears there.",
+      "use": "The console's TVs tab.",
+      "avoid": "Asking someone to sign in on a TV."
+    },
+    "Queue card": {
+      "about": "Everything about one queue and the actions the owner needs.",
+      "use": "The dashboard, one per queue.",
+      "avoid": "Customer screens."
+    },
+    "Stat band": {
+      "about": "The day in one band, with the number that matters first.",
+      "use": "The top of the dashboard.",
+      "avoid": "More than four numbers."
+    },
+    "Week chart": {
+      "about": "Seven days of service, with today highlighted.",
+      "use": "Spotting the busy day at a glance.",
+      "avoid": "Exact comparisons: the numbers are in the label."
+    },
+    "Recent activity": {
+      "about": "The people just served, with filters by queue and outcome.",
+      "use": "The side of the dashboard.",
+      "avoid": "Live data. The console is for that."
+    },
+    "Desk editor": {
+      "about": "Adds several desks at once: a word and how many.",
+      "use": "Queue settings.",
+      "avoid": "Typing Chair 1, Chair 2 and Chair 3 one by one."
+    },
+    "Onboarding": {
+      "about": "A business name and a first queue, on one screen.",
+      "use": "Someone's first visit to the dashboard.",
+      "avoid": "Asking for anything that can wait."
+    },
+    "Header": {
+      "about": "Turns to glass when the page scrolls and steps aside while you read.",
+      "use": "Every page. Customer screens keep only theme and language.",
+      "avoid": "Adding links the person does not need now."
+    },
+    "Feature list": {
+      "about": "Focus a line and its picture plays beside it.",
+      "use": "The landing page.",
+      "avoid": "Product screens."
+    },
+    "Page shell": {
+      "about": "The header and one column, in the three widths the product uses.",
+      "use": "Every new page starts here.",
+      "avoid": "A fourth width."
+    },
+    "Page skeletons": {
+      "about": "Each page's shape while its data loads.",
+      "use": "While the first answer is on its way.",
+      "avoid": "Refreshes: keep the old content on screen."
+    }
+  },
+  "sidebar": {
+    "Welcome": "Welcome",
+    "Foundations": "Foundations",
+    "Atoms": "Atoms",
+    "Molecules": "Molecules",
+    "Organisms": "Organisms",
+    "Templates": "Templates",
+    "Pages": "Pages",
+    "Atomic design": "Atomic design",
+    "Color": "Color",
+    "Type": "Type",
+    "Space and shape": "Space and shape",
+    "Motion": "Motion",
+    "Icons": "Icons",
+    "Logo": "Logo",
+    "Voice": "Voice",
+    "Console": "Console",
+    "Dashboard": "Dashboard",
+    "Site": "Site",
+    "Landing": "Landing",
+    "Docs": "Docs",
+    "Customer": "Customer",
+    "Staff": "Staff",
+    "Business": "Business",
+    "Screens": "Screens",
+    "Button": "Button",
+    "Icon button": "Icon button",
+    "Input": "Input",
+    "Badge": "Badge",
+    "Mark": "Mark",
+    "Spinner": "Spinner",
+    "Line dots": "Line dots",
+    "People dots": "People dots",
+    "Initials": "Initials",
+    "Skeleton": "Skeleton",
+    "Tooltip": "Tooltip",
+    "Theme toggle": "Theme toggle",
+    "Language switch": "Language switch",
+    "Ticket": "Ticket",
+    "Queue ticket": "Queue ticket",
+    "Field": "Field",
+    "Select": "Select",
+    "Combobox": "Combobox",
+    "Tabs": "Tabs",
+    "Menu": "Menu",
+    "Dialog": "Dialog",
+    "Sheet": "Sheet",
+    "Confirmation": "Confirmation",
+    "Toast": "Toast",
+    "Error note": "Error note",
+    "Desk picker": "Desk picker",
+    "Leave dialog": "Leave dialog",
+    "Service row": "Service row",
+    "Add button": "Add button",
+    "Code entry": "Code entry",
+    "Locale fields": "Locale fields",
+    "Stage": "Stage",
+    "Other desks": "Other desks",
+    "Waiting list": "Waiting list",
+    "Recent list": "Recent list",
+    "TV pairing": "TV pairing",
+    "Queue card": "Queue card",
+    "Stat band": "Stat band",
+    "Week chart": "Week chart",
+    "Recent activity": "Recent activity",
+    "Desk editor": "Desk editor",
+    "Onboarding": "Onboarding",
+    "Header": "Header",
+    "Feature list": "Feature list",
+    "Page shell": "Page shell",
+    "Page skeletons": "Page skeletons",
+    "Primary": "Primary",
+    "Quiet": "Quiet",
+    "Danger": "Danger",
+    "On dark": "On dark",
+    "Sizes": "Sizes",
+    "Busy": "Busy",
+    "Disabled": "Disabled",
+    "As a link": "As a link",
+    "With icon": "With icon",
+    "Default": "Default",
+    "With hint": "With hint",
+    "Compact": "Compact",
+    "Tones": "Tones",
+    "Symbol": "Symbol",
+    "Wordmark": "Wordmark",
+    "Drawing itself": "Drawing itself",
+    "Waiting": "Waiting",
+    "Next up": "Next up",
+    "Long line": "Long line",
+    "Moving": "Moving",
+    "Counts": "Counts",
+    "Names": "Names",
+    "Shapes": "Shapes",
+    "Called": "Called",
+    "Served": "Served",
+    "Missed": "Missed",
+    "Long number": "Long number",
+    "Open": "Open",
+    "Paused": "Paused",
+    "Closed": "Closed",
+    "Pick one": "Pick one",
+    "Type to find": "Type to find",
+    "Views": "Views",
+    "Actions": "Actions",
+    "Rename": "Rename",
+    "Settings": "Settings",
+    "Delete a queue": "Delete a queue",
+    "After an action": "After an action",
+    "With retry": "With retry",
+    "Unknown": "Unknown",
+    "Chairs": "Chairs",
+    "Asks first": "Asks first",
+    "Outcomes": "Outcomes",
+    "Add a queue": "Add a queue",
+    "Language and zone": "Language and zone",
+    "Serving": "Serving",
+    "Nobody at the desk": "Nobody at the desk",
+    "Two desks": "Two desks",
+    "In line": "In line",
+    "Just served": "Just served",
+    "Paired": "Paired",
+    "No desks yet": "No desks yet",
+    "Long names": "Long names",
+    "Today": "Today",
+    "Seven days": "Seven days",
+    "With filters": "With filters",
+    "Several at once": "Several at once",
+    "First visit": "First visit",
+    "Full": "Full",
+    "Customer screen": "Customer screen",
+    "Picks on focus": "Picks on focus",
+    "Widths": "Widths",
+    "Loading the console": "Loading the console",
+    "Loading the dashboard": "Loading the dashboard",
+    "Loading a ticket": "Loading a ticket",
+    "Loading the queue": "Loading the queue",
+    "Loading a card": "Loading a card",
+    "Join the line": "Join the line",
+    "Ticket waiting": "Ticket waiting",
+    "Ticket called": "Ticket called",
+    "Staff console": "Staff console",
+    "Owner dashboard": "Owner dashboard",
+    "TV board": "TV board",
+    "Create a queue": "Create a queue",
+    "Sign in": "Sign in",
+    "Poster": "Poster",
+    "Waiting for a code": "Waiting for a code",
+    "Team": "Team"
+  }
+}

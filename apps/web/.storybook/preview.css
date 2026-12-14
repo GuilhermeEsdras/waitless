@@ -1,0 +1,15 @@
+@import "@fontsource-variable/big-shoulders/wght.css";
+@import "@fontsource-variable/instrument-sans/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
+@import "../app/globals.css";
+@import "../design-system/design-system.css";
+
+@source "../design-system/**/*.tsx";
+@source "../components/**/*.stories.tsx";
+
+/* app/layout.tsx sets these three through next/font. */
+:root {
+  --font-display-face: "Big Shoulders Variable";
+  --font-sans-face: "Instrument Sans Variable";
+  --font-mono-face: "Geist Mono Variable";
+}

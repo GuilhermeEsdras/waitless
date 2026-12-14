@@ -575,6 +575,7 @@
     "useCasesBody": "Como barbearias, clínicas, food trucks e eventos organizam filas digitais."
   },
   "poster": {
+    "qrCode": "QR Code para entrar na fila {queue}",
     "title": "Imprimir o cartaz",
     "lead": "Coloque onde as pessoas fazem fila. Quem escanear pega uma senha em {queue}.",
     "paper": "Papel",

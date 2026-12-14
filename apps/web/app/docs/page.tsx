@@ -1,7 +1,8 @@
+import { buttonClass } from "@/components/atoms/Button";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Header } from "@/components/Header";
+import Link from "next/link";
+import { PageShell } from "@/components/templates/PageShell";
 import { absoluteUrl, breadcrumbJsonLd, pageMetadata, safeJsonLd } from "@/lib/seo";
 
 const repository = "https://github.com/GuilhermeEsdras/waitless";
@@ -39,8 +40,7 @@ export default async function EngineeringDocs() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <Header />
-      <main className="mx-auto w-full max-w-5xl px-5 pt-10 pb-20 md:pt-16">
+      <PageShell className="pt-10 md:pt-16">
         <Link href="/" className="inline-flex min-h-11 items-center text-sm text-fg-muted underline underline-offset-4">
           {t("back")}
         </Link>
@@ -71,10 +71,13 @@ export default async function EngineeringDocs() {
           ))}
         </div>
 
-        <a className="btn btn-quiet mt-8" href={`${repository}/blob/main/docs/en/ARCHITECTURE.md`}>
+        <a
+          className={buttonClass({ variant: "quiet", className: "mt-8" })}
+          href={`${repository}/blob/main/docs/en/ARCHITECTURE.md`}
+        >
           {t("architecture")}
         </a>
-      </main>
+      </PageShell>
     </>
   );
 }

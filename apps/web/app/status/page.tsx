@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Header } from "@/components/Header";
-import { StatusView } from "@/components/StatusView";
+import Link from "next/link";
+import { StatusView } from "@/components/organisms/site/StatusView";
+import { PageShell } from "@/components/templates/PageShell";
 import { absoluteUrl, breadcrumbJsonLd, pageMetadata, safeJsonLd } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,8 +33,7 @@ export default async function StatusPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <Header />
-      <main className="mx-auto w-full max-w-5xl px-5 pt-10 pb-20 md:pt-16">
+      <PageShell className="pt-10 md:pt-16">
         <Link href="/" className="inline-flex min-h-11 items-center text-sm text-fg-muted underline underline-offset-4">
           {t("back")}
         </Link>
@@ -43,7 +42,7 @@ export default async function StatusPage() {
         </h1>
         <p className="mt-5 max-w-[60ch] text-lg leading-relaxed text-fg-muted">{t("lead")}</p>
         <StatusView />
-      </main>
+      </PageShell>
     </>
   );
 }

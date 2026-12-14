@@ -1,15 +1,16 @@
 "use client";
 
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ErrorNote } from "@/components/ErrorNote";
-import { Header } from "@/components/Header";
-import { LineDots } from "@/components/LineDots";
-import { startNavigationProgress } from "@/components/NavigationProgress";
-import { JoinSkeleton } from "@/components/Skeleton";
-import { Spinner } from "@/components/Spinner";
+import { Button, ButtonLink } from "@/components/atoms/Button";
+import { Input } from "@/components/atoms/Input";
+import { LineDots } from "@/components/atoms/LineDots";
+import { ErrorNote } from "@/components/molecules/ErrorNote";
+import { Field } from "@/components/molecules/Field";
+import { startNavigationProgress } from "@/components/runtime/NavigationProgress";
+import { PageShell } from "@/components/templates/PageShell";
+import { JoinSkeleton } from "@/components/templates/PageSkeletons";
 import { api, ApiError, newIdempotencyKey } from "@/lib/api";
 import { myTickets } from "@/lib/storage";
 import { useLatest } from "@/lib/useLatest";
@@ -83,92 +84,83 @@ export default function JoinPage() {
       : null;
 
   return (
-    <>
-      <Header account={false} menu={false} />
-      <main className="relative isolate mx-auto w-full max-w-md px-5 pb-20">
-        <div className="page-glow" aria-hidden />
-        <ErrorNote error={error} onRetry={refresh} />
-        {!board && !error && <JoinSkeleton label={tc("loading")} />}
-        {board && (
-          <div className="stagger">
-            <p
-              className="mt-6 inline-flex items-center gap-2 font-mono text-sm text-fg-muted"
-              style={{ "--i": 0 } as React.CSSProperties}
-            >
-              <span className="live-dot text-accent" aria-hidden />
-              {board.code}
-            </p>
-            <h1
-              className="mt-2 text-[clamp(2.25rem,9vw,3rem)] leading-[1.05] font-semibold tracking-[-0.035em]"
-              style={{ "--i": 1 } as React.CSSProperties}
-            >
-              {board.name}
-            </h1>
-            <div style={{ "--i": 2 } as React.CSSProperties}>
-              <p className="mt-3 text-lg text-fg-muted">{t("status", { count: board.waiting.length })}</p>
-              {estimatedMinutes !== null && (
-                <p className="mt-1 text-sm text-fg-muted tabular-nums">
-                  {t("estimatedWait", { minutes: estimatedMinutes })}
-                </p>
-              )}
-              <div className="mt-4">
-                <LineDots ahead={board.waiting.length} label={t("status", { count: board.waiting.length })} />
-              </div>
-            </div>
-
-            {existing && (
-              <div className="mt-6 rounded-md bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]">
-                <p>{t("existing", { number: existing.number })}</p>
-                <Link href={`/t/${existing.token}`} className="btn btn-quiet mt-3">
-                  {t("openTicket")}
-                </Link>
-              </div>
-            )}
-
-            {board.status === "OPEN" ? (
-              <form onSubmit={take} className="mt-8 grid gap-5" style={{ "--i": 3 } as React.CSSProperties}>
-                <label className="grid gap-2">
-                  <span className="font-medium">{t("firstName")}</span>
-                  <input
-                    className="field"
-                    maxLength={30}
-                    // oxlint-disable-next-line jsx-a11y/autocomplete-valid -- "given-name" is a standard value.
-                    autoComplete="given-name"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                  />
-                  <span className="text-sm text-fg-muted">{t("firstNameHint")}</span>
-                </label>
-                <ErrorNote error={takeError} />
-                <p
-                  role="status"
-                  className={
-                    crowded ? "rounded-md bg-surface p-4 text-sm shadow-[inset_0_0_0_1px_var(--hairline)]" : "sr-only"
-                  }
-                >
-                  {crowded && t("crowded")}
-                </p>
-                <button className="btn btn-primary min-h-14 text-lg" disabled={busy} aria-busy={busy}>
-                  {busy && <Spinner />}
-                  {busy ? t("taking") : t("take")}{" "}
-                  {!busy && (
-                    <span className="arrow" aria-hidden>
-                      →
-                    </span>
-                  )}
-                </button>
-              </form>
-            ) : (
-              <p
-                className="mt-8 rounded-md bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]"
-                style={{ "--i": 3 } as React.CSSProperties}
-              >
-                {t("closed")}
+    <PageShell width="phone" customer glow>
+      <ErrorNote error={error} onRetry={refresh} />
+      {!board && !error && <JoinSkeleton label={tc("loading")} />}
+      {board && (
+        <div className="stagger">
+          <p
+            className="mt-6 inline-flex items-center gap-2 font-mono text-sm text-fg-muted"
+            style={{ "--i": 0 } as React.CSSProperties}
+          >
+            <span className="live-dot text-accent" aria-hidden />
+            {board.code}
+          </p>
+          <h1
+            className="mt-2 text-[clamp(2.25rem,9vw,3rem)] leading-[1.05] font-semibold tracking-[-0.035em]"
+            style={{ "--i": 1 } as React.CSSProperties}
+          >
+            {board.name}
+          </h1>
+          <div style={{ "--i": 2 } as React.CSSProperties}>
+            <p className="mt-3 text-lg text-fg-muted">{t("status", { count: board.waiting.length })}</p>
+            {estimatedMinutes !== null && (
+              <p className="mt-1 text-sm text-fg-muted tabular-nums">
+                {t("estimatedWait", { minutes: estimatedMinutes })}
               </p>
             )}
+            <div className="mt-4">
+              <LineDots ahead={board.waiting.length} label={t("status", { count: board.waiting.length })} />
+            </div>
           </div>
-        )}
-      </main>
-    </>
+
+          {existing && (
+            <div className="mt-6 rounded-md bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]">
+              <p>{t("existing", { number: existing.number })}</p>
+              <ButtonLink href={`/t/${existing.token}`} variant="quiet" className="mt-3">
+                {t("openTicket")}
+              </ButtonLink>
+            </div>
+          )}
+
+          {board.status === "OPEN" ? (
+            <form onSubmit={take} className="mt-8 grid gap-5" style={{ "--i": 3 } as React.CSSProperties}>
+              <Field label={t("firstName")} hint={t("firstNameHint")}>
+                <Input
+                  maxLength={30}
+                  autoComplete="given-name"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                />
+              </Field>
+              <ErrorNote error={takeError} />
+              <p
+                role="status"
+                className={
+                  crowded ? "rounded-md bg-surface p-4 text-sm shadow-[inset_0_0_0_1px_var(--hairline)]" : "sr-only"
+                }
+              >
+                {crowded && t("crowded")}
+              </p>
+              <Button type="submit" size="lg" busy={busy}>
+                {busy ? t("taking") : t("take")}{" "}
+                {!busy && (
+                  <span className="arrow" aria-hidden>
+                    →
+                  </span>
+                )}
+              </Button>
+            </form>
+          ) : (
+            <p
+              className="mt-8 rounded-md bg-surface p-4 shadow-[inset_0_0_0_1px_var(--hairline)]"
+              style={{ "--i": 3 } as React.CSSProperties}
+            >
+              {t("closed")}
+            </p>
+          )}
+        </div>
+      )}
+    </PageShell>
   );
 }

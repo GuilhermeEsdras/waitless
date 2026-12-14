@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Big_Shoulders, Geist_Mono, Instrument_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ActiveTicketDock } from "@/components/ActiveTicketDock";
-import { NavigationProgress } from "@/components/NavigationProgress";
-import { PageVisitTracker } from "@/components/PageVisitTracker";
-import { ServiceWorker } from "@/components/ServiceWorker";
-import { WakeBanner } from "@/components/WakeBanner";
+import { Big_Shoulders, Geist_Mono, Instrument_Sans } from "next/font/google";
+import { WakeBanner } from "@/components/molecules/WakeBanner";
+import { ActiveTicketDock } from "@/components/organisms/site/ActiveTicketDock";
+import { NavigationProgress } from "@/components/runtime/NavigationProgress";
+import { PageVisitTracker } from "@/components/runtime/PageVisitTracker";
+import { ServiceWorker } from "@/components/runtime/ServiceWorker";
 import { SITE_ORIGIN, absoluteUrl } from "@/lib/seo";
 import { themeScript } from "@/lib/theme-script";
 import "./globals.css";

@@ -36,7 +36,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm lint:contract
       - run: pnpm lint:unused
-      # Unit tests, then every design system story in a real browser, in both themes.
+      # Unit tests, then every design system story in a real browser, in both themes and languages.
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test
       # What Vercel runs: the design system, then the site.
