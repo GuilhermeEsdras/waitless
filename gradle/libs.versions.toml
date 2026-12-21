@@ -2,17 +2,17 @@
 [versions]
 java = "25"
 kotlin = "2.5.0"
-spring-boot = "4.2.0"
+spring-boot = "4.2.1"
 spring-modulith = "2.2.0"
 avro = "1.12.2"
 confluent = "8.4.1"
 archunit = "1.5.1"
-springdoc = "3.2.1"
+springdoc = "3.3.0"
 opentelemetry-javaagent = "2.34.0"
 spotless = "8.12.0"
 palantir-java-format = "2.103.0"
 ktlint = "1.8.0"
-errorprone = "2.53.0"
+errorprone = "2.54.0"
 errorprone-plugin = "5.2.0"
 
 [libraries]
