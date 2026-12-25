@@ -75,15 +75,39 @@ jobs:
           "$tools/aapt" dump badging "$apk" | grep -F "package: name='tech.esdras.waitless.pilot'"
           sha256sum "$apk" | tee "$apk.sha256"
           stat --format='APK size: %s bytes' "$apk"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: waitless-android-pilot
+          path: |
+            apps/mobile/waitless-pilot.apk
+            apps/mobile/waitless-pilot.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  smoke:
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: waitless-android-pilot
       - name: Launch the signed APK on an Android emulator
         run: |
           set -eu
+          sdk_bin=$(find -L "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort -V | tail -1)
+          test -x "$sdk_bin"
+          export PATH="$(dirname "$sdk_bin"):$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          sha256sum -c waitless-pilot.apk.sha256
           image='system-images;android-35;google_apis;x86_64'
           sdkmanager "emulator" "$image" > /dev/null
           echo no | avdmanager create avd --force -n pilot -k "$image"
           sudo chown "$(id -un)" /dev/kvm
           "$ANDROID_HOME/emulator/emulator" -avd pilot -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          trap 'adb emu kill || true' EXIT
+          trap 'if [ "$?" != 0 ]; then tail -80 "$RUNNER_TEMP/emulator.log"; adb logcat -d -s AndroidRuntime:E ReactNativeJS:E || true; fi; adb emu kill || true' EXIT
           timeout 240 adb wait-for-device
           timeout 180 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
           adb shell input keyevent 82
@@ -93,10 +117,7 @@ jobs:
           adb exec-out screencap -p > home.png
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
         with:
-          name: waitless-android-pilot
-          path: |
-            apps/mobile/waitless-pilot.apk
-            apps/mobile/waitless-pilot.apk.sha256
-            apps/mobile/home.png
+          name: waitless-android-home
+          path: home.png
           if-no-files-found: error
           retention-days: 14
