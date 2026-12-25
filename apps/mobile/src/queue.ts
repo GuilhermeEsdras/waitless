@@ -34,6 +34,7 @@ export function createApi(origin: string, send = fetch) {
         credentials: "omit",
         ...(key && { headers: { "Content-Type": "application/json", "Idempotency-Key": key }, body: "{}" }),
       });
+      if (response.status === 503) throw new QueueError("SERVICE_UNAVAILABLE");
       if (response.status === 204 && method === "DELETE") return undefined as T;
       const data = (await response.json()) as T & { code?: string };
       if (!response.ok) throw new QueueError(data?.code || "UNKNOWN");

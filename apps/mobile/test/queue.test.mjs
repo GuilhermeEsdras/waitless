@@ -132,3 +132,8 @@ test("a demo user can join, reload the ticket and see the call at a desk", async
   assert.equal(result.status, "CALLED");
   assert.equal(result.desk, "2");
 });
+
+test("a suspended server is distinct from losing the device connection", async () => {
+  const api = createApi("https://test.invalid", async () => new Response("Service Suspended", { status: 503 }));
+  await assert.rejects(api.board("DEMO42"), /SERVICE_UNAVAILABLE/);
+});

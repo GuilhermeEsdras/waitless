@@ -54,7 +54,7 @@ func GET(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case apiHealth.Waking || liveness.Waking || demoBoard.Waking:
 		overall = "waking"
-	case apiHealth.Status == "UP" && liveness.Status == "UP":
+	case apiHealth.Status == "UP" && liveness.Status == "UP" && demoBoard.Status == "OPEN":
 		overall = "operational"
 	case apiHealth.Status == "UP" || liveness.Status == "UP":
 		overall = "degraded"

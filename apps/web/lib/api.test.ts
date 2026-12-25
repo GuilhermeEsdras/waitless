@@ -12,6 +12,11 @@ describe("errors", () => {
     await expect(api.board("DEMO42")).rejects.toMatchObject({ code: "QUEUE_FULL" });
   });
 
+  it("distinguishes an unavailable host from a bad phone connection", async () => {
+    vi.stubGlobal("fetch", answer("<title>Service Suspended</title>", { status: 503 }));
+    await expect(api.board("DEMO42")).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
+  });
+
   it("is UNKNOWN when the error carries no code", async () => {
     vi.stubGlobal("fetch", answer("<html>", { status: 502 }));
     await expect(api.board("DEMO42")).rejects.toMatchObject({ code: "UNKNOWN" });

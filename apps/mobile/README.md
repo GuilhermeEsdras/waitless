@@ -46,3 +46,11 @@ Keep release signing material out of the repo. This workflow creates a developme
 
 Only foreground updates are implemented. Native push, verified OS app links, release signing
 and store distribution are separate milestones.
+
+## CI pilot
+
+The Android pilot workflow builds a standalone APK, verifies its signature and checks the
+home screen on an emulator. Download the test artifact from the run. It has a separate
+application ID (`tech.esdras.waitless.pilot`) and a disposable per-run signing key.
+Finish any active ticket before uninstalling a previous pilot build. Reinstalling loses
+local storage. Do not publish the pilot under the production package or use its key for Play.

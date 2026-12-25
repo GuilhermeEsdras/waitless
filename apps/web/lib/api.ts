@@ -51,8 +51,8 @@ export type AdminCreatedQueue = Schemas["CreatedQueue"];
 export type AdminAccountItem = Schemas["AdminAccountItem"];
 export type AuditEventView = Schemas["AuditEventView"];
 
-// Problem responses carry one of the API's error codes. NETWORK and UNKNOWN are client-side only.
-export type ErrorCode = Schemas["ErrorCode"] | "NETWORK" | "UNKNOWN";
+// Problem responses carry one of the API's error codes. NETWORK, SERVICE_UNAVAILABLE and UNKNOWN are client-side only.
+export type ErrorCode = Schemas["ErrorCode"] | "NETWORK" | "SERVICE_UNAVAILABLE" | "UNKNOWN";
 
 export class ApiError extends Error {
   constructor(public readonly code: ErrorCode) {
@@ -116,6 +116,7 @@ async function call<T>(path: string, init: CallInit = {}): Promise<T> {
     } catch {
       throw new ApiError("NETWORK");
     }
+    if (response.status === 503) throw new ApiError("SERVICE_UNAVAILABLE");
     if (!response.ok) {
       const problem = await response.json().catch(() => ({}));
       throw new ApiError((problem.code as ErrorCode) ?? "UNKNOWN");

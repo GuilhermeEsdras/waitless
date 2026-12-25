@@ -64,6 +64,7 @@
     "ALREADY_MEMBER": "This person is already on the team.",
     "LAST_OWNER": "A business needs at least one owner. Make someone else an owner first.",
     "MEMBER_NOT_FOUND": "That person isn't on the team anymore.",
+    "SERVICE_UNAVAILABLE": "The queue service is temporarily unavailable. Please try again later.",
     "NETWORK": "No connection. Check your signal and try again.",
     "UNKNOWN": "Something went wrong. Try again.",
     "DISPLAY_NOT_FOUND": "This TV isn't paired anymore.",
@@ -1135,7 +1136,7 @@
       },
       "down": {
         "label": "Service temporarily unavailable",
-        "body": "The API did not respond in time. Try checking again in a few seconds."
+        "body": "The queue service is unavailable. This page checks automatically for recovery."
       }
     },
     "cards": {
