@@ -50,7 +50,8 @@ and store distribution are separate milestones.
 ## CI pilot
 
 The Android pilot workflow builds a standalone APK, verifies its signature and checks the
-home screen on an emulator. Download the test artifact from the run. It has a separate
+home screen on an emulator. The APK targets 64-bit Android phones (arm64-v8a) and
+emulators (x86_64). Download the test artifact from the run. It has a separate
 application ID (`tech.esdras.waitless.pilot`) and a disposable per-run signing key.
 Finish any active ticket before uninstalling a previous pilot build. Reinstalling loses
 local storage. Do not publish the pilot under the production package or use its key for Play.
