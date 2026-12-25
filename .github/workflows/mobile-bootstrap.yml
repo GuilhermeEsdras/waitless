@@ -1,0 +1,34 @@
+name: Resolve mobile dependencies
+on:
+  push:
+    branches: [feat/mobile-android-pilot]
+    paths: [apps/mobile/package.json, .github/workflows/mobile-bootstrap.yml]
+permissions:
+  contents: write
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
+        with:
+          package_json_file: apps/mobile/package.json
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+      - run: pnpm install --lockfile-only --ignore-scripts --no-frozen-lockfile
+      - name: Record the lockfile on the pilot branch only
+        run: |
+          git add -- pnpm-lock.yaml
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "build(mobile): lock the Expo dependency graph"
+            git push origin HEAD:refs/heads/feat/mobile-android-pilot
+          fi
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec expo install --check
+      - run: pnpm typecheck && pnpm test
+      - run: pnpm exec expo export --platform android
