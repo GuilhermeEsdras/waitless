@@ -66,6 +66,12 @@ Every flow is designed for **one hand, a weak signal and zero training**.
 - **Public demo queue** on the landing page, served by a bot, so anyone can try it with
   two devices in thirty seconds.
 
+### Android pilot in development
+
+The optional [React Native client](../../apps/mobile/README.md) uses the same posters and API.
+Its first milestone is a demo ticket on a physical device with foreground updates. Customers
+without the app can still join instantly in the browser.
+
 ### Next
 
 - **Wait-time estimates** learned from each queue's real service times.
@@ -77,7 +83,6 @@ Every flow is designed for **one hand, a weak signal and zero training**.
 These are left out on purpose, and each would need a real user asking for it:
 
 - SMS and WhatsApp notifications (each message goes through an outside provider)
-- Native mobile apps (the PWA covers it)
 - Multi-language beyond en and pt-BR
 - Kubernetes and multi-region
 

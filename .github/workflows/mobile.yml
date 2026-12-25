@@ -1,0 +1,127 @@
+name: Android pilot
+
+on:
+  pull_request:
+    paths:
+      - 'apps/mobile/**'
+      - 'apps/web/messages/**'
+      - 'contracts/openapi/**'
+      - 'design/tokens.json'
+      - 'docs/brand/assets/icon-512.png'
+      - '.github/workflows/mobile.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/mobile/**'
+      - '.github/workflows/mobile.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: apps/mobile
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320
+        with:
+          package_json_file: apps/mobile/package.json
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/mobile/pnpm-lock.yaml
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Build standalone pilot with a separate application ID
+        env:
+          NODE_ENV: production
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const config = JSON.parse(fs.readFileSync('app.json','utf8'));
+          config.expo.android.package += '.pilot';
+          config.expo.name = 'Waitless Pilot';
+          config.expo.scheme = 'waitless-pilot';
+          fs.writeFileSync('app.json', JSON.stringify(config));
+          JS
+          pnpm exec expo prebuild --platform android --no-install
+          cd android
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon --max-workers=2
+      - name: Sign for this test run only and verify
+        run: |
+          set -eu
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          export PASS=$(openssl rand -hex 24)
+          key="$RUNNER_TEMP/pilot.jks"
+          trap 'rm -f "$key"' EXIT
+          keytool -genkeypair -keystore "$key" -alias pilot -dname 'CN=Waitless Pilot' -keyalg RSA -keysize 3072 -validity 365 -storepass:env PASS -keypass:env PASS
+          apk=waitless-pilot.apk
+          "$tools/apksigner" sign --ks "$key" --ks-pass env:PASS --out "$apk" android/app/build/outputs/apk/release/app-release.apk
+          "$tools/apksigner" verify --verbose "$apk"
+          "$tools/aapt" dump badging "$apk" | grep -F "package: name='tech.esdras.waitless.pilot'"
+          sha256sum "$apk" | tee "$apk.sha256"
+          stat --format='APK size: %s bytes' "$apk"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: waitless-android-pilot
+          path: |
+            apps/mobile/waitless-pilot.apk
+            apps/mobile/waitless-pilot.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  smoke:
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: waitless-android-pilot
+      - name: Launch the signed APK on an Android emulator
+        run: |
+          set -eu
+          sdk_bin=$(find -L "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort -V | tail -1)
+          test -x "$sdk_bin"
+          export PATH="$(dirname "$sdk_bin"):$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          sha256sum -c waitless-pilot.apk.sha256
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          image='system-images;android-35;google_apis;x86_64'
+          sdkmanager "emulator" "$image" > /dev/null
+          echo no | avdmanager create avd --force -n pilot -k "$image" --device pixel_6 --path "$ANDROID_AVD_HOME/pilot.avd"
+          emulator -list-avds | grep -x pilot
+          sudo chown "$(id -un)" /dev/kvm
+          "$ANDROID_HOME/emulator/emulator" -avd pilot -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          trap 'if [ "$?" != 0 ]; then tail -80 "$RUNNER_TEMP/emulator.log"; timeout 10 adb logcat -d -s AndroidRuntime:E ReactNativeJS:E || true; fi; timeout 10 adb emu kill || true' EXIT
+          timeout 240 adb wait-for-device
+          timeout 180 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb shell input keyevent 82
+          adb install waitless-pilot.apk
+          adb shell am start -W -n tech.esdras.waitless.pilot/.MainActivity
+          timeout 90 bash -c 'until adb exec-out uiautomator dump /dev/tty | grep -qi "Try the demo queue"; do sleep 3; done'
+          adb exec-out screencap -p > home.png
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4
+        with:
+          name: waitless-android-home
+          path: home.png
+          if-no-files-found: error
+          retention-days: 14

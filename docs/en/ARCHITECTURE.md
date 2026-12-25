@@ -5,6 +5,7 @@
 ```mermaid
 flowchart LR
   subgraph Devices
+    M[Android pilot<br/>React Native · Expo]
     P[Customer phone<br/>PWA]
     S[Staff phone<br/>PWA]
     T[TV board<br/>browser]
@@ -20,8 +21,8 @@ flowchart LR
   K{{Kafka<br/>+ Schema Registry}}
 
   P & S & T -->|pages| W
-  P & S -->|REST commands| C
-  P & S & T -->|SSE| R
+  M & P & S -->|REST commands| C
+  M & P & S & T -->|SSE| R
   C --> DB
   C -->|outbox: event publication registry| K
   K --> R
@@ -178,8 +179,7 @@ Kafka swapped. Each consumer handles that in the way its job needs:
   **SSE** stream from `realtime` (`GET /api/streams/queues/{queueId}`); each event carries the queue's `sequence` as its id.
 - **SSE, not WebSockets**: updates only flow one way (commands go over REST), SSE reconnects by
   itself with `Last-Event-ID`, and it passes through proxies and HTTP/2 without special setup.
-- A ticket page computes "people ahead" locally from the board's list of waiting numbers. The
-  server never sends one customer's data to another.
+- Ticket clients read `ahead` from `GET /api/tickets/{token}`. Queue events trigger a fresh snapshot.
 - If a client sees a `sequence` gap, it refetches the snapshot. This makes it correct after
   phone sleep, network switches and deploys.
 
@@ -249,6 +249,7 @@ Load and live-delivery results are in [`load/`](../../load/README.md).
 
 ```text
 waitless/
+├── apps/mobile/              Expo: optional Android customer pilot (in development)
 ├── apps/web/                 Next.js: landing, console, ticket, board (PWA)
 ├── apps/api/                 One Spring Boot app (Java + Kotlin), Spring Modulith modules:
 │                             core (identity, organizations, queueing, displays), realtime,

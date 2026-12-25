@@ -93,14 +93,14 @@ func isWakingError(err error) bool {
 }
 
 func isWakingResponse(resp *http.Response) bool {
-	if resp.StatusCode == http.StatusBadGateway ||
-		resp.StatusCode == http.StatusServiceUnavailable ||
-		resp.StatusCode == http.StatusGatewayTimeout {
-		return true
+	// A suspended Render workspace can also return HTML with status 503.
+	// Only the startup interstitial should trigger the fast retry loop.
+	if resp.StatusCode == http.StatusServiceUnavailable || strings.Contains(strings.ToLower(resp.Header.Get("Content-Type")), "text/html") {
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 32*1024))
+		page := strings.ToLower(string(body))
+		return strings.Contains(page, "waking up") || strings.Contains(page, "service is starting")
 	}
-	ct := strings.ToLower(resp.Header.Get("Content-Type"))
-	// Render serves its HTML "SERVICE WAKING UP" screen on direct cold hits.
-	return strings.Contains(ct, "text/html")
+	return resp.StatusCode == http.StatusBadGateway || resp.StatusCode == http.StatusGatewayTimeout
 }
 
 // ProbeHealth calls an Actuator health endpoint and distinguishes cold-start waking from hard failure.

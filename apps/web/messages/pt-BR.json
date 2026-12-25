@@ -1,4 +1,25 @@
 {
+  "mobile": {
+    "heading": "Saia da fila.\nSem perder a vez.",
+    "hint": "Use o código de seis caracteres do cartaz.",
+    "lookup": "Ver fila",
+    "demo": "Testar com a fila de demonstração",
+    "demoLabel": "Demonstração",
+    "back": "Voltar",
+    "scan": "Ler QR code",
+    "camera": "Permita o uso da câmera para ler o cartaz ou digite o código.",
+    "invalid": "Use o QR code do cartaz do Waitless.",
+    "waiting": "Aguardando",
+    "empty": "Você será o próximo.",
+    "queueClosed": "Fila encerrada",
+    "refresh": "Atualizar",
+    "home": "Voltar ao início",
+    "storage": "Não foi possível acessar sua senha neste aparelho. Tente de novo.",
+    "updates": "Mantenha o app aberto para ver a chamada.",
+    "checking": "Verificando sua senha",
+    "asOf": "Última atualização às {time}",
+    "cameraError": "A câmera não abriu. Digite o código da fila."
+  },
   "meta": {
     "title": "Waitless: fila virtual",
     "description": "Saia da fila. Sem perder a vez. Uma fila virtual que roda nos celulares e TVs que você já tem."
@@ -43,6 +64,7 @@
     "ALREADY_MEMBER": "Essa pessoa já está na equipe.",
     "LAST_OWNER": "Todo negócio precisa de pelo menos um dono. Torne outra pessoa dona antes.",
     "MEMBER_NOT_FOUND": "Essa pessoa não está mais na equipe.",
+    "SERVICE_UNAVAILABLE": "O serviço de filas está temporariamente indisponível. Tente novamente mais tarde.",
     "NETWORK": "Sem conexão. Confira o sinal e tente de novo.",
     "UNKNOWN": "Algo deu errado. Tente de novo.",
     "DISPLAY_NOT_FOUND": "Esta TV não está mais pareada.",
@@ -1114,7 +1136,7 @@
       },
       "down": {
         "label": "Serviço temporariamente indisponível",
-        "body": "A API não respondeu a tempo. Tente verificar novamente em alguns segundos."
+        "body": "O serviço de filas está indisponível. Esta página verifica automaticamente quando ele voltar."
       }
     },
     "cards": {

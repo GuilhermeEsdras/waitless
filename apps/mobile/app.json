@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Waitless",
+    "slug": "waitless",
+    "scheme": "waitless",
+    "version": "0.1.0",
+    "icon": "./generated/icon.png",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "tech.esdras.waitless",
+      "permissions": ["android.permission.VIBRATE"],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "ios": { "bundleIdentifier": "tech.esdras.waitless" },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-localization",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Scan the QR code on a Waitless poster to find your queue.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
+    ]
+  }
+}
