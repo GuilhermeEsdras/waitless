@@ -1,4 +1,25 @@
 {
+  "mobile": {
+    "heading": "Saia da fila.\nSem perder a vez.",
+    "hint": "Use o código de seis caracteres do cartaz.",
+    "lookup": "Ver fila",
+    "demo": "Testar com a fila de demonstração",
+    "demoLabel": "Demonstração",
+    "back": "Voltar",
+    "scan": "Ler QR code",
+    "camera": "Permita o uso da câmera para ler o cartaz ou digite o código.",
+    "invalid": "Use o QR code do cartaz do Waitless.",
+    "waiting": "Aguardando",
+    "empty": "Você será o próximo.",
+    "queueClosed": "Fila encerrada",
+    "refresh": "Atualizar",
+    "home": "Voltar ao início",
+    "storage": "Não foi possível acessar sua senha neste aparelho. Tente de novo.",
+    "updates": "Mantenha o app aberto para ver a chamada.",
+    "checking": "Verificando sua senha",
+    "asOf": "Última atualização às {time}",
+    "cameraError": "A câmera não abriu. Digite o código da fila."
+  },
   "meta": {
     "title": "Waitless: fila virtual",
     "description": "Saia da fila. Sem perder a vez. Uma fila virtual que roda nos celulares e TVs que você já tem."

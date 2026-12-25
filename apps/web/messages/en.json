@@ -1,4 +1,25 @@
 {
+  "mobile": {
+    "heading": "Leave the line.\nKeep your place.",
+    "hint": "Use the six characters on the poster.",
+    "lookup": "View queue",
+    "demo": "Try the demo queue",
+    "demoLabel": "Demo",
+    "back": "Back",
+    "scan": "Scan QR code",
+    "camera": "Allow camera access to scan the poster or enter its code.",
+    "invalid": "Scan the QR code on the Waitless poster.",
+    "waiting": "Waiting",
+    "empty": "You'll be next.",
+    "queueClosed": "Queue closed",
+    "refresh": "Refresh",
+    "home": "Back to start",
+    "storage": "Couldn't access your ticket on this device. Try again.",
+    "updates": "Keep the app open to see when you're called.",
+    "checking": "Checking your ticket",
+    "asOf": "Last updated at {time}",
+    "cameraError": "Camera unavailable. Enter the queue code."
+  },
   "meta": {
     "title": "Waitless: a virtual queue",
     "description": "Leave the line. Keep your place. A virtual queue that runs on the phones and TVs you already have."

@@ -11,10 +11,10 @@ file drifts.
 | Fact | Source of truth | Generated from it |
 |---|---|---|
 | Event shapes | `contracts/events/*.avsc` | Java and Kotlin classes, Schema Registry subjects |
-| REST API | `core` controllers + DTOs | `contracts/openapi/waitless-api.yaml` → TypeScript types and error codes for `web` |
+| REST API | `core` controllers + DTOs | `contracts/openapi/waitless-api.yaml` → TypeScript types and error codes for `web` and `mobile` |
 | Error codes | `ErrorCode` enum in `core` | OpenAPI enum → typed error messages in `web` |
 | Dependency versions | `gradle/libs.versions.toml`, `package.json` (exact versions) | Every Gradle module, the lockfile |
-| Design tokens | `design/tokens.json` | CSS variables, Tailwind `@theme`, PWA manifest colors |
+| Design tokens | `design/tokens.json` | CSS variables, Tailwind `@theme`, PWA manifest colors, native themes |
 | User-facing text | `apps/web/messages/en.json` (source) + `pt-BR.json` | Every screen. No text is hardcoded in components. |
 | Queue rules (limits, defaults) | `QueuePolicy` in the domain | API validation, OpenAPI limits, form limits in `web` |
 
@@ -55,7 +55,7 @@ DRY is about knowledge, not about lines that look alike.
 ## YAGNI: you aren't gonna need it
 
 Not built until a real need shows up: billing, SMS/WhatsApp, Kubernetes, multi-region,
-Debezium CDC, a Redis cache, GraphQL, native apps. The design leaves room for each one (see
+Debezium CDC, a Redis cache, GraphQL. The design leaves room for each one (see
 [Product](PRODUCT.md)), and none of them is half-built "just in case".
 
 ## Patterns used, and where
